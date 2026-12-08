@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Helpful Red Panda</title>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Red Panda">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   @font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(assets/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -2632,17 +2638,11 @@ const ic=document.getElementById('introPanda'),ix=ic.getContext('2d'),isheet={};
 ['idle','wave','hop','cheer','salute'].forEach(n=>{const im=new Image();im.src='assets/'+n+'.webp';isheet[n]=im});
 const iIntro=document.getElementById('intro');let cur={n:'idle',t:0,reps:1},iPrev=null,iFade=1,nextAt=.5,last=0,order=['wave','hop','cheer','salute'],oi=0;
 function iPlay(n){const m=META[n];iPrev={n:'idle',t:0};iFade=0;cur={n,t:0,reps:n==='wave'?Math.max(1,Math.round(1.5*m.fps/m.n)):1}}
-ic.addEventListener('pointerdown',()=>{if(cur.n==='idle'){oi=(oi+1)%order.length;iPlay(order[oi])}});
 function iFrame(ts){
-  if(iIntro.classList.contains('hide')){return}
-  const t=ts/1000,dt=Math.min(.05,t-last||.016);last=t;
-  if(cur.n==='idle'){nextAt-=dt;if(nextAt<=0){iPlay(order[oi%order.length]);oi++}}
-  else{cur.t+=dt;const m=META[cur.n];if(cur.t*m.fps>=m.n*cur.reps){iPrev={n:cur.n,t:Math.max(0,m.n*cur.reps/m.fps-.001)};iFade=0;cur={n:'idle',t:0,reps:1};nextAt=1.2+Math.random()*1.2}}
-  ix.clearRect(0,0,560,360);iFade=Math.min(1,iFade+dt/.35);const ef=iFade*iFade*(3-2*iFade);
-  const bi=Math.sin(t*2.1)*.011,bP=iPrev&&iPrev.n==='idle'?bi:0,bC=cur.n==='idle'?bi:0;
-  if(iPrev&&iFade<1){drawP(ix,isheet,iPrev.n,iPrev.t,280,340,1,bP);drawP(ix,isheet,cur.n,cur.t,280,340,ef,bC)}
-  else{iPrev=null;drawP(ix,isheet,cur.n,cur.t,280,340,1,bC)}
-  requestAnimationFrame(iFrame)}
+  if(iIntro.classList.contains('hide'))return;
+  const im=isheet.cheer;
+  if(!im||!im.naturalWidth){requestAnimationFrame(iFrame);return}
+  ix.clearRect(0,0,560,360);drawP(ix,isheet,'cheer',14.01/META.cheer.fps,280,340,1,0);setTimeout(()=>requestAnimationFrame(iFrame),250)}
 requestAnimationFrame(iFrame)})();
 /* ---------- onboarding tutorial ---------- */
 const TUT=[
