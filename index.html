@@ -2993,10 +2993,13 @@ const DEER=['Rudolph','Dasher','Dancer','Vixen'];
 function xmSpawn(kind,n){const X=XM();X.hid=[];X.found=0;const scs=shuf(['farm','lake','main','town']);
   for(let i=0;i<n;i++){const sc=kind==='deer'?scs[i%4]:scs[(i+Math.floor(Math.random()*2))%4],sp=wzSpots(sc);if(!sp.length)continue;const p=sp[(Math.random()*sp.length)|0];
     X.hid.push({id:kind+i,kind,name:kind==='deer'?DEER[i]:'Gingerbread man',sc,x:p.x,y:p.y})}persist()}
+const RDM={"toward": {"w": 147, "h": 305, "n": 12, "cols": 6, "ax": 73.8, "ay": 303.0, "hs": 300.0}, "left": {"w": 136, "h": 305, "n": 14, "cols": 6, "ax": 71.0, "ay": 303.0, "hs": 300.0}, "away": {"w": 150, "h": 305, "n": 12, "cols": 6, "ax": 68.2, "ay": 303.0, "hs": 300.0}, "right": {"w": 137, "h": 305, "n": 14, "cols": 6, "ax": 70.4, "ay": 303.0, "hs": 300.0}};const RDI={};['toward','left','away','right'].forEach(d=>{const i=new Image();i.src='assets/npc_reindeer_'+d+'.webp';RDI[d]=i});
 function drawXmHid(h){const t=performance.now(),bob=Math.sin(t/300+h.x)*2;ctx.save();ctx.translate(h.x,h.y);
   const pr=1+.15*Math.sin(t/260);ctx.strokeStyle='rgba(255,226,120,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,24*pr,8*pr,0,0,7);ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,1,17,5,0,0,7);ctx.fill();
-  if(h.kind==='deer'){ctx.fillStyle='#000';ctx.font='62px serif';ctx.textAlign='center';ctx.fillText('🦌',0,-6+bob);if(h.name==='Rudolph'){ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(-14,-30+bob,5,0,7);ctx.fill()}}
+  if(h.kind==='deer'){const dr=({Rudolph:'toward',Dasher:'left',Dancer:'right',Vixen:'toward'})[h.name]||'toward',im=RDI[dr],m=RDM[dr];
+    if(im.complete&&im.naturalWidth){const ss=84/300,f=Math.floor(t/70)%m.n;ctx.drawImage(im,(f%m.cols)*m.w,Math.floor(f/m.cols)*m.h,m.w,m.h,-m.ax*ss,-m.ay*ss,m.w*ss,m.h*ss)}
+    else{ctx.fillStyle='#000';ctx.font='62px serif';ctx.textAlign='center';ctx.fillText('🦌',0,-6+bob)}}
   else{ctx.translate(0,bob);ctx.fillStyle='#b5702f';ctx.strokeStyle='#8a4f1c';ctx.lineWidth=1.5;
     const rr=(x,y,w,hh,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,hh,r);else ctx.rect(x,y,w,hh);ctx.fill();ctx.stroke()};
     rr(-7,-34,14,24,5);rr(-22,-33,44,10,5);rr(-12,-14,9,15,4);rr(3,-14,9,15,4);ctx.beginPath();ctx.arc(0,-46,11,0,7);ctx.fill();ctx.stroke();
