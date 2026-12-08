@@ -333,6 +333,17 @@
   #loading{z-index:9;text-align:center;font-size:20px}
   #loading p{margin:10px 0 0;font-weight:700;color:#f6dcb4;font-size:20px}
 
+
+  /* paper restyle of sheets and cards */
+  .sheet{background:radial-gradient(circle at 15% 8%,rgba(190,150,90,.12),transparent 38%),radial-gradient(circle at 88% 92%,rgba(190,150,90,.12),transparent 40%),#f7edd3;border-radius:10px 10px 0 0;box-shadow:0 -6px 22px rgba(40,20,0,.4)}
+  .sheet::before{content:'';position:absolute;top:-11px;left:50%;width:84px;height:20px;margin-left:-42px;background:repeating-linear-gradient(135deg,#f2c46d 0 6px,#fbe4ae 6px 12px);opacity:.93;transform:rotate(-2deg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .x{background:#fffdf6;box-shadow:0 2px 4px rgba(60,20,0,.28);border-radius:8px;transform:rotate(2deg)}
+  .job,.fc,.post,.fdet,.ebox{background:#fffdf6;border:0;border-radius:6px;box-shadow:0 2px 5px rgba(60,20,0,.25)}
+  .job:nth-child(odd),.fc:nth-child(3n+1){transform:rotate(-.5deg)}.job:nth-child(even),.fc:nth-child(3n){transform:rotate(.5deg)}
+  .job button,.ebox button,#phBody .go{border-radius:8px;background:#e8683a;box-shadow:0 2px 0 #b94d26}
+  .job button:disabled{background:#c9bba0;box-shadow:none}
+  .btns button{border-radius:8px;background:#fffdf6;box-shadow:0 2px 5px rgba(60,20,0,.28)}.btns button.primary{background:#e8693a;box-shadow:0 2px 0 #b94d26}
+  #phBody .alt{background:#6a4a2a;border-radius:8px}
 </style>
 </head>
 <body>
@@ -2847,25 +2858,26 @@ const GIGD={
  newsagent:{e:'📰',n:3,pay:45,kind:'photo',ask:'Deadline day! The Daily Paw needs photos of these for the next edition:',ok:'Front page material! Straight to the printers.',pool:['windmill','barn','bridge','treehouse','fountain2','clocktower','lighthouse','police','firest','bakery','scarecrow','swing','beehive','villager','tree','watertower','bandstand']},
  library:{e:'📚',n:3,pay:45,kind:'books',ask:'Some of my books are overdue! Could you collect them back from',ok:'All three returned. The shelves are happy again!'},
  toyshop:{e:'🧸',n:3,pay:50,kind:'deliver',ask:'I\'ve wrapped some presents but I\'m too busy to deliver them. Could you give one to each of',ok:'Everyone got their present!'},
- bakery:{e:'🥧',kind:'bring',ok:'You saved the day! The ovens are going all night.',opts:[{c:'pumpkin',n:12,ask:'I just got an order for 20 pumpkin pies... where am I going to find that many pumpkins? Could you bring me 12 from your farm?'},{c:'carrot',n:10,ask:'The village fair wants carrot cake, loads of it! Could you bring me 10 carrots?'}]},
- florist:{e:'💐',kind:'bring',ok:'Gorgeous! The bouquets will be the talk of the village.',opts:[{c:'sunflower',n:8,ask:'A big wedding order just came in! Could you bring me 8 sunflowers?'},{c:'pumpkin',n:4,ask:'I\'m making autumn displays. Could you bring me 4 pumpkins?'}]},
- foodtruck:{e:'🍲',kind:'bring',ok:'That\'s a lot of soup. Thank you!',opts:[{c:'cabbage',n:10,ask:'Big lunch rush tomorrow! Could you bring me 10 cabbages for the soup pot?'},{c:'carrot',n:8,ask:'I\'m making stew for the whole street. Bring me 8 carrots?'}]},
+ bakery:{e:'🥧',kind:'bring',ok:'You saved the day! The ovens are going all night.',opts:[{c:'pumpkin',n:12,ask:'I just got an order for 20 pumpkin pies... where am I going to find that many pumpkins? Could you bring me 12 from your farm?'},{c:'carrot',n:10,ask:'The village fair wants carrot cake, loads of it! Could you bring me 10 carrots?'},{c:'cabbage',n:8,ask:'The mayor wants cabbage rolls for the town picnic. Could you bring me 8 cabbages?'},{c:'sunflower',n:6,ask:'I\'m trying a sunflower seed loaf! Could you bring me 6 sunflowers?'},{c:'pumpkin',n:8,ask:'Pumpkin bread is selling out! Could you bring me 8 pumpkins?'},{c:'carrot',n:14,ask:'A school trip is coming and everyone wants carrot muffins! Bring me 14 carrots?'}]},
+ florist:{e:'💐',kind:'bring',ok:'Gorgeous! The bouquets will be the talk of the village.',opts:[{c:'sunflower',n:8,ask:'A big wedding order just came in! Could you bring me 8 sunflowers?'},{c:'pumpkin',n:4,ask:'I\'m making autumn displays. Could you bring me 4 pumpkins?'},{c:'sunflower',n:12,ask:'The whole street wants a bouquet today! Could you bring me 12 sunflowers?'},{c:'cabbage',n:5,ask:'Ornamental cabbages are the new thing for window boxes! Bring me 5 cabbages?'},{c:'carrot',n:6,ask:'The bouquets need green tops and the deer need a snack. Bring me 6 carrots?'}]},
+ foodtruck:{e:'🍲',kind:'bring',ok:'That\'s a lot of soup. Thank you!',opts:[{c:'cabbage',n:10,ask:'Big lunch rush tomorrow! Could you bring me 10 cabbages for the soup pot?'},{c:'carrot',n:8,ask:'I\'m making stew for the whole street. Bring me 8 carrots?'},{c:'pumpkin',n:6,ask:'Pumpkin soup special today! Could you bring me 6 pumpkins?'},{c:'cabbage',n:14,ask:'A tour bus just parked up. I need 14 cabbages, quick!'},{c:'sunflower',n:5,ask:'I\'m trying sunflower seed crackers. Could you bring me 5 sunflowers?'}]},
  firest:{e:'🚒',kind:'fish',n:4,pay:60,ask:'The crew is hungry after training. Could you catch me 4 fish for a fish fry?',ok:'Delicious! The crew says thanks.'},
- police:{e:'🚓',kind:'weasel'}
+ school:{e:'🍎',kind:'bring',ok:'The class will love it. Thank you!',opts:[{c:'sunflower',n:6,ask:'The kids are painting sunflowers for art class. Could you bring me 6 real ones to copy?'},{c:'pumpkin',n:5,ask:'We\'re carving pumpkins in class! Could you bring me 5 from your farm?'},{c:'carrot',n:12,ask:'It\'s our class picnic. Could you bring me 12 carrots for snacks?'},{c:'cabbage',n:6,ask:'The garden club is making a science experiment. Could you bring me 6 cabbages?'}]},
+  police:{e:'🚓',kind:'weasel'}
 };
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 function gigMake(key){const D=GIGD[key];
   if(D.kind==='books'||D.kind==='deliver'){const ids=shuf(NPCS.filter(n=>contact('n'+n.id)).map(n=>n.id)).slice(0,D.n);return{t:D.kind==='books'?'books':'deliver',who:ids,got:[],pay:D.pay}}
   if(D.kind==='photo'){const pool=D.pool.filter(t=>t==='villager'||subjScene(t));return{t:'photo',need:shuf(pool).slice(0,D.n),pay:D.pay}}
   if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.round(o.n*CROPS[o.c].price*1.4/5)*5}}
-  return{t:'fish',n:D.n,pay:D.pay}}
+  const fn=3+((Math.random()*4)|0);return{t:'fish',n:fn,pay:fn*15,ask:'The crew is hungry after training. Could you catch me '+fn+' fish for a fish fry?'}}
 const npcWhere=id=>{const n=NPCS.find(x=>x.id===id),c=contact('n'+id);return(c?c.name:'someone')+(n&&n.loc&&SCN[n.loc]?' (last seen at '+SCN[n.loc]+')':'')};
 const subjWhere=t=>{const s=t==='villager'?null:subjScene(t);return subjName(t)+(s?' ('+SCN[s]+')':'')};
 function gigAsk(key,a){const D=GIGD[key];
   if(a.t==='photo')return D.ask+' '+a.need.map(subjWhere).join(', ')+'. Take the photos with your camera, keep them in your album, then bring them back. I\'ll pay '+a.pay+' coins!';
   if(a.who)return D.ask+' '+a.who.map(npcWhere).join(', ')+'. I\'ll pay '+a.pay+' coins!'+(a.got.length?' ('+a.got.length+'/'+a.who.length+' done)':'');
   if(a.t==='bring')return a.ask+' I\'ll pay '+a.pay+' coins!';
-  return D.ask+' I\'ll pay '+a.pay+' coins!'}
+  return(a.ask||D.ask)+' I\'ll pay '+a.pay+' coins!'}
 function gigPhotoMatch(a){const used=new Set(),res=a.need.map(t=>{const i=photos.findIndex((p,ix)=>!used.has(ix)&&(p.tags||[]).includes(t));if(i>=0)used.add(i);return i});return res}
 function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
   if(a.t==='photo'){const m=gigPhotoMatch(a);ok=m.every(i=>i>=0);
@@ -2907,7 +2919,7 @@ setInterval(gigNotify,20000);setTimeout(gigNotify,4000);
 function wzSpots(sc){const L=subjLists()[sc]||[];return L.filter(d=>DSZ[d.k]&&!d.info&&DSZ[d.k][0]*(d.s||1)>=60&&d.y>340).map(d=>({x:d.x+(Math.random()<.5?-1:1)*DSZ[d.k][0]*(d.s||1)*.5,y:d.y-3}))}
 function wzSpawn(announce){const W=save.weasel;const opts=['farm','lake','main','town'].filter(s=>s!==scene&&s!==W.last);
   const sc=opts[(Math.random()*opts.length)|0],sp=wzSpots(sc);if(!sp.length)return;const p=sp[(Math.random()*sp.length)|0];
-  W.sc=sc;W.x=p.x;W.y=p.y;W.last=sc;persist();
+  W.sc=sc;W.x=p.x;W.y=p.y;W.last=sc;W.dodge=0;W.run=0;persist();
   if(announce){toast('🚨 Wiley the weasel escaped again!',3200);if(isFriend('n18'))postFeed('n18','Wiley slipped out of his cell again! Last seen around '+SCN[sc]+' 🚓')}}
 function wzCatch(){const W=save.weasel;W.sc=null;W.n=(W.n||0)+1;W.at=Date.now()+(70+Math.random()*80)*1000;const bonus=W.n%5===0?75:0;save.coins+=25+bonus;persist();updateHud();react('cheer');
   toast('🚓 Wiley is back in jail! +'+(25+bonus)+' coins'+(bonus?' (5 catches bonus!)':''),3200)}
@@ -2915,12 +2927,18 @@ function wzTalk(say){const W=save.weasel=save.weasel||{on:0};
   if(!W.on){W.on=1;W.n=0;wzSpawn(false);say('Wiley the weasel has escaped from his cell! He hides behind things all over the village. Spot him and tap him to send him back to jail. 25 coins each!');return}
   if(W.sc)say('Wiley is still out there! Last seen near '+SCN[W.sc]+'. Tap him when you spot him. You\'ve caught him '+(W.n||0)+' times so far.');
   else say('Wiley is back in his cell... for now. He always finds a way out, so keep your eyes open! Caught so far: '+(W.n||0)+'.')}
-function drawWeasel(){const W=save.weasel,t=performance.now(),m=NPCM.weasel_toward,img=IMG.npc_weasel_toward;
+function drawWeasel(){const W=save.weasel,t=performance.now(),dir=W.run?W.dir||'toward':'toward',m=NPCM['weasel_'+dir],img=IMG['npc_weasel_'+dir];
   ctx.save();ctx.translate(W.x,W.y);
   const pr=1+.15*Math.sin(t/260);ctx.strokeStyle='rgba(255,226,120,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,30*pr,10*pr,0,0,7);ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,1,20,6,0,0,7);ctx.fill();
-  if(img&&img.complete&&m){const ss=76/300,f=Math.floor(t/70)%m.n;ctx.drawImage(img,(f%m.cols)*m.w,Math.floor(f/m.cols)*m.h,m.w,m.h,-m.ax*ss,-m.ay*ss,m.w*ss,m.h*ss)}
+  if(img&&img.complete&&m){const ss=76/300,f=Math.floor(t/(W.run?45:70))%m.n;ctx.drawImage(img,(f%m.cols)*m.w,Math.floor(f/m.cols)*m.h,m.w,m.h,-m.ax*ss,-m.ay*ss,m.w*ss,m.h*ss)}
   ctx.restore()}
+function wzDash(){const W=save.weasel,sp=wzSpots(scene).filter(p=>{const d=Math.hypot(p.x-W.x,p.y-W.y);return d>260&&d<900});if(!sp.length)return;const p=sp[(Math.random()*sp.length)|0];W.tx=p.x;W.ty=p.y;W.run=1;W.dodge=(W.dodge||0)+1}
+setInterval(()=>{const W=save.weasel;if(!W||!W.on||W.sc!==scene||!save.started)return;
+  if(!W.run){if((W.dodge||0)<3&&Date.now()>(W.cool||0)&&Math.hypot(P.x-W.x,P.y-W.y)<200)wzDash();return}
+  const dx=W.tx-W.x,dy=W.ty-W.y,d=Math.hypot(dx,dy),sp=14;
+  if(d<sp){W.x=W.tx;W.y=W.ty;W.run=0;W.cool=Date.now()+1300;return}
+  W.x+=dx/d*sp;W.y+=dy/d*sp;W.dir=Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?'toward':'away'):(dx>0?'right':'left')},40);
 function wzList(list){const W=save.weasel;if(W&&W.on&&W.sc===scene)list.push({y:W.y,f:drawWeasel})}
 function wzTap(w){const W=save.weasel;if(!W||!W.on||W.sc!==scene)return false;if(Math.abs(w.x-W.x)<48&&w.y>W.y-115&&w.y<W.y+26){wzCatch();return true}return false}
 setInterval(()=>{const W=save.weasel;if(!W||!W.on||!save.started||W.sc)return;if(Date.now()>=(W.at||0))wzSpawn(true)},1500);
@@ -3010,9 +3028,11 @@ function evReward(id,hearts){const c=15+((Math.random()*10)|0);save.coins+=c;if(
 function evSpawn(){const E=EV();if(E.active||Date.now()<E.next)return;
   if(!['farm','lake','main','town'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
   const pool=NPCS.filter(n=>n.loc===scene&&contact('n'+n.id));if(!pool.length)return;const n=pool[(Math.random()*pool.length)|0];
-  const k=Math.random();E.next=Date.now()+(3+Math.random()*3)*60000;
+  let k=Math.random();E.next=Date.now()+(3+Math.random()*3)*60000;
   if(k<.5){const L=LOST[(Math.random()*LOST.length)|0],sp=wzSpots(scene),p=sp[(Math.random()*sp.length)|0];if(!p)return;
     E.active={t:'lost',id:n.id,e:L[0],item:L[1],sc:scene,x:p.x,y:p.y,found:0,exp:Date.now()+8*60000}}
+  else if(k<.68){const fn=2+((Math.random()*3)|0);E.active={t:'fishq',id:n.id,n:fn,exp:Date.now()+8*60000}}
+  else if(k<.84){const o=shuf(NPCS.filter(x=>x.id!==n.id&&contact('n'+x.id)))[0];if(!o)return;E.active={t:'note',id:n.id,to:o.id,exp:Date.now()+8*60000}}
   else{const cs=Object.keys(CROPS),c=cs[(Math.random()*cs.length)|0];E.active={t:'crop',id:n.id,c,n:2+((Math.random()*3)|0),exp:Date.now()+8*60000}}
   persist();toast('❗ '+contact('n'+n.id).name+' is waving you down!',3200)}
 setInterval(()=>{if(save.started)evSpawn();const a=EV().active;if(a&&Date.now()>a.exp){EV().active=null;persist()}},8000);
@@ -3029,6 +3049,7 @@ function drawMV(){const t=performance.now();ctx.save();ctx.translate(MV.x,MV.y);
   ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='74px serif';ctx.fillText('🕵️',0,-6+Math.sin(t/700)*2);ctx.font='24px serif';ctx.fillText('❔',26,-86+Math.sin(t/400)*3);ctx.restore()}
 function drawBang(x,y){const t=performance.now();ctx.save();ctx.fillStyle='#000';ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('❗',x,y+Math.abs(Math.sin(t/260))*-8);ctx.restore()}
 function evList(list){const E=EV(),a=E.active;
+  if(a&&a.t==='note'){const o=NPCS.find(x=>x.id===a.to);if(o&&o.loc===scene)list.push({y:o.y+1,f:()=>drawBang(o.x,o.y-(o.spr?o.H:56)-18)})}
   if(a){const n=NPCS.find(x=>x.id===a.id);if(n&&n.loc===scene&&!(a.t==='lost'&&a.found===1&&false))list.push({y:n.y+1,f:()=>drawBang(n.x,n.y-(n.spr?n.H:56)-18)});
     if(a.t==='lost'&&!a.found&&a.sc===scene)list.push({y:a.y,f:()=>drawItem(a)})}
   const h=E.mv.hunt;if(h&&!h.got)for(const m of h.list)if(m.sc===scene&&!m.taken)list.push({y:m.y,f:()=>drawMushroom(m)});
@@ -3051,12 +3072,17 @@ function evTalk(n,c,add,say){const E=EV(),a=E.active;
       if(!m.hunt||m.done){if(m.doneDay===todayStr()){say('Come back another day. I\'ll have another job.');return}const w=mvSpawnHunt();say('I need a '+w+' mushroom. It grows somewhere different every time: the farm, the lake, the street, the lane. Bring it to me.');return}
       if(m.hunt.got){m.done=1;m.doneDay=todayStr();m.day=todayStr();m.hunt=null;persist();say('Exquisite. Take this.');evReward(null);return}
       say('Still looking for the '+m.hunt.want+' mushroom. Try the farm, lake, Main Street or Maple Lane.')});return}
+  if(a&&a.t==='note'&&n.id===a.to){add('✉️ Deliver the note',()=>{E.active=null;say('A note from '+contact('n'+a.id).name+'? How thoughtful! Thank you for bringing it.');evReward(n.id,2)})}
   if(a&&n.id===a.id){
-    if(a.t==='lost')add('❗ Urgent!',()=>{if(a.found){E.active=null;say('My '+a.item+'! Thank you, you\'re wonderful!');evReward(n.id,3);return}say('Help! I\'ve lost my '+a.item+' somewhere around '+SCN[a.sc]+'. Can you find it? Look behind things!')});
+    if(a.t==='fishq')add('❗ Urgent!',()=>{const have=fishCount();if(have>=a.n){let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}E.active=null;say('Fresh fish! You\'re a lifesaver!');evReward(n.id,2);return}say('Quick! The cat\'s about to riot. I need '+a.n+' fish right away. You have '+have+'.')});
+    else if(a.t==='note')add('❗ Urgent!',()=>say('Could you take this note to '+npcWhere(a.to)+'? It\'s important, and I\'m stuck here!'));
+    else if(a.t==='lost')add('❗ Urgent!',()=>{if(a.found){E.active=null;say('My '+a.item+'! Thank you, you\'re wonderful!');evReward(n.id,3);return}say('Help! I\'ve lost my '+a.item+' somewhere around '+SCN[a.sc]+'. Can you find it? Look behind things!')});
     else add('❗ Urgent!',()=>{const have=save.farm.produce[a.c]||0;if(have>=a.n){save.farm.produce[a.c]=have-a.n;E.active=null;say('Just what I needed! Thank you!');evReward(n.id,2);return}say('Quick! I need '+a.n+' '+CROPS[a.c].n.toLowerCase()+(a.n>1?'s':'')+' right away. You have '+have+'.')})}}
 function evPanel(L){const E=EV();const d=document.createElement('div');d.className='job';
   d.innerHTML='<span class="e">🍄</span><span><b>Mushroom dex '+Object.keys(E.mush).length+'/5</b><br>'+MCOL.map(c=>E.mush[c[0]]?c[0]:'?').join(' · ')+'</span>';L.appendChild(d);
-  const k=document.createElement('div');k.className='job';k.innerHTML='<span class="e">🎁</span><span><b>Keepsakes '+E.keep.length+'/'+KEEP.length+'</b><br>'+KEEP.map(x=>E.keep.includes(x[1])?x[0]:'▫️').join(' ')+'</span>';L.appendChild(k)}
+  const k=document.createElement('div');k.className='job';k.innerHTML='<span class="e">🎁</span><span><b>Keepsakes '+E.keep.length+'/'+KEEP.length+'</b><br>'+KEEP.map(x=>E.keep.includes(x[1])?x[0]:'▫️').join(' ')+'</span>';L.appendChild(k);
+  const st=save.st||{},wz=(save.weasel&&save.weasel.n)||0,fr=CONTACTS.filter(c=>isFriend(c.id)).length,tot=(st.gigs||0)+(st.errands||0)+wz;
+  const h=document.createElement('div');h.className='job';h.innerHTML='<span class="e">🐾</span><span><b>Helping hand: '+tot+' favours</b><br>'+(st.gigs||0)+' shop jobs · '+(st.errands||0)+' errands · '+wz+' weasel catches · '+fr+' friends</span>';L.appendChild(h)}
 
 window.__game={EV,evSpawn,mvSpawnHunt,MVN,xmSanta,XM,SANTA,wzSpawn,wzTalk,wzCatch,gigMake,camFind,GIGD,FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
 </script>
