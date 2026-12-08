@@ -12,7 +12,7 @@ Places where something belongs but we have no art. Nothing placeholder is in the
 - Drift logs and stepping stones (south bank)
 
 ## Home Farm
-- Tractor, water well, silo, tool shed
+- Tractor, silo, tool shed
 - Vegetable rows / crop signs
 - Fruit orchard trees (apple/pear)
 - Scarecrow (in the fields)
@@ -25,3 +25,6 @@ Places where something belongs but we have no art. Nothing placeholder is in the
 
 ## Forest (only these live in the forest now)
 - Already has: tent, campfire, logs, treehouse, mushrooms, berries, gnomes. Possible later: fallen tree bridge, owl hollow, fireflies jar stall
+
+## Sunny Beach
+- Palm trees, beach towels and sun loungers, surf shack / kiosk, lifeguard tower, seashell and starfish decor, walkable jetty
