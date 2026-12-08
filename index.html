@@ -493,6 +493,7 @@ let VW=390,VH=800,DPR=1,Z=1;
 const IMG={};const IMGB={};['hut','dock','cafe','post','hall','fountain','boat','bank','grocer','workshop','paint','boutique','clinic','tree','lamp','cart','picnic','fence','lily','swing','bandstand','treehouse','icecream','planter','postbox','busstop','stones','rack','rowboat','bridge','well','sunflower','stand','windmill','barn','flowerbed','gnome','umbrella','pier','log','mushroom','berry','haybale','trough','tent','campfire','henhouse','police','firest','library','minibus','clocktower','fountain2','phonebox','foodtruck','school','newsagent','florist','bakery','toyshop','station','lighthouse','greenhouse','beehives','watertower','piano','lemonade','barrel','crate','signpost','hedge','wall','carp','bluefish','butterfly','pumpkins','picnicblanket','stonelantern','windchimes','firewood','sandcastle','birdbath','rainbarrel','flowerbarrel','sandbox','bicycle','topiary','seesaw','deckchairs','sundial','snowman','snowypine','arbor','mushhouse','hammock','porchswing','popcorn','palm','maple','cherry','balloon','birdfeeder','wheelbarrow','trampoline','floralclock','hedgemaze','statuegarden'].forEach(k=>{const im=new Image();im.src='assets/b_'+k+'.webp';IMGB[k]=im});const bOK=k=>IMGB[k]&&IMGB[k].complete&&IMGB[k].naturalWidth>0;
 const save={ph:{friends:[],feed:[],posted:[],unread:0},q:{active:null,stage:0,done:[],rep:{}},got:[],coins:30,inv:{},farm:{plots:Array(16).fill(null),produce:{}},home:{items:[],inv:{}},garden:{items:[],inv:{}},open:{buy:0,plant:0,board:0,harv:0,sell:0,done:0},st:{bought:0,planted:0,board:0,harv:0,sold:0},goals:[],unlocked:[],started:0,err:{},heart:{},heartDay:{},fishDex:{},alb:{}};
 try{const s=JSON.parse(localStorage.getItem('rp_market')||'null');if(s){save.got=s.got||[];save.coins=s.coins??30;save.inv=s.inv||{};if(s.q)save.q=Object.assign(save.q,s.q);if(s.ph)save.ph=Object.assign(save.ph,s.ph);if(s.gt!=null)save.gt=s.gt;if(s.farm)save.farm=s.farm;if(s.home&&s.home.items)save.home=s.home;if(s.open)save.open=s.open;if(s.st)save.st=Object.assign(save.st,s.st);if(s.goals)save.goals=s.goals;if(s.mail)save.mail=s.mail;if(s.bank)save.bank=s.bank;if(s.docDay)save.docDay=s.docDay;if(s.fur)save.fur=s.fur;if(s.townSeen)save.townSeen=s.townSeen;if(s.furs)save.furs=s.furs;if(s.wall)save.wall=s.wall;if(s.walls)save.walls=s.walls;if(s.lakeSeen)save.lakeSeen=s.lakeSeen;if(s.mainSeen)save.mainSeen=s.mainSeen;if(s.fish)save.fish=s.fish;for(const k of['err','heart','heartDay','fishDex','alb'])if(s[k])save[k]=s[k];if(s.unlocked)save.unlocked=s.unlocked;if(s.proj)save.proj=s.proj;if(s.heard)save.heard=s.heard;if(s.fcol)save.fcol=s.fcol;if(s.toll)save.toll=s.toll;else{save.toll={};if(s.mainSeen)save.toll.main=1;if(s.townSeen)save.toll.town=1;if(s.lakeSeen)save.toll.lake=1};if(s.garden&&s.garden.items)save.garden=s.garden;save.started=s.started??1}}catch(e){}
+try{const _s=JSON.parse(localStorage.getItem('rp_market')||'null');save.gigs=(_s&&_s.gigs)||{};save.weasel=(_s&&_s.weasel)||{on:0}}catch(e){save.gigs={};save.weasel={on:0}}
 function persist(){try{localStorage.setItem('rp_market',JSON.stringify(save))}catch(e){}}
 
 const P={x:1305,y:420,vx:0,vy:0,fam:'T',fm:'v',side:'L',wdy:1,t:0,tr:null,react:null,idleT:0,stopT:9,speed:0,rate:1,spec:null,prevSpec:null,fade:1};
@@ -775,6 +776,7 @@ window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function nearestStall(){let b=null,bd=110;for(const s of STALLS){const d=Math.hypot(P.x-s.x,P.y-(s.y+FRONT));if(d<bd){bd=d;b=s}}return b}
 function handleTap(sx,sy){
   const w=screenToWorld(sx,sy);pendingFn=null;
+  if(wzTap(w))return;
   if(scene!=='market'&&tapRoamer(w))return;
   if(scene==='farm'){farmTap(w);return}
   if(scene==='lake'){lakeTap(w);return}
@@ -1924,6 +1926,7 @@ function openTalk(n){
   add('💬 Chat',()=>{say(lineFor(c));if(isFriend(c.id)&&save.heartDay[c.id]!==todayStr()){save.heartDay[c.id]=todayStr();addHeart(c.id,1)}});
   if(isFriend(c.id))add(errReady(c.id)?'🎁 Collect errand coins':(save.err[c.id]?'🚶 Out on an errand':'🚶 Send on an errand'),b=>{if(errReady(c.id)){errCollect(c.id);say('All done! Here you go.');b.textContent='🚶 Send on an errand';return}if(save.err[c.id]){say('I\'m still out on my errand!');return}closeTalk();phSel=c.id;phTab='friends';openPhone()});
   add('🤫 Any gossip?',()=>say(gossipFor(c.name)||(Math.random()<.2?rumour():gossipPick())));
+  gigTalk(n,c,add,say);
   const fb=add(isFriend(c.id)?'📱 Friends ✓':'📱 Swap numbers',b=>{if(addFriend(c.id)){say('Done! You\'re in my Pawphone now. I might message you with jobs!');b.textContent='📱 Friends ✓';b.disabled=true;$('#tkSub').textContent=c.sub+' · friend ✓'}});
   if(isFriend(c.id))fb.disabled=true;
   if(n.biz==='bank'){bankInterest(say);
@@ -2632,6 +2635,7 @@ function render(t){
     if(!isNight())for(const n of NPCS)if(n.loc==='market')list.push({y:n.y,f:()=>drawNPC(n,t)});
   }
   if(scene!=='market'&&!isNight())for(const n of NPCS)if(n.loc===scene)list.push({y:n.y,f:()=>drawNPC(n,t)});
+  wzList(list);
   list.push({y:P.y,f:()=>drawPanda(t,DT)});
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>o.f());
   drawButterflies(t,vx0,vy0,vx1,vy1);drawWSAY();
@@ -2765,7 +2769,7 @@ function savePhotos(){try{localStorage.setItem(PHK,JSON.stringify(photos))}catch
 var camPX=0,camPY=0;let camZ=1,camFx=0,camShot=null,camOpenFlag=false;const FXN=['Normal','Warm','Black and white'],FXF=['none','sepia(.35) saturate(1.25) brightness(1.04)','grayscale(1) contrast(1.1)'];
 (function(){const g=$('#camGrid');[33.3,66.6].forEach(p=>{g.insertAdjacentHTML('beforeend','<i class="gl" style="left:'+p+'%;top:0;bottom:0;width:1px"></i><i class="gl" style="top:'+p+'%;left:0;right:0;height:1px"></i>')})})();
 function camApply(){cv.style.transformOrigin='50% 50%';cv.style.transform=camZ>1?'scale('+camZ+')':'';cv.style.filter=FXF[camFx]==='none'?'':FXF[camFx];document.querySelectorAll('#camZ button').forEach(b=>b.classList.toggle('on',+b.dataset.z===camZ))}
-function openCamera(){if(camOpenFlag||$('#phone').classList.contains('open')||$('#talk').classList.contains('open'))return;camOpenFlag=true;camZ=1;camPX=0;camPY=0;bagOpen=true;document.body.classList.add('camOn');$('#cam').classList.add('open');camApply()}
+function openCamera(){if(camOpenFlag||$('#phone').classList.contains('open')||$('#talk').classList.contains('open'))return;camOpenFlag=true;camZ=1;camPX=0;camPY=0;bagOpen=true;document.body.classList.add('camOn');$('#cam').classList.add('open');camApply();camNoteUpd()}
 function closeCamera(){camOpenFlag=false;camZ=1;camPX=0;camPY=0;cv.style.transform='';cv.style.filter='';document.body.classList.remove('camOn');$('#cam').classList.remove('open');$('#camRes').classList.remove('open');if(!$('#phone').classList.contains('open')&&!$('#bag').classList.contains('open')&&!$('#talk').classList.contains('open'))bagOpen=false}
 function camPlace(){const t=($('#title').textContent||'').replace(/^[^A-Za-z]+/,'').trim();return t||'The village'}
 function camShutter(){
@@ -2779,6 +2783,7 @@ function camShutter(){
   const o=out.getContext('2d');if(FXF[camFx]!=='none')o.filter=FXF[camFx];
   o.drawImage(cv,sx,sY,sw,sh,0,0,out.width,out.height);
   camShot={d:out.toDataURL('image/jpeg',.72),loc:camPlace(),time:($('#clock').textContent||'').trim()};
+  {const tg=camFind();camShot.tags=tg;camShot.cap=camCaption(tg);const want=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(g&&g.a&&g.a.t==='photo')g.a.need.forEach(t=>{if(tg.includes(t)&&!want.includes(t))want.push(t)})}if(want.length)setTimeout(()=>toast('📰 Got '+want.map(subjName).join(' and ')+'! Keep it in your album.',2600),700)}
   const f=$('#camFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   setTimeout(()=>camResult('new'),260);
 }
@@ -2791,7 +2796,7 @@ function camResult(mode,idx){
   const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C7 4 9.5 4 12 6c2.5-2 5-2 8-.5V19c-3-1.5-5.5-1.5-8 .5-2.5-2-5-2-8-.5z"/><path d="M12 6v13.5"/></svg>';
   if(mode==='new'){
     mk('Retake',CAMI,false,()=>{camShot=null;$('#camRes').classList.remove('open')});
-    mk('Keep in album',BKI,true,()=>{photos.push(camShot);if(photos.length>24)photos.shift();savePhotos();camShot=null;$('#camRes').classList.remove('open');toast('📖 Photo saved to your album');})
+    mk('Keep in album',BKI,true,()=>{photos.push(camShot);if(photos.length>24)photos.shift();savePhotos();camNoteUpd();camShot=null;$('#camRes').classList.remove('open');toast('📖 Photo saved to your album');})
   }else{
     mk('Delete','',false,()=>{photos.splice(idx,1);savePhotos();$('#camRes').classList.remove('open');if($('#phone').classList.contains('open'))renderPhone()});
     mk('Close','',true,()=>{$('#camRes').classList.remove('open')});
@@ -2817,7 +2822,108 @@ $('#camBtn').onclick=openCamera;$('#camX').onclick=closeCamera;$('#camShut').onc
 $('#camFx').onclick=()=>{camFx=(camFx+1)%3;camApply();toast('Filter: '+FXN[camFx])};
 $('#camAlb').onclick=()=>{closeCamera();phTab='album';renderPhone();$('#phone').classList.add('open');bagOpen=true};
 document.querySelectorAll('#camZ button').forEach(b=>b.onclick=()=>{camZ=+b.dataset.z;camApply()});
-window.__game={FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
+/* ---------- gigs: shop jobs, photo assignments, escaped weasel ---------- */
+const SCN={farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
+const SUBJ={windmill:'the windmill',barn:'the red barn',bridge:'a pond bridge',treehouse:'a treehouse',scarecrow:'a scarecrow',beehive:'the beehives',beehives:'the beehives',campfire:'a campfire',tent:'the camping tent',swing:'a playground',henhouse:'the henhouse',coop:'the chicken coop',fountain2:'the town fountain',clocktower:'the clock tower',lighthouse:'the lighthouse',watertower:'the water tower',bandstand:'the bandstand',piano:'the street piano',greenhouse:'the greenhouse',rowboat:'a rowboat',pier:'the pier',police:'the police station',firest:'the fire station',library:'the library',school:'the school',station:'the train station',florist:'the florist',bakery:'the bakery',toyshop:'the toy shop',foodtruck:'the food truck',icecream:'the ice cream cart',lemonade:'the lemonade stand',sunflower:'some sunflowers',pond:'a pond',tree:'an apple tree',gnome:'a garden gnome',mushroom:'some mushrooms',minibus:'the little bus',villager:'a villager',weasel:'Wiley the weasel',stand:'the farm stand',berry:'a berry bush',windchimes:'wind chimes'};
+function subjLists(){return{farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
+function subjScene(tag){if(tag==='tree')return'farm';const L=subjLists();for(const sc in L)if(L[sc].some(d=>d.k===tag))return sc;return null}
+const subjName=t=>SUBJ[t]||t,capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function camFind(){
+  const k=1/(Z*camZ),x0=cam.x+(.06*VW-VW/2)*k,x1=cam.x+(.94*VW-VW/2)*k,y0=cam.y+(.18*VH-VH/2)*k,y1=cam.y+(.75*VH-VH/2)*k;
+  const mx=(x1-x0)*.06,my=(y1-y0)*.06,inF=(x,y)=>x>x0+mx&&x<x1-mx&&y>y0+my&&y<y1-my,found=new Set();
+  for(const d of(subjLists()[scene]||[])){const z=DSZ[d.k],h=d.h||(z?z[1]*(d.s||1):120);if(inF(d.x,d.y-h*.5))found.add(d.k)}
+  if(scene==='farm')for(const t of TREES)if(inF(t[0],t[1]-100))found.add('tree');
+  if(!isNight())for(const n of NPCS)if(n.loc===scene&&inF(n.x,n.y-50))found.add('villager');
+  const W=save.weasel;if(W&&W.on&&W.sc===scene&&inF(W.x,W.y-40))found.add('weasel');
+  return[...found].filter(t=>SUBJ[t])
+}
+function camCaption(tg){const t=tg.find(x=>x!=='villager'&&x!=='tree')||tg[0];return t?capFirst(subjName(t)):'Nice shot!'}
+const GIGD={
+ newsagent:{e:'📰',n:3,pay:45,kind:'photo',ask:'Deadline day! The Daily Paw needs photos of these for the next edition:',ok:'Front page material! Straight to the printers.',pool:['windmill','barn','bridge','treehouse','fountain2','clocktower','lighthouse','police','firest','bakery','scarecrow','swing','beehive','villager','tree','watertower','bandstand']},
+ library:{e:'📚',n:2,pay:30,kind:'photo',ask:'I\'m updating the nature field guide. Could you photograph these?',ok:'Perfect, these go right in the guide.',pool:['tree','mushroom','beehive','sunflower','pond','gnome','henhouse','coop','rowboat']},
+ school:{e:'🎒',n:2,pay:30,kind:'photo',ask:'The class scrapbook needs pictures of these. Can you help?',ok:'The children will love these!',pool:['swing','scarecrow','henhouse','coop','rowboat','villager','pond','sunflower']},
+ station:{e:'🚂',n:2,pay:30,kind:'photo',ask:'The new timetable poster needs scenic pictures of:',ok:'Lovely! The poster is going to look grand.',pool:['clocktower','bridge','lighthouse','watertower','bandstand','minibus']},
+ toyshop:{e:'🧸',n:2,pay:30,kind:'photo',ask:'I\'m designing new toys and need some inspiration. Photos of:',ok:'Brilliant ideas! The workshop is buzzing.',pool:['swing','treehouse','rowboat','gnome','piano','minibus']},
+ bakery:{e:'🥧',kind:'bring',ok:'You saved the day! The ovens are going all night.',opts:[{c:'pumpkin',n:12,ask:'I just got an order for 20 pumpkin pies... where am I going to find that many pumpkins? Could you bring me 12 from your farm?'},{c:'carrot',n:10,ask:'The village fair wants carrot cake, loads of it! Could you bring me 10 carrots?'}]},
+ florist:{e:'💐',kind:'bring',ok:'Gorgeous! The bouquets will be the talk of the village.',opts:[{c:'sunflower',n:8,ask:'A big wedding order just came in! Could you bring me 8 sunflowers?'},{c:'pumpkin',n:4,ask:'I\'m making autumn displays. Could you bring me 4 pumpkins?'}]},
+ foodtruck:{e:'🍲',kind:'bring',ok:'That\'s a lot of soup. Thank you!',opts:[{c:'cabbage',n:10,ask:'Big lunch rush tomorrow! Could you bring me 10 cabbages for the soup pot?'},{c:'carrot',n:8,ask:'I\'m making stew for the whole street. Bring me 8 carrots?'}]},
+ firest:{e:'🚒',kind:'fish',n:4,pay:60,ask:'The crew is hungry after training. Could you catch me 4 fish for a fish fry?',ok:'Delicious! The crew says thanks.'},
+ police:{e:'🚓',kind:'weasel'}
+};
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+function gigMake(key){const D=GIGD[key];
+  if(D.kind==='photo'){const pool=D.pool.filter(t=>t==='villager'||subjScene(t));return{t:'photo',need:shuf(pool).slice(0,D.n),pay:D.pay}}
+  if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.round(o.n*CROPS[o.c].price*1.4/5)*5}}
+  return{t:'fish',n:D.n,pay:D.pay}}
+const subjWhere=t=>{const s=t==='villager'?null:subjScene(t);return subjName(t)+(s?' ('+SCN[s]+')':'')};
+function gigAsk(key,a){const D=GIGD[key];
+  if(a.t==='photo')return D.ask+' '+a.need.map(subjWhere).join(', ')+'. Take the photos with your camera, keep them in your album, then bring them back. I\'ll pay '+a.pay+' coins!';
+  if(a.t==='bring')return a.ask+' I\'ll pay '+a.pay+' coins!';
+  return D.ask+' I\'ll pay '+a.pay+' coins!'}
+function gigPhotoMatch(a){const used=new Set(),res=a.need.map(t=>{const i=photos.findIndex((p,ix)=>!used.has(ix)&&(p.tags||[]).includes(t));if(i>=0)used.add(i);return i});return res}
+function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
+  if(a.t==='photo'){const m=gigPhotoMatch(a);ok=m.every(i=>i>=0);
+    if(!ok)miss='Still missing: '+a.need.filter((t,i)=>m[i]<0).map(subjWhere).join(', ')+'. Use your camera and keep the photos in your album!';
+    else{m.slice().sort((x,y)=>y-x).forEach(i=>photos.splice(i,1));savePhotos()}}
+  else if(a.t==='bring'){const have=save.farm.produce[a.c]||0;ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' '+CROPS[a.c].n.toLowerCase()+'s. Grow a few more on your farm!';else save.farm.produce[a.c]=have-a.n}
+  else{const have=fishCount();ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' fish. Try the lake!';else{let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}}}
+  if(!ok)return{ok:false,msg:miss};
+  save.coins+=a.pay;g.a=null;g.done=todayStr();g.msg='';save.st.gigs=(save.st.gigs||0)+1;if(c&&typeof addHeart==='function')addHeart(c.id,2);persist();updateHud();react('cheer');
+  toast('✅ Job done! +'+a.pay+' coins',3000);
+  return{ok:true,msg:D.ok+' Here\'s '+a.pay+' coins. Come back tomorrow, I\'ll message you with the next job!'}}
+function gigKey(n){if(n===POLICE_O)return'police';for(const k in OWN_DEF)if(OWN_DEF[k].o===n)return k;return null}
+function gigTalk(n,c,add,say){
+  const key=gigKey(n);if(!key||!GIGD[key])return;const D=GIGD[key];save.gigs=save.gigs||{};const g=save.gigs[key]=save.gigs[key]||{};
+  if(key==='police'){add('🚨 Escaped prisoner',()=>wzTalk(say));return}
+  const lab=()=>g.a?'✅ Hand in the job':(g.done===todayStr()?'📋 Job done today':'📋 Got any work?');
+  const b=add(lab(),()=>{
+    if(!g.a){if(g.done===todayStr()){say('You\'ve already done today\'s job, thank you! Come back tomorrow.');return}
+      g.a=gigMake(key);persist();say(gigAsk(key,g.a));b.textContent=lab();camNoteUpd();return}
+    const r=gigTry(key,g,c);say(r.ok?r.msg:gigAsk(key,g.a)+' '+r.msg);b.textContent=lab();camNoteUpd()});
+}
+function camNoteUpd(){const el=$('#camNote');if(!el)return;const rows=[];
+  for(const key in(save.gigs||{})){const g=save.gigs[key];if(!g||!g.a||g.a.t!=='photo')continue;const m=gigPhotoMatch(g.a);
+    rows.push('<div>'+GIGD[key].e+' '+g.a.need.map((t,i)=>(m[i]>=0?'✓ ':'○ ')+subjName(t)).join(' · ')+'</div>')}
+  el.innerHTML=rows.length?'<b>Photo list</b>'+rows.join('')+'<small style="opacity:.7">Drag to look around, tap the shutter</small>':'<b>Camera</b>Drag to look around, then tap the shutter'}
+/* new-day messages from shops */
+function gigNotify(){if(!save.started||!save.gigs)return;const td=todayStr();
+  for(const key in save.gigs){const g=save.gigs[key],D=GIGD[key];if(!g||!D||g.a||!g.done||g.done===td||g.msg===td)continue;
+    const n=key==='police'?POLICE_O:OWN_DEF[key]&&OWN_DEF[key].o;if(!n)continue;const id='n'+n.id;g.msg=td;
+    if(isFriend(id)){postFeed(id,'New job today! Pop by when you have a minute '+D.e);toast('📨 '+(contact(id)?contact(id).name:'A shop')+' has a new job for you',3400)}persist()}}
+setInterval(gigNotify,20000);setTimeout(gigNotify,4000);
+/* escaped weasel */
+function wzSpots(sc){const L=subjLists()[sc]||[];return L.filter(d=>DSZ[d.k]&&!d.info&&DSZ[d.k][0]*(d.s||1)>=60&&d.y>340).map(d=>({x:d.x+(Math.random()<.5?-1:1)*DSZ[d.k][0]*(d.s||1)*.5,y:d.y-3}))}
+function wzSpawn(announce){const W=save.weasel;const opts=['farm','lake','main','town'].filter(s=>s!==scene&&s!==W.last);
+  const sc=opts[(Math.random()*opts.length)|0],sp=wzSpots(sc);if(!sp.length)return;const p=sp[(Math.random()*sp.length)|0];
+  W.sc=sc;W.x=p.x;W.y=p.y;W.last=sc;persist();
+  if(announce){toast('🚨 Wiley the weasel escaped again!',3200);if(isFriend('n18'))postFeed('n18','Wiley slipped out of his cell again! Last seen around '+SCN[sc]+' 🚓')}}
+function wzCatch(){const W=save.weasel;W.sc=null;W.n=(W.n||0)+1;W.at=Date.now()+(70+Math.random()*80)*1000;const bonus=W.n%5===0?75:0;save.coins+=25+bonus;persist();updateHud();react('cheer');
+  toast('🚓 Wiley is back in jail! +'+(25+bonus)+' coins'+(bonus?' (5 catches bonus!)':''),3200)}
+function wzTalk(say){const W=save.weasel=save.weasel||{on:0};
+  if(!W.on){W.on=1;W.n=0;wzSpawn(false);say('Wiley the weasel has escaped from his cell! He hides behind things all over the village. Spot him and tap him to send him back to jail. 25 coins each!');return}
+  if(W.sc)say('Wiley is still out there! Last seen near '+SCN[W.sc]+'. Tap him when you spot him. You\'ve caught him '+(W.n||0)+' times so far.');
+  else say('Wiley is back in his cell... for now. He always finds a way out, so keep your eyes open! Caught so far: '+(W.n||0)+'.')}
+function drawWeasel(){const W=save.weasel,t=performance.now(),pop=.8+.2*Math.sin(t/1300),h=44*pop,bob=Math.sin(t/330)*2;
+  ctx.save();ctx.translate(W.x,W.y);ctx.scale(1.25,1.25);
+  const pr=1+.15*Math.sin(t/260);ctx.strokeStyle='rgba(255,226,120,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,26*pr,9*pr,0,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,1,19,6,0,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-16,-h,32,h+4,10);else ctx.rect(-16,-h,32,h+4);ctx.clip();
+  ctx.fillStyle='#f4f1e8';ctx.fillRect(-16,-h,32,h+4);ctx.fillStyle='#2b2b30';for(let y=-h+3;y<4;y+=9)ctx.fillRect(-16,y,32,4.5);ctx.restore();
+  ctx.strokeStyle='#2b2b30';ctx.lineWidth=1.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-16,-h,32,h+4,10);ctx.stroke();
+  const hy=-h-12+bob;
+  ctx.fillStyle='#a8683a';ctx.beginPath();ctx.arc(-11,hy-12,6,0,7);ctx.arc(11,hy-12,6,0,7);ctx.fill();ctx.fillStyle='#f0b8a0';ctx.beginPath();ctx.arc(-11,hy-12,3,0,7);ctx.arc(11,hy-12,3,0,7);ctx.fill();
+  ctx.fillStyle='#b97a42';ctx.beginPath();ctx.ellipse(0,hy,17,15,0,0,7);ctx.fill();
+  ctx.fillStyle='#2b2b30';ctx.beginPath();ctx.ellipse(0,hy-2,15,6.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,hy-2,3.6,0,7);ctx.arc(6,hy-2,3.6,0,7);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-5.2+Math.sin(t/900)*1.4,hy-1.6,1.9,0,7);ctx.arc(6.8+Math.sin(t/900)*1.4,hy-1.6,1.9,0,7);ctx.fill();
+  ctx.fillStyle='#f6e3c8';ctx.beginPath();ctx.ellipse(0,hy+7,8.5,6,0,0,7);ctx.fill();ctx.fillStyle='#d8788a';ctx.beginPath();ctx.ellipse(0,hy+3.6,2.6,1.8,0,0,7);ctx.fill();
+  ctx.fillStyle='#2b2b30';ctx.fillRect(-8,hy-18,16,4);
+  ctx.restore()}
+function wzList(list){const W=save.weasel;if(W&&W.on&&W.sc===scene)list.push({y:W.y,f:drawWeasel})}
+function wzTap(w){const W=save.weasel;if(!W||!W.on||W.sc!==scene)return false;if(Math.abs(w.x-W.x)<48&&w.y>W.y-115&&w.y<W.y+26){wzCatch();return true}return false}
+setInterval(()=>{const W=save.weasel;if(!W||!W.on||!save.started||W.sc)return;if(Date.now()>=(W.at||0))wzSpawn(true)},1500);
+
+window.__game={wzSpawn,wzTalk,wzCatch,gigMake,camFind,GIGD,FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
 </script>
 </body>
 </html>
