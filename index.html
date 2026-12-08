@@ -3160,9 +3160,13 @@ function forestList(list,t){for(const tr of FOREST_TREES)list.push({y:tr[1],f:()
   const F=save.fo;if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list)if(!it.t)list.push({y:it.y,f:()=>drawItem(it)})}
 function collideForest(o,r){collidePonds(o,r,FOPONDS);decCollide(o,r,FOREST_X);
   for(const t of FOREST_TREES){const dx=o.x-t[0],dy=(o.y-t[1])/.8,dd=Math.hypot(dx,dy);if(dd<22+r&&dd>.01){const k=(22+r)/dd;o.x=t[0]+dx*k;o.y=t[1]+dy*k*.8}}}
+function foCampfire(){const F=save.fo;if(!isNight()&&!(typeof dusk==='function'&&dusk())){toast('🔥 The campfire is just embers. Come back in the evening to sit by it.',3200);return}
+  if(F.fire===todayStr()){toast('🔥 Warm and cosy. You already shared a story tonight.',2800);return}
+  F.fire=todayStr();const S=['A badger tells you the forest hums a tune when nobody is listening.','Someone swears the mushrooms glow a little on rainy nights.','An old fox whispers where the best berries are hidden.','The fireflies are said to carry wishes up to the stars.'];save.coins+=3;persist();updateHud();react('cheer');toast('🔥 '+S[(Math.random()*S.length)|0]+' +3 coins',4200)}
 function forestTap(w){const F=save.fo;
   if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return}}
   if(Math.abs(w.x-FOBOARD.x)<60&&w.y>FOBOARD.y-140&&w.y<FOBOARD.y+20){const tgt={x:FOBOARD.x,y:FOBOARD.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<120)foStart();else{autoTarget=tgt;pendingFn=foStart;stuck=0;hideHint()}return}
+  {const cf=FOREST_X.find(d=>d.k==='campfire');if(Math.abs(w.x-cf.x)<60&&w.y>cf.y-70&&w.y<cf.y+30){const tgt={x:cf.x,y:cf.y+50};const go=()=>foCampfire();if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<110)go();else{autoTarget=tgt;pendingFn=go;stuck=0;hideHint()}return}}
   if(pondTap(w,FOPONDS))return;
   autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
 
