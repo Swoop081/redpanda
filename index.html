@@ -817,7 +817,7 @@ function hideHint(){if(!movedOnce){movedOnce=true;$('#hint').style.opacity=0}}
 let toastT=0;
 function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),Math.min(ms||2300,2500))}
 function updateHud(){questTag();badge();$('#coinN').textContent=save.coins;$('#bagN').textContent=save.got.length+'/24'}
-const SELL_RATE=.5;
+const SELL_RATE=.35;
 let selItem=-1;
 const itemKey=(sid,i)=>sid+'.'+i;
 const sellPrice=it=>Math.max(1,Math.floor(it[2]*SELL_RATE));
@@ -3086,6 +3086,13 @@ function evPanel(L){const E=EV();const d=document.createElement('div');d.classNa
   const h=document.createElement('div');h.className='job';h.innerHTML='<span class="e">🐾</span><span><b>Helping hand: '+tot+' favours</b><br>'+(st.gigs||0)+' shop jobs · '+(st.errands||0)+' errands · '+wz+' weasel catches · '+fr+' friends</span>';L.appendChild(h)}
 
 const ECON=.3; /* favours pay a little; things cost real coins */
+/* economy v2: everything pays less, everything costs more */
+ITEMS.forEach(l=>l.forEach(it=>it[2]=Math.max(3,Math.round(it[2]*1.5))));
+Object.keys(FURN).forEach(k=>{if(FURN[k].p>0)FURN[k].p=Math.round(FURN[k].p*1.5)});
+Object.keys(GD).forEach(k=>GD[k][1]=Math.round(GD[k][1]*1.5));
+PROJ.forEach(p=>(p.designs||[]).forEach(d=>d.c=Math.round(d.c*1.5/5)*5));
+Object.keys(CROPS).forEach(k=>CROPS[k].price=Math.max(3,Math.round(CROPS[k].price*.7)));
+FISH.forEach(f=>f.v=Math.max(2,Math.round(f.v*.7)));
 [JOBS,GOALS].forEach(A=>A.forEach(o=>{if(o.r)o.r=Math.max(2,Math.round(o.r*ECON))}));ERR.forEach(e=>e.pay=Math.max(3,Math.round(e.pay*ECON)));
 /* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
 save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
