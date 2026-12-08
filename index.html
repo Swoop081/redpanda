@@ -115,7 +115,7 @@
   #phone.home #phHome{display:grid}#phone.home #phBody,#phone.home #phTabs{display:none}
   #phHome button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-weight:600;font-size:12px;font-family:inherit;text-shadow:0 1px 3px rgba(0,0,0,.5);position:relative}
   #phHome .app{position:relative;width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.3)}
-  #phHome .app svg{width:34px;height:34px}
+  #phHome .app svg{width:34px;height:34px}#phHome .app.em{font-size:34px;text-shadow:none}
   #phHome i{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#ff5a4a;border:2px solid #fff;display:none}
   #phTabs{display:flex;gap:0;padding:8px 12px 0;margin:0 8px;background:rgba(255,250,238,.85);border-radius:0 0 0 0;border-top:1px solid rgba(60,40,20,.15)}
   #phTabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#8a7560;font-weight:600;font-size:10.5px;font-family:inherit;padding:2px 0;position:relative}
@@ -1238,7 +1238,7 @@ $('#fishBtn').onclick=()=>{
 function fishLoop(ts){
   if(!fs.open)return;
   const t=ts/1000,dt=Math.min(.05,t-(fs.last||t));fs.last=t;fs.t+=dt;fs.pt+=dt;
-  if(fs.ph==='cast'&&fs.pt>=.8){fs.ph='wait';fs.pt=0;fs.wt=1.6+Math.random()*3.4;fishUI()}
+  if(fs.ph==='cast'&&fs.pt>=.8){fs.ph='wait';fs.pt=0;fs.wt=(1.6+Math.random()*3.4)*(wxNow().id==='rainy'?.6:1);fishUI()}
   else if(fs.ph==='wait'&&fs.pt>=fs.wt){fs.ph='bite';fs.pt=0;fishUI()}
   else if(fs.ph==='bite'&&fs.pt>1.15)fishBack('It got away!','You were a little slow. Try again.');
   else if(fs.ph==='reel'){fs.mk+=fs.dir*fs.sp*.9*dt;if(fs.mk>1){fs.mk=1;fs.dir=-1}if(fs.mk<0){fs.mk=0;fs.dir=1}}
@@ -1895,6 +1895,7 @@ let phTab='home';
 function renderPhone(){
   const B=$('#phBody');B.innerHTML='';
   $('#phone').classList.toggle('home',phTab==='home');if(phTab==='home')return;
+  if(String(phTab).startsWith('x_')){document.querySelectorAll('#phTabs button').forEach(b=>b.classList.remove('on'));const a=PHX.find(x=>x.id===phTab);if(a)a.f(B);return}
   document.querySelectorAll('#phTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===phTab));
   if(phTab==='album'){renderAlbum(B);return}
   if(phTab==='friends'&&phSel){renderFriend(B);return}
@@ -2659,7 +2660,7 @@ function render(t){
   const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.75);
   vg.addColorStop(0,'rgba(60,30,0,0)');vg.addColorStop(1,'rgba(60,30,0,.28)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
-  {const T=tintNow();if(T[3]>.01){ctx.fillStyle='rgba('+(T[0]|0)+','+(T[1]|0)+','+(T[2]|0)+','+T[3].toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}
+  {const T=tintNow();if(T[3]>.01){ctx.fillStyle='rgba('+(T[0]|0)+','+(T[1]|0)+','+(T[2]|0)+','+T[3].toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}wxDraw(t)
    if(scene==='market'&&T[3]>.18){ctx.globalCompositeOperation='lighter';for(const p of PROPS){if(p.k!=='lamp')continue;const lx=(p.x-vx0)*Z,ly=(p.y-vy0-92*depth(p.y))*Z;if(lx<-120||lx>VW+120||ly<-120||ly>VH+120)continue;const r=110*Z*depth(p.y),g=ctx.createRadialGradient(lx,ly,0,lx,ly,r);g.addColorStop(0,'rgba(255,200,100,'+Math.min(.55,T[3]).toFixed(2)+')');g.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=g;ctx.fillRect(lx-r,ly-r,r*2,r*2)}ctx.globalCompositeOperation='source-over'}}
   drawFireflies(t,vx0,vy0);
   if(autoTarget&&!pendingStall){
@@ -2796,7 +2797,7 @@ function camShutter(){
   sx=cx+(sx-cx)/camZ;sY=cy+(sY-cy)/camZ;sw/=camZ;sh/=camZ;   // zoom crops toward the centre
   const out=document.createElement('canvas');out.width=360;out.height=Math.round(360*fh/fw);
   const o=out.getContext('2d');if(FXF[camFx]!=='none')o.filter=FXF[camFx];
-  o.drawImage(cv,sx,sY,sw,sh,0,0,out.width,out.height);
+  o.drawImage(cv,sx,sY,sw,sh,0,0,out.width,out.height);o.filter='none';camDeco(o,out.width,out.height);
   camShot={d:out.toDataURL('image/jpeg',.72),loc:camPlace(),time:($('#clock').textContent||'').trim()};
   {const tg=camFind();camShot.tags=tg;camShot.cap=camCaption(tg);const want=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(g&&g.a&&g.a.t==='photo')g.a.need.forEach(t=>{if(tg.includes(t)&&!want.includes(t))want.push(t)})}if(want.length)setTimeout(()=>toast('📰 Got '+want.map(subjName).join(' and ')+'! Keep it in your album.',2600),700)}
   const f=$('#camFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
@@ -3083,6 +3084,107 @@ function evPanel(L){const E=EV();const d=document.createElement('div');d.classNa
   const k=document.createElement('div');k.className='job';k.innerHTML='<span class="e">🎁</span><span><b>Keepsakes '+E.keep.length+'/'+KEEP.length+'</b><br>'+KEEP.map(x=>E.keep.includes(x[1])?x[0]:'▫️').join(' ')+'</span>';L.appendChild(k);
   const st=save.st||{},wz=(save.weasel&&save.weasel.n)||0,fr=CONTACTS.filter(c=>isFriend(c.id)).length,tot=(st.gigs||0)+(st.errands||0)+wz;
   const h=document.createElement('div');h.className='job';h.innerHTML='<span class="e">🐾</span><span><b>Helping hand: '+tot+' favours</b><br>'+(st.gigs||0)+' shop jobs · '+(st.errands||0)+' errands · '+wz+' weasel catches · '+fr+' friends</span>';L.appendChild(h)}
+
+/* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
+save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
+try{const _p=JSON.parse(localStorage.getItem('rp_market')||'null');if(_p&&_p.px)save.px=Object.assign(save.px,_p.px)}catch(e){}
+const hashStr=s=>{let h=7;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h>>>0};
+const WXL={sunny:{e:'☀️',n:'Sunny',t:'Lovely and bright. Perfect for a picnic or a photo walk.'},cloudy:{e:'⛅',n:'Cloudy',t:'Soft light today. Great for photos.'},rainy:{e:'🌧️',n:'Rainy',t:'Rain waters your crops for you, and the fish bite faster!'},windy:{e:'🍃',n:'Breezy',t:'Leaves are drifting through the village.'}};
+const WXS=['sunny','sunny','cloudy','rainy','windy','sunny','rainy','cloudy'];
+const wxOn=d=>{const id=WXS[hashStr('wx'+d.toDateString())%WXS.length];return Object.assign({id},WXL[id])};
+function wxNow(){return wxOn(new Date())}
+function wxDraw(t){if(wxNow().id!=='rainy'||!['farm','lake','main','town','market'].includes(scene))return;
+  ctx.save();ctx.fillStyle='rgba(40,60,110,.10)';ctx.fillRect(0,0,VW,VH);ctx.strokeStyle='rgba(215,230,255,.55)';ctx.lineWidth=1.4;ctx.beginPath();
+  for(let i=0;i<90;i++){const x=((i*97.3)%VW+t*50)%VW,y=((i*53.7)+t*620)%VH;ctx.moveTo(x,y);ctx.lineTo(x-3,y+13)}ctx.stroke();ctx.restore()}
+setInterval(()=>{if(!save.started||wxNow().id!=='rainy'||!save.farm)return;let n=0;(save.farm.plots||[]).forEach(p=>{if(p&&!p.w){p.w=true;n++}});
+  if(n){persist();if(save.px.rainDay!==todayStr()){save.px.rainDay=todayStr();toast('🌧️ Rain watered your crops!',3000)}}},4000);
+/* helpers */
+const pxCard=(h,cls)=>{const d=document.createElement('div');d.className='post'+(cls?' '+cls:'');d.innerHTML=h;return d};
+const pxHead=(B,e,t,s)=>{const h=document.createElement('div');h.style.cssText='display:flex;align-items:center;gap:10px;margin:0 0 10px';h.innerHTML='<span style="font-size:34px">'+e+'</span><div><b style="font-size:20px">'+t+'</b><div style="font-size:13px;color:#7a6a55;font-weight:700">'+(s||'')+'</div></div>';B.appendChild(h)};
+const pxBtn=(txt,fn,dis)=>{const b=document.createElement('button');b.className='pbtn';b.style.cssText='width:100%;margin-top:6px';b.textContent=txt;b.disabled=!!dis;b.onclick=fn;return b};
+/* ---- Calendar ---- */
+const bdayOf=c=>{const h=hashStr('bd'+c.id);return{m:h%12,d:1+((h>>>4)%28)}};
+function rCal(B){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),td=now.getDate();
+  pxHead(B,'📅',now.toLocaleString('en',{month:'long'})+' '+y,'Birthdays, festivals and shop jobs');
+  const fr=CONTACTS.filter(c=>isFriend(c.id)),bd={};fr.forEach(c=>{const b=bdayOf(c);if(b.m===m)(bd[b.d]=bd[b.d]||[]).push(c)});
+  let g='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-weight:800;font-size:13px">'+['S','M','T','W','T','F','S'].map(x=>'<div style="color:#9a8a70">'+x+'</div>').join('');
+  for(let i=0;i<first;i++)g+='<div></div>';
+  for(let d=1;d<=dim;d++){const ic=(bd[d]?'🎂':'')+(m===11&&d===25?'🎄':'');g+='<div style="padding:5px 0;border-radius:8px;background:'+(d===td?'#e8693a':'#fffdf6')+';color:'+(d===td?'#fff':'#3b2314')+';box-shadow:0 1px 2px rgba(60,20,0,.18)">'+d+'<div style="font-size:11px;height:13px">'+ic+'</div></div>'}
+  B.appendChild(pxCard(g+'</div>'));
+  const tdy=fr.filter(c=>{const b=bdayOf(c);return b.m===m&&b.d===td});
+  tdy.forEach(c=>{const k=c.id+y,done=save.px.bd[k];const d=pxCard('<b>🎂 It\'s '+c.name+'\'s birthday!</b><br><span style="font-size:14px">A little gift would mean a lot.</span>');
+    d.appendChild(pxBtn(done?'✓ Gift given':'🎁 Give a gift · 20 coins',()=>{if(save.coins<20){toast('You need 20 coins for a gift.');return}save.coins-=20;save.px.bd[k]=1;addHeart(c.id,3);persist();updateHud();react('cheer');toast('🎁 '+c.name+' loved it! +3 hearts',3000);renderPhone()},done));B.appendChild(d)});
+  const up=fr.map(c=>{const b=bdayOf(c);let dt=new Date(y,b.m,b.d);if(dt<new Date(y,m,td))dt=new Date(y+1,b.m,b.d);return{c,dt}}).sort((a,b)=>a.dt-b.dt).filter(x=>x.dt.getDate()!==td||x.dt.getMonth()!==m).slice(0,3);
+  if(up.length)B.appendChild(pxCard('<b>Coming up</b><br>'+up.map(x=>'🎂 '+x.c.name+' · '+x.dt.toLocaleString('en',{month:'short',day:'numeric'})).join('<br>')));
+  let jobs='<b>Shop jobs today</b>';Object.keys(GIGD).forEach(k=>{if(k==='police')return;const o=OWN_DEF[k];if(!o||!isFriend('n'+o.id))return;const gg=(save.gigs||{})[k]||{};jobs+='<br>'+GIGD[k].e+' '+o.nm+' · '+(gg.a?'job waiting':gg.done===todayStr()?'done, back tomorrow':'ready for work')});
+  B.appendChild(pxCard(jobs));
+  if(m===11)B.appendChild(pxCard('🎄 <b>Christmas season</b><br><span style="font-size:14px">Santa needs help finding his sleigh. Check the missions list.</span>'))}
+/* ---- Pawdex ---- */
+function pxSeen(){const s=save.px.seen;(photos||[]).forEach(p=>(p.tags||[]).forEach(t=>{if(t!=='villager')s[t]=1}))}
+setInterval(()=>{if(save.started){const n=Object.keys(save.px.seen).length;pxSeen();if(Object.keys(save.px.seen).length!==n)persist()}},4000);
+function rDex(B){pxSeen();const E=EV(),fd=save.fishDex||{};pxHead(B,'📖','Pawdex','Everything you have found');
+  const sec=(t,a,b,html)=>B.appendChild(pxCard('<b>'+t+' '+a+'/'+b+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:26px">'+html+'</div>'));
+  const fish=FISH.filter(f=>f.n!=='Old Boot');sec('🎣 Fish',fish.filter(f=>fd[f.n]).length,fish.length,fish.map(f=>fd[f.n]?'<span title="'+f.n+'">'+f.e+'</span>':'<span style="filter:grayscale(1);opacity:.35">❔</span>').join(''));
+  sec('🍄 Mushrooms',Object.keys(E.mush).length,MCOL.length,MCOL.map(c=>'<span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:'+(E.mush[c[0]]?c[1]:'#d8cfbc')+'"></span>').join(''));
+  sec('🎁 Keepsakes',E.keep.length,KEEP.length,KEEP.map(k=>E.keep.includes(k[1])?'<span title="'+k[1]+'">'+k[0]+'</span>':'<span style="filter:grayscale(1);opacity:.35">▫️</span>').join(''));
+  const sj=Object.keys(SUBJ).filter(k=>k!=='villager'&&subjScene(k)),seen=sj.filter(k=>save.px.seen[k]);
+  B.appendChild(pxCard('<b>📷 Photographed '+seen.length+'/'+sj.length+'</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:12px;font-weight:700">'+sj.map(k=>'<span style="padding:3px 7px;border-radius:8px;background:'+(save.px.seen[k]?'#cfe8c8':'#ece3cf;color:#a89a80')+'">'+(save.px.seen[k]?capFirst(subjName(k)):'???')+'</span>').join('')+'</div>'))}
+/* ---- Weather ---- */
+function rWx(B){const w=wxNow();pxHead(B,w.e,'Weather',w.n+' today');B.appendChild(pxCard('<div style="font-size:60px;text-align:center">'+w.e+'</div><div style="text-align:center;font-weight:800">'+w.t+'</div>'));
+  let f='<b>Next days</b>';for(let i=1;i<=4;i++){const d=new Date(Date.now()+i*864e5),x=wxOn(d);f+='<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+d.toLocaleString('en',{weekday:'long'})+'</span><span>'+x.e+' '+x.n+'</span></div>'}B.appendChild(pxCard(f))}
+/* ---- Radar ---- */
+function rRadar(B){pxHead(B,'📡','Radar','What is going on around the village');const W=save.weasel||{},E=EV();
+  B.appendChild(pxCard('<b>🚨 Wiley the weasel</b><br>'+(!W.on?'Visit the police station to start the hunt.':W.sc?'Last pinged near <b>'+SCN[W.sc]+'</b>.'+(W.sc===scene?' <b>He is in this area!</b> Look behind things.':''):'Back in his cell. He will escape again soon.')));
+  const a=E.active;B.appendChild(pxCard('<b>❗ Urgent request</b><br>'+(a&&contact('n'+a.id)?contact('n'+a.id).name+' needs help'+(a.t==='lost'?' finding a lost '+a.item+'.':a.t==='note'?' getting a note to '+contact('n'+a.to).name+'.':a.t==='fishq'?' with '+a.n+' fish.':' with '+a.n+' '+CROPS[a.c].n.toLowerCase()+'s.'):'Nobody is waving you down right now.')));
+  B.appendChild(pxCard('<b>🕵️ Mystery visitor</b><br>'+(mvHere()?'Someone odd is hanging around the market today.':'Not around today. Check back tomorrow.')));
+  if(xmOn())B.appendChild(pxCard('🎅 <b>Santa</b><br>'+(save.xm&&save.xm.ch?'Keep helping with the sleigh story.':'Look for a fallen Santa near the farm.')))}
+/* ---- Wallet ---- */
+let pxLastC=null;setInterval(()=>{if(!save.started)return;if(pxLastC!=null&&save.coins!==pxLastC){const d=save.coins-pxLastC,k=todayStr(),L=save.px.led[k]=save.px.led[k]||{i:0,o:0};if(d>0)L.i+=d;else L.o-=d;const ks=Object.keys(save.px.led);if(ks.length>7)delete save.px.led[ks[0]]}pxLastC=save.coins},600);
+function rWal(B){pxHead(B,'👛','Wallet','Your coins at a glance');const L=save.px.led[todayStr()]||{i:0,o:0},bank=(save.bank&&save.bank.bal)||0;
+  B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">🪙 '+save.coins+'</div><div style="display:flex;justify-content:space-around;margin-top:8px;font-weight:800"><span style="color:#2f6b4a">▲ '+L.i+' earned</span><span style="color:#b94d26">▼ '+L.o+' spent</span></div>'+(bank?'<div style="text-align:center;margin-top:6px;font-weight:700">🏦 Bank: '+bank+'</div>':'')));
+  const nx=['main','town','lake'].find(k=>!tollOK(k));
+  if(nx){const T=TOLLS[nx],p=Math.min(1,save.coins/T.cost);B.appendChild(pxCard('<b>🎯 Next unlock: '+T.name+'</b><br>'+save.coins+' / '+T.cost+' coins<div style="height:12px;border-radius:6px;background:#e8dcc0;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+(p*100)+'%;background:#e8693a"></div></div>'))}
+  else B.appendChild(pxCard('<b>🎯 All areas open</b><br>More areas are coming soon!'));
+  const ks=Object.keys(save.px.led),mx=Math.max(50,...ks.map(k=>save.px.led[k].i));
+  B.appendChild(pxCard('<b>Last days (earned)</b><div style="display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px">'+(ks.map(k=>'<div style="flex:1;text-align:center;font-size:10px"><div style="background:#6fa27a;height:'+Math.max(3,60*save.px.led[k].i/mx)+'px;border-radius:4px 4px 0 0"></div>'+new Date(k).toLocaleString('en',{weekday:'short'})+'</div>').join('')||'<span style="font-size:13px">Nothing yet.</span>')+'</div>'))}
+/* ---- Pawshop ---- */
+function rShop(B){pxHead(B,'🛍️','Pawshop','Order from shops you have met. Delivered to your home.');let any=false;
+  Object.keys(OWN_DEF).forEach(k=>{const D=OWN_DEF[k];if(!isFriend('n'+D.id))return;any=true;const c=pxCard('<b>'+D.nm+'</b> · '+D.sub);
+    c.appendChild(pxBtn('🛋️ Furniture',()=>{closePhone();openChipShop(D.f)}));if(D.g)c.appendChild(pxBtn('🌿 Garden things',()=>{closePhone();openGarden(D.g)}));B.appendChild(c)});
+  if(!any)B.appendChild(pxCard('Swap numbers with shop owners to order from them. Try the fire station, library and school on Main Street.'))}
+/* ---- Messages ---- */
+function rMsg(B){pxHead(B,'💬','Messages','Job notes and requests');const L=save.ph.feed.filter(p=>p.who!=='me'&&(p.who==='n18'||(contact(p.who)||{}).kind==='shopper'));
+  if(!L.length)B.appendChild(pxCard('No messages yet. Shop owners text you when they have a new job.'));
+  L.forEach(p=>{const c=contact(p.who);B.appendChild(pxCard('<div class="who"><span style="display:inline-block;width:34px;margin-right:8px">'+avImg(c.id,c.e,34)+'</span>'+c.name+'</div>'+p.text.replace(/</g,'&lt;')+'<div style="font-size:11px;color:#9a8a70;margin-top:4px">'+new Date(p.t).toLocaleString('en',{weekday:'short',hour:'numeric',minute:'2-digit'})+'</div>'))})}
+/* ---- Steps ---- */
+let pxLast=null,pxSc='';setInterval(()=>{if(!save.started||menuPause())return;if(pxLast&&pxSc===scene){const d=Math.hypot(P.x-pxLast.x,P.y-pxLast.y);if(d<200)save.px.steps+=d/22}pxLast={x:P.x,y:P.y};pxSc=scene},250);
+setInterval(()=>{if(save.started)persist()},20000);
+const STEPM=[[1000,20],[5000,50],[10000,100],[25000,250],[50000,500]];
+function rSteps(B){const s=Math.floor(save.px.steps);pxHead(B,'👣','Steps','Distance walked as the Helping Hand');
+  B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">'+s.toLocaleString()+' steps</div><div style="text-align:center;font-weight:700">about '+(s*.0007).toFixed(1)+' km</div>'));
+  STEPM.forEach((m,i)=>{const ok=s>=m[0],got=save.px.claim>i;const d=pxCard('<b>'+m[0].toLocaleString()+' steps</b> · 🪙 '+m[1]);d.appendChild(pxBtn(got?'✓ Claimed':ok?'Claim reward':'Keep walking…',()=>{if(save.px.claim!==i)return;save.px.claim=i+1;save.coins+=m[1];persist();updateHud();react('cheer');toast('👣 +'+m[1]+' coins!',2600);renderPhone()},got||!ok||save.px.claim!==i));B.appendChild(d)})}
+/* ---- Themes and camera frames ---- */
+const THEMES=[{id:'sunset',n:'Sunset',g:'linear-gradient(160deg,#f1a566,#c9633f 55%,#7a3b2a)',u:()=>true,h:'Starter'},
+ {id:'meadow',n:'Meadow',g:'linear-gradient(160deg,#a9d890,#4f9a63 55%,#2c5e45)',u:()=>save.px.steps>=1000,h:'Walk 1,000 steps'},
+ {id:'berry',n:'Berry',g:'linear-gradient(160deg,#f2a1c0,#c25a8a 55%,#6a2f55)',u:()=>((save.st||{}).gigs||0)>=3,h:'Finish 3 shop jobs'},
+ {id:'night',n:'Midnight',g:'linear-gradient(160deg,#6f7fc0,#2f3f7a 55%,#161d3d)',u:()=>((save.st||{}).fish||0)>=5,h:'Catch 5 fish'},
+ {id:'cloud',n:'Cloud',g:'linear-gradient(160deg,#eef4fb,#9ab6d6 55%,#5d7da6)',u:()=>save.ph.friends.length>=6,h:'Make 6 friends'},
+ {id:'gold',n:'Golden',g:'linear-gradient(160deg,#ffe08a,#e0a73a 55%,#8a5a14)',u:()=>save.px.steps>=10000,h:'Walk 10,000 steps'}];
+const FRAMES=[{id:'none',n:'Plain',u:()=>true,h:'Starter'},{id:'border',n:'White border',u:()=>true,h:'Starter'},{id:'flowers',n:'Flowers 🌸',u:()=>Object.keys(save.px.seen).length>=3,h:'Photograph 3 landmarks'},{id:'stars',n:'Stars ⭐',u:()=>photos.length>=3,h:'Keep 3 photos'},{id:'hearts',n:'Hearts 💖',u:()=>save.ph.friends.length>=4,h:'Make 4 friends'},{id:'snow',n:'Snow ❄️',u:()=>new Date().getMonth()===11,h:'December only'}];
+function pxApplyTheme(){const t=THEMES.find(x=>x.id===save.px.theme)||THEMES[0];let s=document.getElementById('phTheme');if(!s){s=document.createElement('style');s.id='phTheme';document.head.appendChild(s)}s.textContent='#phone::before{background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.35),transparent 45%),'+t.g+' !important}'}
+function camDeco(o,w,h){const f=save.px.frame;if(f==='none')return;o.save();
+  if(f==='border'){o.strokeStyle='#fffdf6';o.lineWidth=16;o.strokeRect(0,0,w,h)}
+  else{const e={flowers:'🌸',stars:'⭐',hearts:'💖',snow:'❄️'}[f];o.font='34px serif';o.fillStyle='#000';o.textAlign='center';o.textBaseline='middle';[[24,26],[w-24,26],[24,h-26],[w-24,h-26]].forEach(p=>o.fillText(e,p[0],p[1]));o.font='20px serif';[[w/2,16],[w/2,h-16]].forEach(p=>o.fillText(e,p[0],p[1]))}o.restore()}
+function rTheme(B){pxHead(B,'🎨','Themes','Unlock cases and camera frames');
+  const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+  THEMES.forEach(t=>{const ok=t.u(),d=document.createElement('button');d.style.cssText='border:3px solid '+(save.px.theme===t.id?'#e8693a':'transparent')+';border-radius:14px;padding:6px;background:#fffdf6;font-family:inherit;font-weight:800;font-size:12px;color:#3b2314;opacity:'+(ok?1:.55);
+    d.innerHTML='<div style="height:44px;border-radius:10px;background:'+t.g+'"></div>'+t.n+'<br><small style="font-weight:600;color:#7a6a55">'+(ok?'Unlocked':t.h)+'</small>';d.onclick=()=>{if(!ok){toast('🔒 '+t.h,2200);return}save.px.theme=t.id;persist();pxApplyTheme();renderPhone()};g.appendChild(d)});
+  B.appendChild(pxCard('<b>Phone cases</b>'));B.lastChild.appendChild(g);
+  const c=pxCard('<b>Camera frames</b><div style="font-size:12px;color:#7a6a55;font-weight:600;margin:2px 0 6px">Applied to new photos</div>');
+  FRAMES.forEach(f=>{const ok=f.u();c.appendChild(pxBtn((save.px.frame===f.id?'✓ ':'')+f.n+(ok?'':' · 🔒 '+f.h),()=>{save.px.frame=f.id;persist();renderPhone()},!ok))});B.appendChild(c)}
+/* ---- register apps on the home screen ---- */
+const PHX=[{id:'x_cal',n:'Calendar',e:'📅',c:'#e0705a',f:rCal},{id:'x_dex',n:'Pawdex',e:'📖',c:'#6fa27a',f:rDex},{id:'x_wx',n:'Weather',e:'⛅',c:'#5b9bd5',f:rWx},{id:'x_radar',n:'Radar',e:'📡',c:'#8a6fc0',f:rRadar},{id:'x_wal',n:'Wallet',e:'👛',c:'#d9a441',f:rWal},{id:'x_shop',n:'Pawshop',e:'🛍️',c:'#d98aa7',f:rShop},{id:'x_msg',n:'Messages',e:'💬',c:'#4fae8a',f:rMsg},{id:'x_steps',n:'Steps',e:'👣',c:'#c97b4a',f:rSteps},{id:'x_theme',n:'Themes',e:'🎨',c:'#a07ad0',f:rTheme}];
+(function(){const H=$('#phHome');PHX.forEach(a=>{const b=document.createElement('button');b.innerHTML='<span class="app em" style="background:'+a.c+'">'+a.e+'</span>'+a.n;b.onclick=()=>{phSel=null;phTab=a.id;renderPhone()};H.appendChild(b)});pxApplyTheme()})();
 
 window.__game={EV,evSpawn,mvSpawnHunt,MVN,xmSanta,XM,SANTA,wzSpawn,wzTalk,wzCatch,gigMake,camFind,GIGD,FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
 </script>
