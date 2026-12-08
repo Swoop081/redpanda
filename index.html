@@ -1690,6 +1690,10 @@ function pruneTrees(T,ponds,X,pts){
     if(!bad)for(const d of X){const z=DSZ[d.k];if(!z||z[2]===0)continue;if(Math.hypot(x-d.x,(y-d.y)*1.5)<z[0]*(d.s||1)/2+40){bad=true;break}}
     if(!bad)for(const q of pts){if(Math.hypot(x-q[0],y-q[1])<120){bad=true;break}}
     if(bad)T.splice(i,1)}}
+/* area identity: forest-only things live in the forest, water only where it belongs */
+{const drop=(L,ks)=>{for(let i=L.length-1;i>=0;i--)if(ks.includes(L[i].k))L.splice(i,1)};
+ drop(LAKE_X,['tent','campfire','treehouse','mushroom','berry','gnome','log']);drop(FARM_X,['tent','campfire','treehouse','mushroom','gnome','log']);
+ drop(MAIN_DEC,['pond','gnome']);drop(TOWN_DEC,['pond']);LPONDS.length=0;FPONDS.splice(0,2)}
 pruneTrees(LAKE_TREES,LPONDS,LAKE_X,[[780,LH-100],[650,300],[LW-120,720],[650,LH-60]]);
 LAKE_CIRC.length=0;LAKE_TREES.forEach(t=>LAKE_CIRC.push([t[0],t[1],22]));LAKE_CIRC.push([430,905,34],[690,895,16],[1065,935,95]);
 /* ---------- more Main Street shops ---------- */
