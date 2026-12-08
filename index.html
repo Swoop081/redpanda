@@ -793,6 +793,7 @@ function handleTap(sx,sy){
   if(scene!=='market'&&tapRoamer(w))return;
   if(scene==='farm'){farmTap(w);return}
   if(scene==='lake'){lakeTap(w);return}
+  if(scene==='forest'){forestTap(w);return}
   if(scene==='main'){mainTap(w);return}
   if(scene==='town'){townTap(w);return}
   for(const n of NPCS){if(n.loc!=='market')continue;const d=depth(n.y);if(Math.abs(w.x-n.x)<34*d&&w.y<n.y+8&&w.y>n.y-(n.spr?n.H:52)*d){
@@ -982,7 +983,7 @@ const PERSONAL={Poppy:["I just adore flowers. Clover has the best tulips.","Hop 
 function lineFor(c){if(Math.random()<.25)return gossipPick();if(c.kind==='vendor'){const d=STALL_DATA[c.stall];return d[7][(Math.random()*d[7].length)|0]}const a=PERSONAL[c.name]||CHAT;return a[(Math.random()*a.length)|0]}
 /* ---------- map ---------- */
 const MAPN=[{id:'lake',x:30,y:50,e:'🌊',n:'Lantern Lake',sc:'lake'},{id:'market',x:50,y:50,e:'🏮',n:'Lantern Market',sc:'market'},{id:'farm',x:70,y:50,e:'🏡',n:'Home Farm',sc:'farm'},{id:'main_lake',x:30,y:29,e:'🏘️',n:'Main St West',sc:'main',via:'lake'},{id:'main_market',x:50,y:29,e:'🏘️',n:'Main St Centre',sc:'main',via:'market'},{id:'main_farm',x:70,y:29,e:'🏘️',n:'Main St East',sc:'main',via:'farm'},{id:'town_lake',x:30,y:71,e:'🏡',n:'Maple Ln West',sc:'town',via:'lake'},{id:'town_market',x:50,y:71,e:'🏡',n:'Maple Ln Centre',sc:'town',via:'market'},{id:'town_farm',x:70,y:71,e:'🏡',n:'Maple Ln East',sc:'town',via:'farm'},
- {id:'x_forest',x:10,y:50,e:'🌲',n:'Forest',lock:1},{id:'x_beach',x:90,y:50,e:'🏖️',n:'Beach',lock:1},{id:'x_city',x:50,y:8,e:'🌆',n:'City',lock:1},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
+ {id:'forest',x:10,y:50,e:'🌲',n:'Whisper Forest',sc:'forest'},{id:'x_beach',x:90,y:50,e:'🏖️',n:'Beach',lock:1},{id:'x_city',x:50,y:8,e:'🌆',n:'City',lock:1},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
 function renderMap(){
   const A=$('#mpArea');A.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#a98450" stroke-width=".9" stroke-dasharray="2 2" fill="none"><path d="M30 50H70"/><path d="M30 29V71"/><path d="M50 29V71"/><path d="M70 29V71"/></g><g stroke="#c9b48a" stroke-width=".8" stroke-dasharray="1.2 2.4" fill="none"><path d="M10 50H30"/><path d="M70 50H90"/><path d="M50 8V29"/><path d="M50 71V92"/></g><path d="M30 71H70" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M30 71H70" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M30 29H70" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M30 29H70" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
@@ -1047,9 +1048,9 @@ function makeLakeBg(){
   LPONDS.forEach(p=>pondBg(g,p,R));
   // hedges around the edges (gap for the east gate)
   if(bOK('hedge')){for(let x=70;x<LW+60;x+=140){if(x>480&&x<820)continue;hedgeAt(g,x,LH+6,.5)}
-    for(let y=300;y<LH;y+=64){hedgeAt(g,40,y,.42);if(y<650||y>900)hedgeAt(g,LW-40,y,.42)}}else{
+    for(let y=300;y<LH;y+=64){if(y<650||y>900)hedgeAt(g,40,y,.42);if(y<650||y>900)hedgeAt(g,LW-40,y,.42)}}else{
   g.fillStyle='#4a7a3a';for(let x=10;x<LW;x+=46){if(x>540&&x<760)continue;g.beginPath();g.arc(x,LH-30,22,0,7);g.fill()}
-  for(let y=240;y<LH;y+=50){g.beginPath();g.arc(14,y,20,0,7);g.fill();if(y<650||y>850){g.beginPath();g.arc(LW-14,y,20,0,7);g.fill()}}}
+  for(let y=240;y<LH;y+=50){if(y<650||y>880){g.beginPath();g.arc(14,y,20,0,7);g.fill()}if(y<650||y>850){g.beginPath();g.arc(LW-14,y,20,0,7);g.fill()}}}
   return c;
 }
 function drawLakeBg(t,vx0,vy0,vx1,vy1){
@@ -1079,7 +1080,7 @@ function lakeList(list,t){
   list.push({y:FINN.y,f:()=>{
     if(FINN.say>0)FINN.say-=DT;else{FINN.sayCD-=DT;if(FINN.sayCD<=0&&Math.hypot(P.x-FINN.x,P.y-FINN.y)<260){FINN.say=3;FINN.line=FINN_LINES[(Math.random()*FINN_LINES.length)|0];FINN.sayCD=9+Math.random()*6}}
     drawNPCspr(FINN,t)}});
-  list.push({y:720,f:()=>drawGateSign(LW-120,720,'Market →')});
+  list.push({y:720,f:()=>drawGateSign(LW-120,720,'Market →')});list.push({y:760,f:()=>drawGateSign(150,760,'← Forest')});
   list.push({y:300,f:()=>drawGateSign(745,300,'Main St ↑')});
   list.push({y:LH-100,f:()=>drawGateSign(740,LH-100,'Maple Lane ↓')});
   for(const d of LAKE_X)list.push({y:d.y,f:()=>drawDec(d)});
@@ -1529,7 +1530,7 @@ function roamTick(dt){
   const n=away[(Math.random()*away.length)|0];n.loc=pickLoc(n,scene);
 }
 function roamUpdate(dt){
-  const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='main'?collideMain:scene==='town'?collideTown:null;
+  const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='forest'?collideForest:scene==='main'?collideMain:scene==='town'?collideTown:null;
   for(const n of NPCS){
     if(n.loc!==scene)continue;
     if(n.say>0)n.say-=dt;if(n.held>0)n.held-=dt;
@@ -2143,7 +2144,7 @@ function update(dt,t){
   if(!inMove&&Math.hypot(P.vx,P.vy)<4){P.vx=P.vy=0}
   const ox=P.x,oy=P.y;
   P.x=clamp(P.x+P.vx*dt,50,WW-50);P.y=clamp(P.y+P.vy*dt,MINY,WH-70);
-  if(scene==='farm')collideFarm(P,20);else if(scene==='lake')collideLake(P,20);else if(scene==='main')collideMain(P,20);else if(scene==='town')collideTown(P,20);else collideStalls(P,20);
+  if(scene==='farm')collideFarm(P,20);else if(scene==='lake')collideLake(P,20);else if(scene==='main')collideMain(P,20);else if(scene==='town')collideTown(P,20);else if(scene==='forest')collideForest(P,20);else collideStalls(P,20);
   if(gateCD>0)gateCD-=dt;
   else{const ex=worldExit();if(ex)setScene(ex.to,scene)}
   P.speed=Math.hypot(P.x-ox,(P.y-oy)/0.8)/dt;
@@ -2433,9 +2434,10 @@ function tollAsk(sc){
 const tollOK=sc=>true; /* every area is open: no tolls */
 /* ---------- world graph: every scene edge and where its openings sit (a=position along the edge, r=half width) ---------- */
 const WORLD={
+ forest:[{d:'E',a:750,r:100,to:'lake'}],
  market:[{d:'N',a:950,r:150,to:'main'},{d:'S',a:950,r:150,to:'town'},{d:'E',a:800,r:70,to:'farm'},{d:'W',a:800,r:70,to:'lake'}],
  farm:[{d:'W',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
- lake:[{d:'E',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
+ lake:[{d:'W',a:750,r:100,to:'forest'},{d:'E',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
  main:[{d:'S',a:650,r:110,to:'lake'},{d:'S',a:2250,r:110,to:'market'},{d:'S',a:3850,r:110,to:'farm'}],
  town:[{d:'N',a:650,r:110,to:'lake'},{d:'N',a:2250,r:110,to:'market'},{d:'N',a:3850,r:110,to:'farm'}]};
 const OPP={N:'S',S:'N',E:'W',W:'E'};
@@ -2446,9 +2448,10 @@ function worldExit(){for(const e of WORLD[scene]||[]){
 function worldArrive(sc,from){const r=(WORLD[sc]||[]).find(e=>e.to===from);if(!r)return null;
   return r.d==='N'?{x:r.a,y:MINY+60}:r.d==='S'?{x:r.a,y:WH-130}:r.d==='E'?{x:WW-110,y:r.a}:{x:110,y:r.a}}
 function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);return false}setTimeout(()=>{Z=baseZ()},0);
-  scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;
+  scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;if(sc!=='forest')forestBg=null;
   if(sc==='farm'){WW=FW;WH=FH;MINY=250;if(fromEdge==='door'){P.x=HOUSE.x;P.y=HOUSE.y+90}else if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=FH-130}else{P.x=110;P.y=750}$('#title').textContent='🏡 Home Farm';if(fromEdge!=='door')toast('🏡 Home Farm: plant seeds, water them, sell the harvest!')}
-  else if(sc==='lake'){WW=LW;WH=LH;MINY=250;if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=LH-130}else{P.x=LW-110;P.y=750}$('#title').textContent='🎣 Lantern Lake';if(!save.lakeSeen){save.lakeSeen=1;persist();toast('🎣 Walk out on the dock and tap the water to fish!',3800)}}
+  else if(sc==='lake'){WW=LW;WH=LH;MINY=250;if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=LH-130}else if(fromEdge==='forest'){P.x=110;P.y=750}else{P.x=LW-110;P.y=750}$('#title').textContent='🎣 Lantern Lake';if(!save.lakeSeen){save.lakeSeen=1;persist();toast('🎣 Walk out on the dock and tap the water to fish!',3800)}}
+  else if(sc==='forest'){WW=FOW;WH=FOH;MINY=250;P.x=FOW-110;P.y=750;$('#title').textContent='🌲 Whisper Forest';if(!save.forestSeen){save.forestSeen=1;persist();toast('🌲 Whisper Forest! Check the forage board in the clearing.',3800)}}
   else if(sc==='town'){WW=TWW;WH=TWH;MINY=250;{const G=TGATES.find(g=>g.to===fromEdge);P.x=G?G.x:2250;P.y=MINY+60}$('#title').textContent='🏡 Maple Lane';if(!save.townSeen){save.townSeen=1;persist();toast('🏡 Maple Lane! Tap a front door to visit your neighbours.',3600)}}
   else if(sc==='main'){WW=MSW;WH=MSH;MINY=MBY+40;{const G=MGATES.find(g=>g.to===fromEdge);P.x=G?G.x:2250;P.y=G?WH-110:1010}$('#title').textContent='🏘️ Main Street';if(!save.mainSeen){save.mainSeen=1;persist();toast('🏘️ Main Street! Tap a shop door to go inside.',3600)}}
   else{WW=MW;WH=MH;MINY=290;P.x=fromEdge==='lake'?110:(fromEdge==='main'||fromEdge==='town')?ALX:MW-110;P.y=fromEdge==='main'?340:fromEdge==='town'?MH-140:800;$('#title').textContent='🏮 Lantern Market'}
@@ -2641,6 +2644,7 @@ function render(t){
   const list=[];
   if(scene==='farm'){drawFarmBg(vx0,vy0,vx1,vy1);farmList(list,t,vx0,vx1,vy0,vy1)}
   else if(scene==='lake'){drawLakeBg(t,vx0,vy0,vx1,vy1);lakeList(list,t)}
+  else if(scene==='forest'){drawForestBg(vx0,vy0,vx1,vy1);forestList(list,t)}
   else if(scene==='main'){drawMainBg(t);mainList(list,t)}
   else if(scene==='town'){if(!townBg)townBg=makeTownBg();ctx.drawImage(townBg,0,0,townBg.width,townBg.height,0,0,TWW,TWH);townList(list,t)}
   else{
@@ -2839,9 +2843,9 @@ $('#camFx').onclick=()=>{camFx=(camFx+1)%3;camApply();toast('Filter: '+FXN[camFx
 $('#camAlb').onclick=()=>{closeCamera();phTab='album';renderPhone();$('#phone').classList.add('open');bagOpen=true};
 document.querySelectorAll('#camZ button').forEach(b=>b.onclick=()=>{camZ=+b.dataset.z;camApply()});
 /* ---------- gigs: shop jobs, photo assignments, escaped weasel ---------- */
-const SCN={farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
+const SCN={forest:'Whisper Forest',farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
 const SUBJ={windmill:'the windmill',barn:'the red barn',bridge:'a pond bridge',treehouse:'a treehouse',scarecrow:'a scarecrow',beehive:'the beehives',beehives:'the beehives',campfire:'a campfire',tent:'the camping tent',swing:'a playground',henhouse:'the henhouse',coop:'the chicken coop',fountain2:'the town fountain',clocktower:'the clock tower',lighthouse:'the lighthouse',watertower:'the water tower',bandstand:'the bandstand',piano:'the street piano',greenhouse:'the greenhouse',rowboat:'a rowboat',pier:'the pier',police:'the police station',firest:'the fire station',library:'the library',school:'the school',station:'the train station',florist:'the florist',bakery:'the bakery',toyshop:'the toy shop',foodtruck:'the food truck',icecream:'the ice cream cart',lemonade:'the lemonade stand',sunflower:'some sunflowers',pond:'a pond',tree:'an apple tree',gnome:'a garden gnome',mushroom:'some mushrooms',minibus:'the little bus',villager:'a villager',weasel:'Wiley the weasel',santa:'Santa and his sleigh',stand:'the farm stand',berry:'a berry bush',windchimes:'wind chimes'};
-function subjLists(){return{farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
+function subjLists(){return{forest:FOREST_X,farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
 function subjScene(tag){if(tag==='tree')return'farm';const L=subjLists();for(const sc in L)if(L[sc].some(d=>d.k===tag))return sc;return null}
 const subjName=t=>SUBJ[t]||t,capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function camFind(){
@@ -2870,7 +2874,7 @@ const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 function gigMake(key){const D=GIGD[key];
   if(D.kind==='books'||D.kind==='deliver'){const ids=shuf(NPCS.filter(n=>contact('n'+n.id)).map(n=>n.id)).slice(0,D.n);return{t:D.kind==='books'?'books':'deliver',who:ids,got:[],pay:D.pay}}
   if(D.kind==='photo'){const pool=D.pool.filter(t=>t==='villager'||subjScene(t));return{t:'photo',need:shuf(pool).slice(0,D.n),pay:D.pay}}
-  if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.round(o.n*CROPS[o.c].price*1.4/5)*5}}
+  if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.max(5,Math.round(o.n*CROPS[o.c].price*1.1))}}
   const fn=3+((Math.random()*4)|0);return{t:'fish',n:fn,pay:fn*5,ask:'The crew is hungry after training. Could you catch me '+fn+' fish for a fish fry?'}}
 const npcWhere=id=>{const n=NPCS.find(x=>x.id===id),c=contact('n'+id);return(c?c.name:'someone')+(n&&n.loc&&SCN[n.loc]?' (last seen at '+SCN[n.loc]+')':'')};
 const subjWhere=t=>{const s=t==='villager'?null:subjScene(t);return subjName(t)+(s?' ('+SCN[s]+')':'')};
@@ -2918,7 +2922,7 @@ function gigNotify(){if(!save.started||!save.gigs)return;const td=todayStr();
 setInterval(gigNotify,20000);setTimeout(gigNotify,4000);
 /* escaped weasel */
 function wzSpots(sc){const L=subjLists()[sc]||[];return L.filter(d=>DSZ[d.k]&&!d.info&&DSZ[d.k][0]*(d.s||1)>=60&&d.y>340).map(d=>({x:d.x+(Math.random()<.5?-1:1)*DSZ[d.k][0]*(d.s||1)*.5,y:d.y-3}))}
-function wzSpawn(announce){const W=save.weasel;const opts=['farm','lake','main','town'].filter(s=>s!==scene&&s!==W.last);
+function wzSpawn(announce){const W=save.weasel;const opts=['farm','lake','main','town','forest'].filter(s=>s!==scene&&s!==W.last);
   const sc=opts[(Math.random()*opts.length)|0],sp=wzSpots(sc);if(!sp.length)return;const p=sp[(Math.random()*sp.length)|0];
   W.sc=sc;W.x=p.x;W.y=p.y;W.last=sc;W.dodge=0;W.run=0;persist();
   if(announce){toast('🚨 Wiley the weasel escaped again!',3200);if(isFriend('n18'))postFeed('n18','Wiley slipped out of his cell again! Last seen around '+SCN[sc]+' 🚓')}}
@@ -3064,8 +3068,8 @@ function evTap(w){const E=EV(),a=E.active;
   return false}
 const MVN={e:'🕵️',id:901,x:0,y:0,spr:'',H:60,dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false};
 CONTACTS.push({id:'n901',name:'The Stranger',e:'🕵️',sub:'Mysterious visitor',kind:'npc'});
-function mvSpawnHunt(){const E=EV(),want=MCOL[(Math.random()*MCOL.length)|0][0],list=[],scs=['farm','lake','main','town'];
-  for(let i=0;i<6;i++){const sc=scs[(Math.random()*4)|0],sp=wzSpots(sc);if(!sp.length)continue;const p=sp[(Math.random()*sp.length)|0];list.push({sc,x:p.x,y:p.y,col:i===0?want:MCOL[(Math.random()*5)|0][0]})}
+function mvSpawnHunt(){const E=EV(),want=MCOL[(Math.random()*MCOL.length)|0][0],list=[],scs=['farm','lake','main','town','forest','forest'];
+  for(let i=0;i<6;i++){const sc=scs[(Math.random()*6)|0],sp=wzSpots(sc);if(!sp.length)continue;const p=sp[(Math.random()*sp.length)|0];list.push({sc,x:p.x,y:p.y,col:i===0?want:MCOL[(Math.random()*5)|0][0]})}
   E.mv.hunt={want,list,got:0};E.mv.done=0;persist();return want}
 function evTalk(n,c,add,say){const E=EV(),a=E.active;
   if(n===MVN){const m=E.mv;say(m.hunt&&!m.done?'Have you found it?':'...Shh. I collect rare things. Mushrooms, mostly.');
@@ -3087,13 +3091,61 @@ function evPanel(L){const E=EV();const d=document.createElement('div');d.classNa
 
 const ECON=.3; /* favours pay a little; things cost real coins */
 /* economy v2: everything pays less, everything costs more */
-ITEMS.forEach(l=>l.forEach(it=>it[2]=Math.max(3,Math.round(it[2]*1.5))));
+ITEMS.forEach((l,i)=>{if(i!==20)l.forEach(it=>it[2]=Math.max(3,Math.round(it[2]*1.5)))}); /* seeds (stall 20) stay cheap so farming still pays */
 Object.keys(FURN).forEach(k=>{if(FURN[k].p>0)FURN[k].p=Math.round(FURN[k].p*1.5)});
 Object.keys(GD).forEach(k=>GD[k][1]=Math.round(GD[k][1]*1.5));
 PROJ.forEach(p=>(p.designs||[]).forEach(d=>d.c=Math.round(d.c*1.5/5)*5));
 Object.keys(CROPS).forEach(k=>CROPS[k].price=Math.max(3,Math.round(CROPS[k].price*.7)));
 FISH.forEach(f=>f.v=Math.max(2,Math.round(f.v*.7)));
 [JOBS,GOALS].forEach(A=>A.forEach(o=>{if(o.r)o.r=Math.max(2,Math.round(o.r*ECON))}));ERR.forEach(e=>e.pay=Math.max(3,Math.round(e.pay*ECON)));
+/* ---------- The Forest: a new area west of the lake ---------- */
+const FOW=2600,FOH=2300;let forestBg=null;
+const FO_TRAILS=[[[FOW,750],[2250,790],[1900,760],[1500,820],[1180,790],[960,800]],[[1500,820],[1470,640],[1380,480],[1100,400]],[[960,800],[930,1050],[1000,1350],[1180,1620],[1250,1700]],[[960,800],[700,860],[480,900],[300,900]]];
+const FO_CLEAR=[960,810,300],FOPONDS=[{x:1250,y:1850,rx:230,ry:100}];
+const FOREST_X=[{k:'tent',x:760,y:790,s:1},{k:'campfire',x:900,y:880,s:.9},{k:'log',x:1060,y:900,s:.7},{k:'log',x:770,y:900,s:.65},{k:'bench',x:1160,y:850,s:.8},{k:'gnome',x:1200,y:720,s:1},
+ {k:'treehouse',x:340,y:900,s:1},{k:'mushroom',x:1100,y:430,s:1},{k:'mushroom',x:1190,y:480,s:.8},{k:'mushroom',x:1010,y:380,s:.9},{k:'berry',x:1510,y:520,s:.9},{k:'berry',x:1420,y:450,s:.8},
+ {k:'flowerbed',x:1560,y:930,s:1},{k:'mushroom',x:700,y:1500,s:1},{k:'log',x:1450,y:1700,s:.8},{k:'gnome',x:1330,y:1640,s:1},{k:'mushroom',x:1550,y:1950,s:.8},{k:'bench',x:1000,y:1500,s:.8},{k:'picnic',x:1900,y:900,s:.7},{k:'log',x:2050,y:640,s:.8}];
+const FOREST_TREES=(()=>{const R=rng(77),T=[],pts=[];FO_TRAILS.forEach(p=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/40);for(let k=0;k<=n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}});
+  for(let i=0;i<900&&T.length<190;i++){const x=90+R()*(FOW-180),y=280+R()*(FOH-380);
+    if(pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<105))continue;if(Math.hypot(x-FO_CLEAR[0],(y-FO_CLEAR[1])*1.1)<FO_CLEAR[2])continue;
+    if(FOPONDS.some(p=>((x-p.x)/(p.rx+90))**2+((y-p.y)/(p.ry+80))**2<1))continue;
+    if(FOREST_X.some(d=>Math.hypot(d.x-x,d.y-y)<110))continue;if(T.some(t=>Math.hypot(t[0]-x,(t[1]-y)*1.3)<85))continue;T.push([x,y])}
+  return T})();
+function makeForestBg(){const c=document.createElement('canvas');c.width=Math.round(FOW*BGL);c.height=Math.round(FOH*BGL);const g=c.getContext('2d');g.scale(BGL,BGL);const R=rng(55);
+  let gr=g.createLinearGradient(0,0,0,FOH);gr.addColorStop(0,'#5f9648');gr.addColorStop(1,'#4d8040');g.fillStyle=gr;g.fillRect(0,0,FOW,FOH);
+  for(let i=0;i<320;i++){g.fillStyle=R()<.5?'rgba(120,175,90,.16)':'rgba(30,80,40,.2)';g.beginPath();g.ellipse(R()*FOW,R()*FOH,40+R()*130,25+R()*80,0,0,7);g.fill()}
+  for(let i=0;i<260;i++){const x=R()*FOW,y=R()*FOH;g.fillStyle=R()<.5?'rgba(150,100,40,.35)':'rgba(190,130,50,.3)';g.beginPath();g.ellipse(x,y,8+R()*8,4+R()*4,R()*3,0,7);g.fill()}
+  for(let i=0;i<600;i++){const x=R()*FOW,y=R()*FOH;g.strokeStyle=R()<.5?'rgba(40,100,40,.5)':'rgba(170,220,120,.4)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*6,y-6-R()*6);g.stroke()}
+  g.fillStyle='#3d6b34';g.fillRect(0,0,FOW,230);for(let x=-20;x<FOW+40;x+=46){g.beginPath();g.arc(x,226+Math.sin(x)*6,34,0,7);g.fill()}
+  FO_TRAILS.forEach(p=>dirtPath(g,p,44));
+  g.fillStyle='#d2b27a';g.beginPath();g.ellipse(FO_CLEAR[0],FO_CLEAR[1]+30,230,130,0,0,7);g.fill();g.fillStyle='#ddbd88';g.beginPath();g.ellipse(FO_CLEAR[0],FO_CLEAR[1]+30,210,115,0,0,7);g.fill();
+  FOPONDS.forEach(p=>pondBg(g,p,R));
+  g.fillStyle='#3d6b34';for(let x=10;x<FOW;x+=46){g.beginPath();g.arc(x,FOH-30,24,0,7);g.fill()}for(let y=240;y<FOH;y+=48){g.beginPath();g.arc(14,y,22,0,7);g.fill();if(y<640||y>860){g.beginPath();g.arc(FOW-14,y,22,0,7);g.fill()}}
+  return c}
+function drawForestBg(vx0,vy0,vx1,vy1){if(!forestBg)forestBg=makeForestBg();const x0=Math.max(0,Math.floor(vx0)),y0=Math.max(0,Math.floor(vy0)),x1=Math.min(FOW,Math.ceil(vx1)),y1=Math.min(FOH,Math.ceil(vy1));
+  if(x1>x0&&y1>y0)ctx.drawImage(forestBg,x0*BGL,y0*BGL,(x1-x0)*BGL,(y1-y0)*BGL,x0,y0,x1-x0,y1-y0)}
+/* foraging board: five hidden forest treats per day */
+save.fo=save.fo||{day:'',list:[],done:''};try{const _f=JSON.parse(localStorage.getItem('rp_market')||'null');if(_f&&_f.fo)save.fo=_f.fo}catch(e){}
+const FOBOARD={x:1090,y:780},FOTREATS=['🌰','🍓','🌿','🍂','🍄','🪵'];
+function foStart(){const F=save.fo;if(F.done===todayStr()){toast('The board is empty. Come back tomorrow!',2800);return}
+  if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();save.coins+=8;let t='+8 coins';if(Math.random()<.5)t+=', keepsake: '+evKeep();persist();updateHud();react('cheer');toast('🧺 All foraged! '+t,3800);return}toast('🧺 Foraged '+got+'/'+F.list.length+'. Look behind logs, trees and mushrooms!',3200);return}
+  const sp=shuf(wzSpots('forest')).slice(0,5);F.day=todayStr();F.list=sp.map(p=>({x:p.x,y:p.y,e:FOTREATS[(Math.random()*FOTREATS.length)|0],t:0}));persist();toast('🧺 Find 5 forest treats hidden around the forest, then come back!',3800)}
+function drawFoBoard(){const d=depth(FOBOARD.y);ctx.save();ctx.translate(FOBOARD.x,FOBOARD.y);ctx.scale(d,d);ctx.fillStyle='rgba(40,20,0,.22)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,7);ctx.fill();
+  ctx.fillStyle='#7a5532';ctx.fillRect(-26,-92,8,92);ctx.fillRect(18,-92,8,92);ctx.fillStyle='#d9ad6c';rr(ctx,-48,-128,96,62,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#000';ctx.font='26px serif';ctx.textAlign='center';ctx.fillText('🧺',0,-92);ctx.fillStyle='#4a2c14';ctx.font='900 13px '+UIF;ctx.fillText('Forage',0,-72);
+  if(save.fo.done!==todayStr()){ctx.font='22px serif';ctx.fillStyle='#000';ctx.fillText('❗',0,-140+Math.sin(performance.now()/260)*-4)}ctx.restore()}
+function forestList(list,t){for(const tr of FOREST_TREES)list.push({y:tr[1],f:()=>drawTree(tr[0],tr[1])});
+  for(const d of FOREST_X)list.push({y:d.y,f:()=>drawDec(d)});list.push({y:FOBOARD.y,f:drawFoBoard});
+  list.push({y:750,f:()=>drawGateSign(FOW-120,750,'Lake →')});
+  const F=save.fo;if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list)if(!it.t)list.push({y:it.y,f:()=>drawItem(it)})}
+function collideForest(o,r){collidePonds(o,r,FOPONDS);decCollide(o,r,FOREST_X);
+  for(const t of FOREST_TREES){const dx=o.x-t[0],dy=(o.y-t[1])/.8,dd=Math.hypot(dx,dy);if(dd<22+r&&dd>.01){const k=(22+r)/dd;o.x=t[0]+dx*k;o.y=t[1]+dy*k*.8}}}
+function forestTap(w){const F=save.fo;
+  if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return}}
+  if(Math.abs(w.x-FOBOARD.x)<60&&w.y>FOBOARD.y-140&&w.y<FOBOARD.y+20){const tgt={x:FOBOARD.x,y:FOBOARD.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<120)foStart();else{autoTarget=tgt;pendingFn=foStart;stuck=0;hideHint()}return}
+  if(pondTap(w,FOPONDS))return;
+  autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
+
 /* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
 save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
 try{const _p=JSON.parse(localStorage.getItem('rp_market')||'null');if(_p&&_p.px)save.px=Object.assign(save.px,_p.px)}catch(e){}
