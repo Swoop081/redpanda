@@ -18,7 +18,7 @@ Places where something belongs but we have no art. Nothing placeholder is in the
 - Scarecrow (in the fields)
 
 ## Main Street
-- Street lamp posts, public noticeboard, shop awnings / sandwich boards
+- Public noticeboard, shop awnings / sandwich boards
 
 ## Maple Lane
 - Garden fences and gates, park playground slide and roundabout, letterboxes
@@ -28,3 +28,6 @@ Places where something belongs but we have no art. Nothing placeholder is in the
 
 ## Sunny Beach
 - Palm trees, beach towels and sun loungers, surf shack / kiosk, lifeguard tower, seashell and starfish decor, walkable jetty
+
+## Central City
+- Proper city buildings (shops, towers, apartments) to replace the painted skyline, plaza fountain / statue, stadium entrance, taxi and city bus, park garden beds
