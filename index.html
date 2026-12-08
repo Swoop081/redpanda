@@ -974,8 +974,8 @@ function renderMap(){
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
   if(q.active){const j=jobById(q.active),st=STALLS[q.stage===0?j.from:j.to];tgt='market';task=j.e+' '+(q.stage===0?'Pick up from ':'Deliver to ')+st.vn+' at the '+st.name+', Lantern Market.'+(isNight()?' (closed at night)':'')}
   MAPN.forEach(m=>{const here=m.sc===scene&&(!m.via||m.via===(P.x<1500?'lake':P.x<3000?'market':'farm')),d=document.createElement('div');d.className='mnode'+(m.lock?' lock':'')+(here?' here':'');d.style.left=m.x+'%';d.style.top=m.y+'%';
-    d.innerHTML='<div class="ic">'+m.e+'</div>'+m.n+(m.lock?'<small>Coming soon</small>':(here?'':'<small>Tap to travel</small>'))+(here?'<div class="pin">📍 You are here</div>':'')+(m.id===tgt?'<div class="flag">🚩</div>':'');
-    d.onclick=()=>{if(m.lock){toast('That part of town is coming soon!');return}if(here){closeMap();return}closeMap();travel(m.sc,m.via)};A.appendChild(d)});
+    d.innerHTML='<div class="ic">'+m.e+'</div>'+m.n+(m.lock?'<small>Coming soon</small>':(here||!mapTravel?'':'<small>Tap to travel</small>'))+(here?'<div class="pin">📍 You are here</div>':'')+(m.id===tgt?'<div class="flag">🚩</div>':'');
+    d.onclick=()=>{if(m.lock){toast('That part of town is coming soon!');return}if(here){closeMap();return}if(!mapTravel){toast('🚶 Walk there, or use the train station or a bus stop to travel!',3000);return}closeMap();travel(m.sc,m.via)};A.appendChild(d)});
   $('#mpTask').textContent=task;
 }
 
@@ -1572,6 +1572,7 @@ const OWN_DEF={firest:{id:24,e:'🐘',spr:'elephant',nm:'Ember',sub:'Fire chief'
 Object.values(OWN_DEF).forEach(d=>{d.o={e:d.e,id:d.id,x:0,y:0,spr:d.spr,H:NPCH[d.spr],dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false,own:d}});
 const POLICE_O={e:'🐨',id:18,x:330,y:0,spr:'wombat',H:106,dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false};
 function shopOpen(d){
+  if(d.k==='busstop'){toast('🚌 Where to?',1200);openMap(true);return}
   if(d.k==='police'){if(isNight()){toast('🚓 Constable Mudge is off duty until morning.',2600);return}openTalk(POLICE_O);return}
   if(OWN_DEF[d.k]){if(isNight()){toast(OWN_DEF[d.k].nm+' has closed up for the night.',2600);return}openTalk(OWN_DEF[d.k].o);return}
   const id=SHOPMAP[d.k],s=id!=null&&STALLS.find(x=>x.id===id);
@@ -1605,8 +1606,8 @@ const TSIGN=[[780,1400,'Police · Fire ↓'],[2380,1400,'Town Square ↓'],[3980
 TOWN_DEC.push({k:'swing',x:2750,y:1340,s:.9},{k:'picnic',x:1800,y:1340,s:.7},{k:'fence',x:470,y:960,s:.8},{k:'fence',x:830,y:960,s:.8});
 FARM_X.push({k:'barn',x:1000,y:2060,s:1},{k:'windmill',x:2350,y:2130,s:1},{k:'treehouse',x:2300,y:1010,s:1},{k:'sunflower',x:2150,y:1620,s:1},{k:'stand',x:1800,y:720,s:1},{k:'bridge',x:2050,y:2800,s:.9});
 LAKE_X.push({k:'rack',x:790,y:905,s:1},{k:'rowboat',x:1250,y:850,s:.9},{k:'bridge',x:2000,y:1330,s:.9},{k:'stones',x:1400,y:1250,s:.9},{k:'sunflower',x:1250,y:2010,s:1},{k:'treehouse',x:2350,y:2260,s:1});
-MAIN_DEC.push({k:'icecream',x:1815,y:MBY+100,s:.85},{k:'postbox',x:2640,y:MBY+100,s:.8},{k:'busstop',x:1450,y:MBY2+104,s:.9,nm:'Bus Stop'});
-TOWN_DEC.push({k:'bandstand',x:2480,y:990,s:1},{k:'postbox',x:3250,y:980,s:.8},{k:'busstop',x:3600,y:1010,s:.9},{k:'planter',x:700,y:980,s:.8},{k:'planter',x:2000,y:990,s:.8},{k:'icecream',x:1650,y:1000,s:.85});
+MAIN_DEC.push({k:'icecream',x:1815,y:MBY+100,s:.85},{k:'postbox',x:2640,y:MBY+100,s:.8},{k:'busstop',x:1450,y:MBY2+104,s:.9,nm:'Bus Stop',info:'🚌 Bus Stop'});
+TOWN_DEC.push({k:'bandstand',x:2480,y:990,s:1},{k:'postbox',x:3250,y:980,s:.8},{k:'busstop',x:3600,y:1010,s:.9,nm:'Bus Stop',info:'🚌 Bus Stop'},{k:'planter',x:700,y:980,s:.8},{k:'planter',x:2000,y:990,s:.8},{k:'icecream',x:1650,y:1000,s:.85});
 
 FARM_X.push({k:'henhouse',x:1700,y:2000,s:1},{k:'haybale',x:800,y:2250,s:1},{k:'haybale',x:2400,y:2450,s:.9},{k:'trough',x:1650,y:1760,s:1},
  {k:'tent',x:600,y:1640,s:1},{k:'campfire',x:700,y:1860,s:.9},{k:'log',x:480,y:1720,s:1},
@@ -1701,9 +1702,10 @@ function wallPick(w){
 applyWall();
 
 function travel(sc,via){if(!tollOK(sc)){setScene(sc,via);return}GT=(GT+25)%1440;setScene(sc,via)}
-function openMap(){renderMap();$('#map').classList.add('open');bagOpen=true}
+let mapTravel=false;
+function openMap(t){mapTravel=t===true;$('#mpTop b').textContent=mapTravel?'🚂 Where to?':'🗺️ Town map';renderMap();$('#map').classList.add('open');bagOpen=true}
 function closeMap(){$('#map').classList.remove('open');if(!$('#bag').classList.contains('open')&&!$('#phone').classList.contains('open')&&!$('#talk').classList.contains('open'))bagOpen=false}
-$('#mapBtn').onclick=openMap;$('#mpX').onclick=closeMap;
+$('#mapBtn').onclick=()=>openMap();$('#mpX').onclick=closeMap;
 /* ---------- Pawphone & characters ---------- */
 const NPC_NAMES=['Poppy','Barnaby','Rusty','Misty','Biscuit','Nibbles','Truffle','Pepper','Hopper','Waddles','Woolly','Buttercup','Quill','Chip','Finn','Doc Burr','Ollie','Rosie','Constable Mudge'];
 const AVS=new Set(["n0", "n1", "n10", "n12", "n2", "n3", "n4", "n6", "n7", "s0", "s1", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s2", "s20", "s21", "s22", "s23", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "me"]);const avImg=(id,e,px)=>AVS.has(id)?'<img src="assets/av_'+id+'.webp" width="'+px+'" height="'+px+'" style="border-radius:50%;display:block;margin:0 auto;vertical-align:middle">':e;
@@ -1926,7 +1928,7 @@ function openTalk(n){
   add('💬 Chat',()=>{say(lineFor(c));if(isFriend(c.id)&&save.heartDay[c.id]!==todayStr()){save.heartDay[c.id]=todayStr();addHeart(c.id,1)}});
   if(isFriend(c.id))add(errReady(c.id)?'🎁 Collect errand coins':(save.err[c.id]?'🚶 Out on an errand':'🚶 Send on an errand'),b=>{if(errReady(c.id)){errCollect(c.id);say('All done! Here you go.');b.textContent='🚶 Send on an errand';return}if(save.err[c.id]){say('I\'m still out on my errand!');return}closeTalk();phSel=c.id;phTab='friends';openPhone()});
   add('🤫 Any gossip?',()=>say(gossipFor(c.name)||(Math.random()<.2?rumour():gossipPick())));
-  gigTalk(n,c,add,say);
+  gigTalk(n,c,add,say);gigNpcTalk(n,c,add,say);
   const fb=add(isFriend(c.id)?'📱 Friends ✓':'📱 Swap numbers',b=>{if(addFriend(c.id)){say('Done! You\'re in my Pawphone now. I might message you with jobs!');b.textContent='📱 Friends ✓';b.disabled=true;$('#tkSub').textContent=c.sub+' · friend ✓'}});
   if(isFriend(c.id))fb.disabled=true;
   if(n.biz==='bank'){bankInterest(say);
@@ -2840,10 +2842,8 @@ function camFind(){
 function camCaption(tg){const t=tg.find(x=>x!=='villager'&&x!=='tree')||tg[0];return t?capFirst(subjName(t)):'Nice shot!'}
 const GIGD={
  newsagent:{e:'📰',n:3,pay:45,kind:'photo',ask:'Deadline day! The Daily Paw needs photos of these for the next edition:',ok:'Front page material! Straight to the printers.',pool:['windmill','barn','bridge','treehouse','fountain2','clocktower','lighthouse','police','firest','bakery','scarecrow','swing','beehive','villager','tree','watertower','bandstand']},
- library:{e:'📚',n:2,pay:30,kind:'photo',ask:'I\'m updating the nature field guide. Could you photograph these?',ok:'Perfect, these go right in the guide.',pool:['tree','mushroom','beehive','sunflower','pond','gnome','henhouse','coop','rowboat']},
- school:{e:'🎒',n:2,pay:30,kind:'photo',ask:'The class scrapbook needs pictures of these. Can you help?',ok:'The children will love these!',pool:['swing','scarecrow','henhouse','coop','rowboat','villager','pond','sunflower']},
- station:{e:'🚂',n:2,pay:30,kind:'photo',ask:'The new timetable poster needs scenic pictures of:',ok:'Lovely! The poster is going to look grand.',pool:['clocktower','bridge','lighthouse','watertower','bandstand','minibus']},
- toyshop:{e:'🧸',n:2,pay:30,kind:'photo',ask:'I\'m designing new toys and need some inspiration. Photos of:',ok:'Brilliant ideas! The workshop is buzzing.',pool:['swing','treehouse','rowboat','gnome','piano','minibus']},
+ library:{e:'📚',n:3,pay:45,kind:'books',ask:'Some of my books are overdue! Could you collect them back from',ok:'All three returned. The shelves are happy again!'},
+ toyshop:{e:'🧸',n:3,pay:50,kind:'deliver',ask:'I\'ve wrapped some presents but I\'m too busy to deliver them. Could you give one to each of',ok:'Everyone got their present!'},
  bakery:{e:'🥧',kind:'bring',ok:'You saved the day! The ovens are going all night.',opts:[{c:'pumpkin',n:12,ask:'I just got an order for 20 pumpkin pies... where am I going to find that many pumpkins? Could you bring me 12 from your farm?'},{c:'carrot',n:10,ask:'The village fair wants carrot cake, loads of it! Could you bring me 10 carrots?'}]},
  florist:{e:'💐',kind:'bring',ok:'Gorgeous! The bouquets will be the talk of the village.',opts:[{c:'sunflower',n:8,ask:'A big wedding order just came in! Could you bring me 8 sunflowers?'},{c:'pumpkin',n:4,ask:'I\'m making autumn displays. Could you bring me 4 pumpkins?'}]},
  foodtruck:{e:'🍲',kind:'bring',ok:'That\'s a lot of soup. Thank you!',opts:[{c:'cabbage',n:10,ask:'Big lunch rush tomorrow! Could you bring me 10 cabbages for the soup pot?'},{c:'carrot',n:8,ask:'I\'m making stew for the whole street. Bring me 8 carrots?'}]},
@@ -2852,12 +2852,15 @@ const GIGD={
 };
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 function gigMake(key){const D=GIGD[key];
+  if(D.kind==='books'||D.kind==='deliver'){const ids=shuf(NPCS.filter(n=>contact('n'+n.id)).map(n=>n.id)).slice(0,D.n);return{t:D.kind==='books'?'books':'deliver',who:ids,got:[],pay:D.pay}}
   if(D.kind==='photo'){const pool=D.pool.filter(t=>t==='villager'||subjScene(t));return{t:'photo',need:shuf(pool).slice(0,D.n),pay:D.pay}}
   if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.round(o.n*CROPS[o.c].price*1.4/5)*5}}
   return{t:'fish',n:D.n,pay:D.pay}}
+const npcWhere=id=>{const n=NPCS.find(x=>x.id===id),c=contact('n'+id);return(c?c.name:'someone')+(n&&n.loc&&SCN[n.loc]?' (last seen at '+SCN[n.loc]+')':'')};
 const subjWhere=t=>{const s=t==='villager'?null:subjScene(t);return subjName(t)+(s?' ('+SCN[s]+')':'')};
 function gigAsk(key,a){const D=GIGD[key];
   if(a.t==='photo')return D.ask+' '+a.need.map(subjWhere).join(', ')+'. Take the photos with your camera, keep them in your album, then bring them back. I\'ll pay '+a.pay+' coins!';
+  if(a.who)return D.ask+' '+a.who.map(npcWhere).join(', ')+'. I\'ll pay '+a.pay+' coins!'+(a.got.length?' ('+a.got.length+'/'+a.who.length+' done)':'');
   if(a.t==='bring')return a.ask+' I\'ll pay '+a.pay+' coins!';
   return D.ask+' I\'ll pay '+a.pay+' coins!'}
 function gigPhotoMatch(a){const used=new Set(),res=a.need.map(t=>{const i=photos.findIndex((p,ix)=>!used.has(ix)&&(p.tags||[]).includes(t));if(i>=0)used.add(i);return i});return res}
@@ -2865,6 +2868,7 @@ function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
   if(a.t==='photo'){const m=gigPhotoMatch(a);ok=m.every(i=>i>=0);
     if(!ok)miss='Still missing: '+a.need.filter((t,i)=>m[i]<0).map(subjWhere).join(', ')+'. Use your camera and keep the photos in your album!';
     else{m.slice().sort((x,y)=>y-x).forEach(i=>photos.splice(i,1));savePhotos()}}
+  else if(a.who){ok=a.t==='books'&&a.got.length>=a.who.length;if(!ok)miss=a.t==='books'?'Not all collected yet: '+a.who.filter(i=>!a.got.includes(i)).map(npcWhere).join(', ')+'. Chat with them to collect the book.':'Presents still to deliver: '+a.who.filter(i=>!a.got.includes(i)).map(npcWhere).join(', ')+'. Talk to them to hand it over.'}
   else if(a.t==='bring'){const have=save.farm.produce[a.c]||0;ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' '+CROPS[a.c].n.toLowerCase()+'s. Grow a few more on your farm!';else save.farm.produce[a.c]=have-a.n}
   else{const have=fishCount();ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' fish. Try the lake!';else{let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}}}
   if(!ok)return{ok:false,msg:miss};
@@ -2873,14 +2877,19 @@ function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
   return{ok:true,msg:D.ok+' Here\'s '+a.pay+' coins. Come back tomorrow, I\'ll message you with the next job!'}}
 function gigKey(n){if(n===POLICE_O)return'police';for(const k in OWN_DEF)if(OWN_DEF[k].o===n)return k;return null}
 function gigTalk(n,c,add,say){
-  const key=gigKey(n);if(!key||!GIGD[key])return;const D=GIGD[key];save.gigs=save.gigs||{};const g=save.gigs[key]=save.gigs[key]||{};
+  const key=gigKey(n);if(key==='station'){add('🚂 Travel',()=>{closeTalk();openMap(true)});return}if(!key||!GIGD[key])return;const D=GIGD[key];save.gigs=save.gigs||{};const g=save.gigs[key]=save.gigs[key]||{};
   if(key==='police'){add('🚨 Escaped prisoner',()=>wzTalk(say));return}
-  const lab=()=>g.a?'✅ Hand in the job':(g.done===todayStr()?'📋 Job done today':'📋 Got any work?');
+  const lab=()=>g.a?(g.a.t==='deliver'?'🎁 Present list':'✅ Hand in the job'):(g.done===todayStr()?'📋 Job done today':'📋 Got any work?');
   const b=add(lab(),()=>{
     if(!g.a){if(g.done===todayStr()){say('You\'ve already done today\'s job, thank you! Come back tomorrow.');return}
       g.a=gigMake(key);persist();say(gigAsk(key,g.a));b.textContent=lab();camNoteUpd();return}
     const r=gigTry(key,g,c);say(r.ok?r.msg:gigAsk(key,g.a)+' '+r.msg);b.textContent=lab();camNoteUpd()});
 }
+function gigNpcTalk(n,c,add,say){for(const key in(save.gigs||{})){const g=save.gigs[key],a=g&&g.a;if(!a||!a.who||!a.who.includes(n.id)||a.got.includes(n.id))continue;
+  if(a.t==='books')add('📖 Collect library book',b=>{a.got.push(n.id);persist();b.disabled=true;say('Oh, the library book! Here you go, sorry it took so long.');toast('📖 Book collected ('+a.got.length+'/'+a.who.length+')',2400)});
+  else add('🎁 Give present',b=>{a.got.push(n.id);save.coins+=10;b.disabled=true;say('A present for me?! How lovely, thank you!');updateHud();
+    if(a.got.length>=a.who.length){save.coins+=a.pay-30;g.a=null;g.done=todayStr();g.msg='';save.st.gigs=(save.st.gigs||0)+1;react('cheer');toast('🎁 All presents delivered! +'+a.pay+' coins total',3200)}else toast('🎁 Delivered ('+a.got.length+'/'+a.who.length+'), +10 coins',2400);
+    persist();updateHud()})}}
 function camNoteUpd(){const el=$('#camNote');if(!el)return;const rows=[];
   for(const key in(save.gigs||{})){const g=save.gigs[key];if(!g||!g.a||g.a.t!=='photo')continue;const m=gigPhotoMatch(g.a);
     rows.push('<div>'+GIGD[key].e+' '+g.a.need.map((t,i)=>(m[i]>=0?'✓ ':'○ ')+subjName(t)).join(' · ')+'</div>')}
