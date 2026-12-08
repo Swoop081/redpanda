@@ -1690,6 +1690,15 @@ function pruneTrees(T,ponds,X,pts){
     if(!bad)for(const d of X){const z=DSZ[d.k];if(!z||z[2]===0)continue;if(Math.hypot(x-d.x,(y-d.y)*1.5)<z[0]*(d.s||1)/2+40){bad=true;break}}
     if(!bad)for(const q of pts){if(Math.hypot(x-q[0],y-q[1])<120){bad=true;break}}
     if(bad)T.splice(i,1)}}
+/* lakeside meadow: only art we already have, placed off the paths */
+LAKE_X.push({k:'picnic',x:1150,y:1450,s:.8},{k:'umbrella',x:1260,y:1420,s:.9},{k:'bench',x:1040,y:1500,s:.8},{k:'bench',x:780,y:1700,s:.8},{k:'flowerbed',x:900,y:1250,s:1},{k:'flowerbed',x:1300,y:1850,s:1});
+/* ART WISHLIST: things that should be here but we don't have art for yet (draw in Gemini later, see art_tags.md) */
+const ART_TAGS=[
+ ['lake',880,960,'Fishing shack / bait hut','sells bait, hands out fishing jobs next to the dock'],['lake',420,780,'Reed beds and cattails','shoreline, hides fish-spot ripples'],['lake',700,1150,'Lantern posts (paper lanterns)','line the paths, name of the lake; glow at night'],['lake',1100,1300,'Boat shed','where the rowboat lives, rental'],['lake',560,900,'Lifebuoy and fishing-rules board','dock signage'],['lake',1250,1700,'Picnic shelter / gazebo','proper shaded spot in the meadow'],['lake',1000,1900,'Drift logs and stepping stones','south bank'],
+ ['farm',500,1000,'Tractor','farm vehicle near the barn'],['farm',900,1300,'Water well','centre of the farm'],['farm',1400,1000,'Vegetable rows / crop signs','field dressing'],['farm',300,1500,'Tool shed','storage, ties to garden tools'],['farm',1700,1500,'Silo','beside the barn'],['farm',1100,600,'Fruit orchard trees (apple/pear)','orchard corner'],['farm',600,2000,'Scarecrow','in the fields'],
+ ['main',1200,MBY2+60,'Street lamp posts','along Main Street'],['main',2800,MBY+60,'Noticeboard (town)','where public jobs are listed'],['main',3300,MBY2+60,'Shop awnings / sandwich boards','shopfront life'],
+ ['town',1500,TBY2+60,'Garden fences and gates','front yards of the houses'],['town',3000,TBY3+60,'Playground slide and roundabout','park corner'],['town',700,TBY+80,'Letterboxes','at each house']
+];
 /* area identity: forest-only things live in the forest, water only where it belongs */
 {const drop=(L,ks)=>{for(let i=L.length-1;i>=0;i--)if(ks.includes(L[i].k))L.splice(i,1)};
  drop(LAKE_X,['tent','campfire','treehouse','mushroom','berry','gnome','log']);drop(FARM_X,['tent','campfire','treehouse','mushroom','gnome','log']);
