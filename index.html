@@ -3008,7 +3008,7 @@ const XM=()=>save.xm;
 const DEER=['Rudolph','Dasher','Dancer','Vixen'];
 function xmSpawn(kind,n){const X=XM();X.hid=[];X.found=0;const scs=shuf(['farm','lake','main','town']);
   for(let i=0;i<n;i++){const sc=kind==='deer'?scs[i%4]:scs[(i+Math.floor(Math.random()*2))%4],sp=wzSpots(sc);if(!sp.length)continue;const p=sp[(Math.random()*sp.length)|0];
-    X.hid.push({id:kind+i,kind,name:kind==='deer'?DEER[i]:'Gingerbread man',sc,x:p.x,y:p.y})}persist()}
+    X.hid.push({id:kind+i,kind,name:kind==='deer'?DEER[i]:'Gingerbread cookie',sc,x:p.x,y:p.y})}persist()}
 const RDM={"toward": {"w": 147, "h": 305, "n": 12, "cols": 6, "ax": 73.8, "ay": 303.0, "hs": 300.0}, "left": {"w": 136, "h": 305, "n": 14, "cols": 6, "ax": 71.0, "ay": 303.0, "hs": 300.0}, "away": {"w": 150, "h": 305, "n": 12, "cols": 6, "ax": 68.2, "ay": 303.0, "hs": 300.0}, "right": {"w": 137, "h": 305, "n": 14, "cols": 6, "ax": 70.4, "ay": 303.0, "hs": 300.0}};RDM.toward_dark=RDM.toward;const RDI={};['toward','toward_dark','left','away','right'].forEach(d=>{const i=new Image();i.src='assets/npc_reindeer_'+d+'.webp';RDI[d]=i});
 function drawXmHid(h){const t=performance.now(),bob=Math.sin(t/300+h.x)*2;ctx.save();ctx.translate(h.x,h.y);
   const pr=1+.15*Math.sin(t/260);ctx.strokeStyle='rgba(255,226,120,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,24*pr,8*pr,0,0,7);ctx.stroke();
@@ -3016,11 +3016,11 @@ function drawXmHid(h){const t=performance.now(),bob=Math.sin(t/300+h.x)*2;ctx.sa
   if(h.kind==='deer'){const dr=({Rudolph:'toward',Dasher:'left',Dancer:'right',Vixen:'toward_dark'})[h.name]||'toward',im=RDI[dr],m=RDM[dr];
     if(im.complete&&im.naturalWidth){const ss=84/300,f=Math.floor(t/70)%m.n;ctx.drawImage(im,(f%m.cols)*m.w,Math.floor(f/m.cols)*m.h,m.w,m.h,-m.ax*ss,-m.ay*ss,m.w*ss,m.h*ss)}
     else{ctx.fillStyle='#000';ctx.font='62px serif';ctx.textAlign='center';ctx.fillText('🦌',0,-6+bob)}}
-  else{ctx.translate(0,bob);ctx.fillStyle='#b5702f';ctx.strokeStyle='#8a4f1c';ctx.lineWidth=1.5;
+  else{ctx.translate(0,bob*.5-14);ctx.rotate(Math.sin(h.x)*.35);ctx.fillStyle='#b5702f';ctx.strokeStyle='#8a4f1c';ctx.lineWidth=1.5;
     const rr=(x,y,w,hh,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,hh,r);else ctx.rect(x,y,w,hh);ctx.fill();ctx.stroke()};
-    rr(-7,-34,14,24,5);rr(-22,-33,44,10,5);rr(-12,-14,9,15,4);rr(3,-14,9,15,4);ctx.beginPath();ctx.arc(0,-46,11,0,7);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-48,2,0,7);ctx.arc(4,-48,2,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-45,5,.2,2.9);ctx.stroke();
-    ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(0,-30,2,0,7);ctx.arc(0,-24,2,0,7);ctx.fill()}
+    ctx.scale(.8,.8);rr(-8,-22,16,30,6);rr(-26,-20,52,11,5);rr(-13,2,10,17,4);rr(3,2,10,17,4);ctx.beginPath();ctx.arc(0,-30,12,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-32,2,0,7);ctx.arc(4,-32,2,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-29,5,.2,2.9);ctx.stroke();
+    ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(0,-14,2,0,7);ctx.arc(0,-6,2,0,7);ctx.fill()}
   ctx.restore()}
 const SANTAI=new Image();SANTAI.src='assets/npc_santa.webp';const SANTAM={"w": 256, "h": 300, "n": 18, "cols": 6, "ax": 124.1, "ay": 298.0, "hs": 300.0};
 function drawSanta(){const t=performance.now(),m=SANTAM;ctx.save();ctx.translate(SANTA.x,SANTA.y);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,2,46,12,0,0,7);ctx.fill();
@@ -3031,7 +3031,7 @@ function xmList(list){if(!xmOn())return;const X=XM();if(scene==='lake')list.push
 function xmTap(w){if(!xmOn())return false;const X=XM();
   for(const h of X.hid){if(h.sc!==scene)continue;if(Math.abs(w.x-h.x)<44&&w.y>h.y-95&&w.y<h.y+26){
     X.hid.splice(X.hid.indexOf(h),1);X.found++;persist();react('cheer');const tot=h.kind==='deer'?4:5;
-    toast((h.kind==='deer'?'🦌 Found '+h.name+'! ':'🍪 Caught a gingerbread man! ')+X.found+'/'+tot+(X.found>=tot?' Back to Santa!':''),3000);return true}}
+    toast((h.kind==='deer'?'🦌 Found '+h.name+'! ':'🍪 Picked up a gingerbread cookie! ')+X.found+'/'+tot+(X.found>=tot?' Back to Santa!':''),3000);return true}}
   if(scene==='lake'&&Math.abs(w.x-SANTA.x)<110&&w.y>SANTA.y-140&&w.y<SANTA.y+20){const tgt={x:SANTA.x,y:SANTA.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<130)openTalk(SANTA);else{autoTarget=tgt;pendingFn=()=>openTalk(SANTA);stuck=0;hideHint()}return true}
   return false}
 function xmHint(){const X=XM();return X.hid.map(h=>SCN[h.sc]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}
@@ -3039,7 +3039,7 @@ function xmDone(reward,msg){const X=XM();X.ch++;X.found=0;X.who=[];X.got=[];X.as
 function xmObjective(){const X=XM();
   return[null,
    ['🦌','Find Santa\'s 4 reindeer hiding around the village ('+X.found+'/4)'],
-   ['🍪','Catch 5 runaway gingerbread men ('+X.found+'/5)'],
+   ['🍪','Collect 5 gingerbread cookies ('+X.found+'/5)'],
    ['🎃','Bring Slowly the baker 6 pumpkins for gingerbread fuel'],
    ['🧸','Collect Santa\'s presents from Marbles at the toy shop'],
    ['🎁','Deliver the presents ('+X.got.length+'/'+X.who.length+')'],
@@ -3051,9 +3051,9 @@ function xmMissionRow(L){if(!xmOn())return;const X=XM();let e,t;
 function xmSanta(say,b){const X=XM();
   if(X.ch===0){say('Ho ho... oh dear. My sleigh crash-landed in your lake and my four reindeer bolted in every direction! Could you find Rudolph, Dasher, Dancer and Vixen? Tap them when you spot them. Look behind things!');xmSpawn('deer',4);X.ch=1;persist();return}
   if(X.ch===1){if(X.found<4){say('Still '+(4-X.found)+' reindeer missing. They were last seen near: '+xmHint()+'.');return}
-    say('You found them all! Bless you. But the sleigh needs gingerbread to fly, and my gingerbread helpers ran off when we crashed! Five of them are loose. Can you round them up?');xmDone(25,'🦌 +25 coins');xmSpawn('ginger',5);return}
-  if(X.ch===2){if(X.found<5){say('Still '+(5-X.found)+' gingerbread men on the run. Try: '+xmHint()+'.');return}
-    say('They\'re all back, and very grumpy. To bake the sleigh\'s fuel Slowly the baker needs 6 pumpkins. Take them to the bakery on Main Street!');xmDone(25,'🍪 +25 coins');return}
+    say('You found them all! Bless you. But the sleigh needs gingerbread to fly, and the gingerbread cookies were scattered when we crashed! Five of them are lying around the village. Can you collect them?');xmDone(25,'🦌 +25 coins');xmSpawn('ginger',5);return}
+  if(X.ch===2){if(X.found<5){say('Still '+(5-X.found)+' gingerbread cookies missing. Try: '+xmHint()+'.');return}
+    say('That\'s all of them. Smells delicious! To bake the sleigh\'s fuel Slowly the baker needs 6 pumpkins. Take them to the bakery on Main Street!');xmDone(25,'🍪 +25 coins');return}
   if(X.ch===3){say('Slowly the baker needs 6 pumpkins for the gingerbread fuel. Grow them on your farm and bring them to the bakery!');return}
   if(X.ch===4){say('The fuel is baking! Now the presents: Marbles at the toy shop has the sack. Fetch it, and deliver one to three villagers.');return}
   if(X.ch===5){say('Presents left to deliver: '+X.who.filter(i=>!X.got.includes(i)).map(npcWhere).join(', ')+'.');return}
