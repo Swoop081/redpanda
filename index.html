@@ -287,6 +287,8 @@
   .lan{position:absolute;bottom:-60px;width:26px;height:34px;border-radius:9px 9px 12px 12px;background:radial-gradient(circle at 50% 60%,#ffe08a,#f0a020 70%);box-shadow:0 0 22px 8px rgba(255,180,60,.55);animation:rise linear infinite;opacity:.9}
   .lan:before{content:"";position:absolute;left:50%;top:-8px;width:2px;height:8px;background:#7a4a20}
   @keyframes rise{0%{transform:translateY(0) translateX(0)}50%{transform:translateY(-55vh) translateX(14px)}100%{transform:translateY(-120vh) translateX(-10px)}}
+  #introVid{position:relative;height:min(40vh,340px);width:auto;max-width:100vw;pointer-events:none;margin-bottom:0}
+  #iv1,#iv2{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
   #introPanda{position:relative;height:min(34vh,300px);width:auto;touch-action:manipulation;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));margin-bottom:4px}
   #intro h1,#loading h1{margin:0;font-size:56px;line-height:1;font-weight:900;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.28),0 0 28px rgba(255,170,60,.55);position:relative}
   #intro h1 span,#loading h1 span{color:#fff3d6}#intro h1 b,#loading h1 b{color:#ffb534}
@@ -380,6 +382,9 @@
   </div>
   <div id="intro"><div id="introGlow"></div><div id="introLanterns"></div>
     <canvas id="introPanda" width="560" height="360"></canvas>
+    <canvas id="introVid" width="720" height="614" style="display:none"></canvas>
+    <video id="iv1" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro1.mp4" type="video/mp4"><source src="assets/intro1.webm" type="video/webm"></video>
+    <video id="iv2" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro2.mp4" type="video/mp4"><source src="assets/intro2.webm" type="video/webm"></video>
     <h1><span>The Helpful</span><br><b>Red Panda</b></h1><p>Helping Hand · odd jobs for everyone</p>
     <div id="introBtns"><button id="playBtn">Play</button><button id="newBtn">New Game</button></div><small>Hold &amp; drag to walk</small></div>
   <div id="pjSheet" class="sheet"><div class="hd"><span class="big">🏗️</span><div><b id="pjT"></b><small id="pjN"></small></div><button class="x" id="pjClose">✕</button></div><div id="pjList"></div></div>
@@ -2644,6 +2649,37 @@ function iFrame(ts){
   if(!im||!im.naturalWidth){requestAnimationFrame(iFrame);return}
   ix.clearRect(0,0,560,360);drawP(ix,isheet,'cheer',14.01/META.cheer.fps,280,340,1,0);setTimeout(()=>requestAnimationFrame(iFrame),250)}
 requestAnimationFrame(iFrame)})();
+
+/* ---------- title screen: the two real 10s animations, green screen keyed live ---------- */
+(function(){
+  const cvv=document.getElementById('introVid'),still=document.getElementById('introPanda'),intro=document.getElementById('intro');
+  const vids=[document.getElementById('iv1'),document.getElementById('iv2')];
+  const gl=cvv.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!gl)return;
+  const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,mk(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb;float g=c.g-max(c.r,c.b);float a=1.-smoothstep(.05,.2,g);c.g=min(c.g,(c.r+c.b)*.5+.01);gl_FragColor=vec4(c*a,a);}'));
+  gl.linkProgram(pr);gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  let idx=0,shown=false;
+  const play=i=>{idx=i;const v=vids[i];try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+  vids.forEach((v,i)=>v.addEventListener('ended',()=>play((i+1)%vids.length)));
+  function draw(){
+    if(intro.classList.contains('hide')){vids.forEach(v=>v.pause());return}
+    const v=vids[idx];
+    if(v.readyState>=2&&!v.paused){
+      gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      if(!shown){shown=true;cvv.style.display='block';still.style.display='none'}
+    }
+    requestAnimationFrame(draw)}
+  play(0);draw();
+})();
 /* ---------- onboarding tutorial ---------- */
 const TUT=[
  {a:'wave',h:'New in town!',t:'You\'ve just bought this little farm and moved in. Time to meet your neighbours, do odd jobs for everyone, and build the farm up bit by bit.'},
