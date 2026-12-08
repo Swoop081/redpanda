@@ -3001,9 +3001,11 @@ function drawXmHid(h){const t=performance.now(),bob=Math.sin(t/300+h.x)*2;ctx.sa
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-48,2,0,7);ctx.arc(4,-48,2,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-45,5,.2,2.9);ctx.stroke();
     ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(0,-30,2,0,7);ctx.arc(0,-24,2,0,7);ctx.fill()}
   ctx.restore()}
-function drawSanta(){const t=performance.now(),b=Math.sin(t/500)*2;ctx.save();ctx.translate(SANTA.x,SANTA.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,2,60,14,0,0,7);ctx.fill();
-  ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='78px serif';ctx.fillText('🛷',50,-2);ctx.font='92px serif';ctx.fillText('🎅',-30,-8+b);
-  ctx.font='26px serif';ctx.fillText('✨',-70,-70+Math.sin(t/400)*4);ctx.fillText('✨',10,-96+Math.cos(t/450)*4);ctx.restore()}
+const SANTAI=new Image();SANTAI.src='assets/npc_santa.webp';const SANTAM={"w": 256, "h": 300, "n": 18, "cols": 6, "ax": 124.1, "ay": 298.0, "hs": 300.0};
+function drawSanta(){const t=performance.now(),m=SANTAM;ctx.save();ctx.translate(SANTA.x,SANTA.y);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,2,46,12,0,0,7);ctx.fill();
+  if(SANTAI.complete&&SANTAI.naturalWidth){const ss=150/300,f=Math.floor(t/60)%m.n;ctx.drawImage(SANTAI,(f%m.cols)*m.w,Math.floor(f/m.cols)*m.h,m.w,m.h,-m.ax*ss,-m.ay*ss,m.w*ss,m.h*ss)}
+  else{ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='92px serif';ctx.fillText('🎅',0,-8)}
+  ctx.font='26px serif';ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText('✨',-70,-110+Math.sin(t/400)*4);ctx.fillText('✨',70,-130+Math.cos(t/450)*4);ctx.restore()}
 function xmList(list){if(!xmOn())return;const X=XM();if(scene==='lake')list.push({y:SANTA.y,f:drawSanta});for(const h of X.hid)if(h.sc===scene)list.push({y:h.y,f:()=>drawXmHid(h)})}
 function xmTap(w){if(!xmOn())return false;const X=XM();
   for(const h of X.hid){if(h.sc!==scene)continue;if(Math.abs(w.x-h.x)<44&&w.y>h.y-95&&w.y<h.y+26){
