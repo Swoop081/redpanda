@@ -776,6 +776,7 @@ window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function nearestStall(){let b=null,bd=110;for(const s of STALLS){const d=Math.hypot(P.x-s.x,P.y-(s.y+FRONT));if(d<bd){bd=d;b=s}}return b}
 function handleTap(sx,sy){
   const w=screenToWorld(sx,sy);pendingFn=null;
+  if(xmTap(w))return;
   if(wzTap(w))return;
   if(scene!=='market'&&tapRoamer(w))return;
   if(scene==='farm'){farmTap(w);return}
@@ -900,7 +901,7 @@ function openMark(k){const o=save.open;o[k]=1;save.st[OPENST[k]]=(save.st[OPENST
   if(k==='harv'&&save.st.harv===1)setTimeout(()=>toast('🧺 Harvested! Sell it at a stall that buys farm goods, or keep it for a job.',3600),900);
   checkGoals()}
 function openMissions(){
-  const L=$('#msList');L.innerHTML='';const act=gActive().slice(0,4);
+  const L=$('#msList');L.innerHTML='';xmMissionRow(L);const act=gActive().slice(0,4);
   act.forEach(g=>{const v=Math.min(g.n,gVal(g.k)),d=document.createElement('div');d.className='job';
     d.innerHTML='<span class="e">'+g.e+'</span><span style="flex:1">'+g.t+'<br><span class="rw">🪙 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'</span><span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span></span><b>'+v+'/'+g.n+'</b>';L.appendChild(d)});
   if(!act.length){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. More coming soon!</span>';L.appendChild(d)}
@@ -1928,7 +1929,7 @@ function openTalk(n){
   add('💬 Chat',()=>{say(lineFor(c));if(isFriend(c.id)&&save.heartDay[c.id]!==todayStr()){save.heartDay[c.id]=todayStr();addHeart(c.id,1)}});
   if(isFriend(c.id))add(errReady(c.id)?'🎁 Collect errand coins':(save.err[c.id]?'🚶 Out on an errand':'🚶 Send on an errand'),b=>{if(errReady(c.id)){errCollect(c.id);say('All done! Here you go.');b.textContent='🚶 Send on an errand';return}if(save.err[c.id]){say('I\'m still out on my errand!');return}closeTalk();phSel=c.id;phTab='friends';openPhone()});
   add('🤫 Any gossip?',()=>say(gossipFor(c.name)||(Math.random()<.2?rumour():gossipPick())));
-  gigTalk(n,c,add,say);gigNpcTalk(n,c,add,say);
+  gigTalk(n,c,add,say);gigNpcTalk(n,c,add,say);xmTalk(n,c,add,say);
   const fb=add(isFriend(c.id)?'📱 Friends ✓':'📱 Swap numbers',b=>{if(addFriend(c.id)){say('Done! You\'re in my Pawphone now. I might message you with jobs!');b.textContent='📱 Friends ✓';b.disabled=true;$('#tkSub').textContent=c.sub+' · friend ✓'}});
   if(isFriend(c.id))fb.disabled=true;
   if(n.biz==='bank'){bankInterest(say);
@@ -2637,7 +2638,7 @@ function render(t){
     if(!isNight())for(const n of NPCS)if(n.loc==='market')list.push({y:n.y,f:()=>drawNPC(n,t)});
   }
   if(scene!=='market'&&!isNight())for(const n of NPCS)if(n.loc===scene)list.push({y:n.y,f:()=>drawNPC(n,t)});
-  wzList(list);
+  wzList(list);xmList(list);
   list.push({y:P.y,f:()=>drawPanda(t,DT)});
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>o.f());
   drawButterflies(t,vx0,vy0,vx1,vy1);drawWSAY();
@@ -2826,7 +2827,7 @@ $('#camAlb').onclick=()=>{closeCamera();phTab='album';renderPhone();$('#phone').
 document.querySelectorAll('#camZ button').forEach(b=>b.onclick=()=>{camZ=+b.dataset.z;camApply()});
 /* ---------- gigs: shop jobs, photo assignments, escaped weasel ---------- */
 const SCN={farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
-const SUBJ={windmill:'the windmill',barn:'the red barn',bridge:'a pond bridge',treehouse:'a treehouse',scarecrow:'a scarecrow',beehive:'the beehives',beehives:'the beehives',campfire:'a campfire',tent:'the camping tent',swing:'a playground',henhouse:'the henhouse',coop:'the chicken coop',fountain2:'the town fountain',clocktower:'the clock tower',lighthouse:'the lighthouse',watertower:'the water tower',bandstand:'the bandstand',piano:'the street piano',greenhouse:'the greenhouse',rowboat:'a rowboat',pier:'the pier',police:'the police station',firest:'the fire station',library:'the library',school:'the school',station:'the train station',florist:'the florist',bakery:'the bakery',toyshop:'the toy shop',foodtruck:'the food truck',icecream:'the ice cream cart',lemonade:'the lemonade stand',sunflower:'some sunflowers',pond:'a pond',tree:'an apple tree',gnome:'a garden gnome',mushroom:'some mushrooms',minibus:'the little bus',villager:'a villager',weasel:'Wiley the weasel',stand:'the farm stand',berry:'a berry bush',windchimes:'wind chimes'};
+const SUBJ={windmill:'the windmill',barn:'the red barn',bridge:'a pond bridge',treehouse:'a treehouse',scarecrow:'a scarecrow',beehive:'the beehives',beehives:'the beehives',campfire:'a campfire',tent:'the camping tent',swing:'a playground',henhouse:'the henhouse',coop:'the chicken coop',fountain2:'the town fountain',clocktower:'the clock tower',lighthouse:'the lighthouse',watertower:'the water tower',bandstand:'the bandstand',piano:'the street piano',greenhouse:'the greenhouse',rowboat:'a rowboat',pier:'the pier',police:'the police station',firest:'the fire station',library:'the library',school:'the school',station:'the train station',florist:'the florist',bakery:'the bakery',toyshop:'the toy shop',foodtruck:'the food truck',icecream:'the ice cream cart',lemonade:'the lemonade stand',sunflower:'some sunflowers',pond:'a pond',tree:'an apple tree',gnome:'a garden gnome',mushroom:'some mushrooms',minibus:'the little bus',villager:'a villager',weasel:'Wiley the weasel',santa:'Santa and his sleigh',stand:'the farm stand',berry:'a berry bush',windchimes:'wind chimes'};
 function subjLists(){return{farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
 function subjScene(tag){if(tag==='tree')return'farm';const L=subjLists();for(const sc in L)if(L[sc].some(d=>d.k===tag))return sc;return null}
 const subjName=t=>SUBJ[t]||t,capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -2837,6 +2838,7 @@ function camFind(){
   if(scene==='farm')for(const t of TREES)if(inF(t[0],t[1]-100))found.add('tree');
   if(!isNight())for(const n of NPCS)if(n.loc===scene&&inF(n.x,n.y-50))found.add('villager');
   const W=save.weasel;if(W&&W.on&&W.sc===scene&&inF(W.x,W.y-40))found.add('weasel');
+  if(xmOn()&&scene==='lake'&&inF(SANTA.x,SANTA.y-50))found.add('santa');
   return[...found].filter(t=>SUBJ[t])
 }
 function camCaption(tg){const t=tg.find(x=>x!=='villager'&&x!=='tree')||tg[0];return t?capFirst(subjName(t)):'Nice shot!'}
@@ -2932,7 +2934,77 @@ function wzList(list){const W=save.weasel;if(W&&W.on&&W.sc===scene)list.push({y:
 function wzTap(w){const W=save.weasel;if(!W||!W.on||W.sc!==scene)return false;if(Math.abs(w.x-W.x)<48&&w.y>W.y-115&&w.y<W.y+26){wzCatch();return true}return false}
 setInterval(()=>{const W=save.weasel;if(!W||!W.on||!save.started||W.sc)return;if(Date.now()>=(W.at||0))wzSpawn(true)},1500);
 
-window.__game={wzSpawn,wzTalk,wzCatch,gigMake,camFind,GIGD,FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
+/* ---------- Christmas chain: Santa's lost sleigh (December) ---------- */
+const xmOn=()=>new Date().getMonth()===11||localStorage.getItem('rp_xm')==='1';
+const SANTA={e:'🎅',id:900,x:880,y:1060,spr:'',H:60,dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false};
+CONTACTS.push({id:'n900',name:'Santa',e:'🎅',sub:'Father Christmas',kind:'npc'});
+save.xm=save.xm||{ch:0,found:0,hid:[],who:[],got:[],ask:0};
+try{const _x=JSON.parse(localStorage.getItem('rp_market')||'null');if(_x&&_x.xm)save.xm=_x.xm}catch(e){}
+const XM=()=>save.xm;
+const DEER=['Rudolph','Dasher','Dancer','Vixen'];
+function xmSpawn(kind,n){const X=XM();X.hid=[];X.found=0;const scs=shuf(['farm','lake','main','town']);
+  for(let i=0;i<n;i++){const sc=kind==='deer'?scs[i%4]:scs[(i+Math.floor(Math.random()*2))%4],sp=wzSpots(sc);if(!sp.length)continue;const p=sp[(Math.random()*sp.length)|0];
+    X.hid.push({id:kind+i,kind,name:kind==='deer'?DEER[i]:'Gingerbread man',sc,x:p.x,y:p.y})}persist()}
+function drawXmHid(h){const t=performance.now(),bob=Math.sin(t/300+h.x)*2;ctx.save();ctx.translate(h.x,h.y);
+  const pr=1+.15*Math.sin(t/260);ctx.strokeStyle='rgba(255,226,120,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,24*pr,8*pr,0,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,1,17,5,0,0,7);ctx.fill();
+  if(h.kind==='deer'){ctx.fillStyle='#000';ctx.font='62px serif';ctx.textAlign='center';ctx.fillText('🦌',0,-6+bob);if(h.name==='Rudolph'){ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(-14,-30+bob,5,0,7);ctx.fill()}}
+  else{ctx.translate(0,bob);ctx.fillStyle='#b5702f';ctx.strokeStyle='#8a4f1c';ctx.lineWidth=1.5;
+    const rr=(x,y,w,hh,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,hh,r);else ctx.rect(x,y,w,hh);ctx.fill();ctx.stroke()};
+    rr(-7,-34,14,24,5);rr(-22,-33,44,10,5);rr(-12,-14,9,15,4);rr(3,-14,9,15,4);ctx.beginPath();ctx.arc(0,-46,11,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-48,2,0,7);ctx.arc(4,-48,2,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-45,5,.2,2.9);ctx.stroke();
+    ctx.fillStyle='#e8242c';ctx.beginPath();ctx.arc(0,-30,2,0,7);ctx.arc(0,-24,2,0,7);ctx.fill()}
+  ctx.restore()}
+function drawSanta(){const t=performance.now(),b=Math.sin(t/500)*2;ctx.save();ctx.translate(SANTA.x,SANTA.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,2,60,14,0,0,7);ctx.fill();
+  ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='78px serif';ctx.fillText('🛷',50,-2);ctx.font='92px serif';ctx.fillText('🎅',-30,-8+b);
+  ctx.font='26px serif';ctx.fillText('✨',-70,-70+Math.sin(t/400)*4);ctx.fillText('✨',10,-96+Math.cos(t/450)*4);ctx.restore()}
+function xmList(list){if(!xmOn())return;const X=XM();if(scene==='lake')list.push({y:SANTA.y,f:drawSanta});for(const h of X.hid)if(h.sc===scene)list.push({y:h.y,f:()=>drawXmHid(h)})}
+function xmTap(w){if(!xmOn())return false;const X=XM();
+  for(const h of X.hid){if(h.sc!==scene)continue;if(Math.abs(w.x-h.x)<44&&w.y>h.y-95&&w.y<h.y+26){
+    X.hid.splice(X.hid.indexOf(h),1);X.found++;persist();react('cheer');const tot=h.kind==='deer'?4:5;
+    toast((h.kind==='deer'?'🦌 Found '+h.name+'! ':'🍪 Caught a gingerbread man! ')+X.found+'/'+tot+(X.found>=tot?' Back to Santa!':''),3000);return true}}
+  if(scene==='lake'&&Math.abs(w.x-SANTA.x)<110&&w.y>SANTA.y-140&&w.y<SANTA.y+20){const tgt={x:SANTA.x,y:SANTA.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<130)openTalk(SANTA);else{autoTarget=tgt;pendingFn=()=>openTalk(SANTA);stuck=0;hideHint()}return true}
+  return false}
+function xmHint(){const X=XM();return X.hid.map(h=>SCN[h.sc]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}
+function xmDone(reward,msg){const X=XM();X.ch++;X.found=0;X.who=[];X.got=[];X.ask=0;if(reward)save.coins+=reward;persist();updateHud();if(msg)toast(msg,3200)}
+function xmObjective(){const X=XM();
+  return[null,
+   ['🦌','Find Santa\'s 4 reindeer hiding around the village ('+X.found+'/4)'],
+   ['🍪','Catch 5 runaway gingerbread men ('+X.found+'/5)'],
+   ['🎃','Bring Slowly the baker 6 pumpkins for gingerbread fuel'],
+   ['🧸','Collect Santa\'s presents from Marbles at the toy shop'],
+   ['🎁','Deliver the presents ('+X.got.length+'/'+X.who.length+')'],
+   ['📰','Get a photo of Santa and his sleigh for Flick\'s headline'],
+   ['🎅','Tell Santa everything is ready!']][X.ch]||null}
+function xmMissionRow(L){if(!xmOn())return;const X=XM();let e,t;
+  if(X.ch===0){e='🎄';t='Something jingly is happening at Lantern Lake...'}else if(X.ch>=8){return}else{const o=xmObjective();if(!o)return;e=o[0];t=o[1]}
+  const d=document.createElement('div');d.className='job';d.style.cssText='background:#fde3df;border:2px solid #d9503f';d.innerHTML='<span class="e">'+e+'</span><span><b style="color:#b8301f">Christmas mission</b><br>'+t+'</span>';L.appendChild(d)}
+function xmSanta(say,b){const X=XM();
+  if(X.ch===0){say('Ho ho... oh dear. My sleigh crash-landed in your lake and my four reindeer bolted in every direction! Could you find Rudolph, Dasher, Dancer and Vixen? Tap them when you spot them. Look behind things!');xmSpawn('deer',4);X.ch=1;persist();return}
+  if(X.ch===1){if(X.found<4){say('Still '+(4-X.found)+' reindeer missing. They were last seen near: '+xmHint()+'.');return}
+    say('You found them all! Bless you. But the sleigh needs gingerbread to fly, and my gingerbread helpers ran off when we crashed! Five of them are loose. Can you round them up?');xmDone(25,'🦌 +25 coins');xmSpawn('ginger',5);return}
+  if(X.ch===2){if(X.found<5){say('Still '+(5-X.found)+' gingerbread men on the run. Try: '+xmHint()+'.');return}
+    say('They\'re all back, and very grumpy. To bake the sleigh\'s fuel Slowly the baker needs 6 pumpkins. Take them to the bakery on Main Street!');xmDone(25,'🍪 +25 coins');return}
+  if(X.ch===3){say('Slowly the baker needs 6 pumpkins for the gingerbread fuel. Grow them on your farm and bring them to the bakery!');return}
+  if(X.ch===4){say('The fuel is baking! Now the presents: Marbles at the toy shop has the sack. Fetch it, and deliver one to three villagers.');return}
+  if(X.ch===5){say('Presents left to deliver: '+X.who.filter(i=>!X.got.includes(i)).map(npcWhere).join(', ')+'.');return}
+  if(X.ch===6){say('One last thing: Flick wants a photo of me and my sleigh for the Christmas front page. Take it at the lake, then show it to him!');return}
+  if(X.ch===7){say('Everything is ready! Stand back... Ho ho HO! Merry Christmas, Helping Hand! Here is a gift for you, and a Christmas tree for your home.');save.home.inv.xmastree=(save.home.inv.xmastree||0)+1;xmDone(300,'🎄 Mission complete! +300 coins and a Christmas tree!');XM().gift=todayStr();return}
+  if(X.gift!==todayStr()){X.gift=todayStr();save.coins+=25;persist();updateHud();say('Merry Christmas! Here\'s a little something from the sleigh: 25 coins.');return}
+  say('Merry Christmas! Come see me again tomorrow, I always have a little gift.')}
+function xmTalk(n,c,add,say){if(!xmOn())return;const X=XM();
+  if(n===SANTA){say('Ho ho ho! '+(X.ch===0?'Oh, thank goodness. A helper!':'Merry Christmas!'));add('🎄 Christmas mission',()=>xmSanta(say));return}
+  const bk=OWN_DEF.bakery&&OWN_DEF.bakery.o,ty=OWN_DEF.toyshop&&OWN_DEF.toyshop.o,nw=OWN_DEF.newsagent&&OWN_DEF.newsagent.o;
+  if(n===bk&&X.ch===3)add('🎄 Gingerbread fuel',()=>{const have=save.farm.produce.pumpkin||0;if(have<6){say('Santa\'s fuel needs 6 pumpkins. You have '+have+'. Bring... more... please.');return}save.farm.produce.pumpkin=have-6;say('Pumpkins! The gingerbread is baking. Tell Santa it\'ll be ready soon.');xmDone(30,'🎃 +30 coins')});
+  if(n===ty&&X.ch===4)add('🎄 Santa\'s presents',()=>{X.who=shuf(NPCS.filter(x=>contact('n'+x.id)).map(x=>x.id)).slice(0,3);X.got=[];X.ch=5;persist();say('Santa\'s present sack! Please give one to each of: '+X.who.map(npcWhere).join(', ')+'.')});
+  if(X.ch===5&&X.who.includes(n.id)&&!X.got.includes(n.id))add('🎁 Give Santa\'s present',b=>{X.got.push(n.id);b.disabled=true;say('A present from Santa?! How magical, thank you!');save.coins+=10;updateHud();
+    if(X.got.length>=X.who.length)xmDone(40,'🎁 All delivered! Report back to Flick');else{toast('🎁 Delivered '+X.got.length+'/'+X.who.length,2400)}persist()});
+  if(n===nw&&X.ch===6)add('🎄 Christmas headline',()=>{const i=photos.findIndex(p=>(p.tags||[]).includes('santa'));
+    if(X.ask&&i>=0){photos.splice(i,1);savePhotos();say('Santa and his sleigh! This is the front page. Fantastic!');xmDone(50,'📰 +50 coins, tell Santa!');return}
+    X.ask=1;persist();say(i<0?'Santa landed at Lantern Lake? Get me a photo of him and his sleigh, keep it in your album and come back!':'Show me!')});
+}
+
+window.__game={xmSanta,XM,SANTA,wzSpawn,wzTalk,wzCatch,gigMake,camFind,GIGD,FARM_X,TREES,FPONDS,FARM_DECOR,FW,FH,DSZ,setZ(v){Z=v},openCamera,closeCamera,camShutter,get photos(){return photos},IMG,feedGossip,shopOpen,gossipPick,hUpgrade,applyHouseTier,openMark,checkGoals,openMissions,setGT(v){GT=v},openMap,openTalk,openPhone,addFriend,postFeed,NPCS,P,cam,STALLS,save,keys,setScene,farmTap,plotAction,openHome,get scene(){return scene},PLOTS,openDialog,MAXS:MAX_SPEED,get dialog(){return dialogStall},autoWalk(x,y){autoTarget={x,y}}};
 </script>
 </body>
 </html>
