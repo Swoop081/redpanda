@@ -2631,17 +2631,17 @@ let newArm=0;$('#newBtn').addEventListener('click',()=>{const b=$('#newBtn');if(
 const ic=document.getElementById('introPanda'),ix=ic.getContext('2d'),isheet={};
 ['idle','wave','hop','cheer','salute'].forEach(n=>{const im=new Image();im.src='assets/'+n+'.webp';isheet[n]=im});
 const iIntro=document.getElementById('intro');let cur={n:'idle',t:0,reps:1},iPrev=null,iFade=1,nextAt=.5,last=0,order=['wave','hop','cheer','salute'],oi=0;
-function iPlay(n){const m=META[n];cur={n,t:0,reps:n==='wave'?Math.max(1,Math.round(1.5*m.fps/m.n)):1}}
+function iPlay(n){const m=META[n];iPrev={n:'idle',t:0};iFade=0;cur={n,t:0,reps:n==='wave'?Math.max(1,Math.round(1.5*m.fps/m.n)):1}}
 ic.addEventListener('pointerdown',()=>{if(cur.n==='idle'){oi=(oi+1)%order.length;iPlay(order[oi])}});
 function iFrame(ts){
   if(iIntro.classList.contains('hide')){return}
   const t=ts/1000,dt=Math.min(.05,t-last||.016);last=t;
   if(cur.n==='idle'){nextAt-=dt;if(nextAt<=0){iPlay(order[oi%order.length]);oi++}}
   else{cur.t+=dt;const m=META[cur.n];if(cur.t*m.fps>=m.n*cur.reps){iPrev={n:cur.n,t:Math.max(0,m.n*cur.reps/m.fps-.001)};iFade=0;cur={n:'idle',t:0,reps:1};nextAt=1.2+Math.random()*1.2}}
-  ix.clearRect(0,0,560,360);iFade=Math.min(1,iFade+dt/.12);
-  const br=0;
-  if(iPrev&&iFade<1){drawP(ix,isheet,iPrev.n,iPrev.t,280,340,1,0);drawP(ix,isheet,cur.n,cur.t,280,340,iFade,br)}
-  else{iPrev=null;drawP(ix,isheet,cur.n,cur.t,280,340,1,br)}
+  ix.clearRect(0,0,560,360);iFade=Math.min(1,iFade+dt/.35);const ef=iFade*iFade*(3-2*iFade);
+  const bi=Math.sin(t*2.1)*.011,bP=iPrev&&iPrev.n==='idle'?bi:0,bC=cur.n==='idle'?bi:0;
+  if(iPrev&&iFade<1){drawP(ix,isheet,iPrev.n,iPrev.t,280,340,1,bP);drawP(ix,isheet,cur.n,cur.t,280,340,ef,bC)}
+  else{iPrev=null;drawP(ix,isheet,cur.n,cur.t,280,340,1,bC)}
   requestAnimationFrame(iFrame)}
 requestAnimationFrame(iFrame)})();
 /* ---------- onboarding tutorial ---------- */
@@ -2666,13 +2666,13 @@ function tFrame(ts){
   const dt=Math.min(.05,ts/1000-tLast||.016);tLast=ts/1000;tCur.t+=dt;
   let n=tCur.n;const m=META[n];
   if(!tCur.loop&&tCur.t*m.fps>=m.n){tPrev={n:tCur.n,t:m.n/m.fps-.001};tFade=0;tCur={n:TUT[tStep].a,t:0,loop:1};n=tCur.n}
-  tx.clearRect(0,0,560,640);tFade=Math.min(1,tFade+dt/.12);const br=0;
-  if(tPrev&&tFade<1){drawP(tx,tSheet,tPrev.n,tPrev.t,280,585,1,0);drawP(tx,tSheet,n,tCur.t,280,585,tFade,br)}
+  tx.clearRect(0,0,560,640);tFade=Math.min(1,tFade+dt/.35);const tef=tFade*tFade*(3-2*tFade),br=n==='idle'?Math.sin(ts/1000*2.1)*.011:0;
+  if(tPrev&&tFade<1){drawP(tx,tSheet,tPrev.n,tPrev.t,280,585,1,0);drawP(tx,tSheet,n,tCur.t,280,585,tef,br)}
   else{tPrev=null;drawP(tx,tSheet,n,tCur.t,280,585,1,br)}
   requestAnimationFrame(tFrame)}
 function drawP(g,sh,n,t,cx,by,alpha,breath){
   const m=META[n],im=sh[n];if(!im||!im.naturalWidth||alpha<=0)return;
-  const ft=t*m.fps,f=m.n>1?Math.floor(ft)%m.n:0,f1=m.n>1?(f+1)%m.n:0,fr=ft-Math.floor(ft);g.save();g.translate(cx,by);
+  const ft=t*m.fps,f=m.n>1?Math.floor(ft)%m.n:0,f1=m.n>1?(f+1)%m.n:0,fr=ft-Math.floor(ft);g.save();g.translate(cx,by);if(breath)g.scale(1-breath*.45,1+breath);
   const dr=(i,a)=>{g.globalAlpha=a;g.drawImage(im,(i%m.cols)*m.w,Math.floor(i/m.cols)*m.h,m.w,m.h,-m.ax,-m.ay,m.w,m.h)};
   dr(f,alpha);if(m.n>1&&fr>.04)dr(f1,alpha*fr);g.restore()}
 function start(){applyHouseTier();syncJobPosts();badge();
