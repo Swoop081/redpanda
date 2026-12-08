@@ -79,9 +79,9 @@
   #mpTop b{font-size:24px}
   #mpArea{position:relative;flex:1;margin:6px 14px;border-radius:22px;background:radial-gradient(circle at 50% 50%,#f7e9c4,#e6cf98);border:3px solid #b08850;overflow:hidden}
   #mpArea svg{position:absolute;inset:0;width:100%;height:100%}
-  .mnode{position:absolute;transform:translate(-50%,-50%);text-align:center;font-weight:900;font-size:15px;line-height:1.15;width:104px;cursor:pointer}
-  .mnode .ic{width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:#fff8e8;border:3px solid #7a5532;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 3px 0 rgba(90,50,10,.3)}
-  .mnode.lock .ic{filter:grayscale(1);opacity:.6}.mnode small{display:block;font-size:12px;color:#7a6a55;font-weight:700}
+  .mnode{position:absolute;transform:translate(-50%,-50%);text-align:center;font-weight:900;font-size:12px;line-height:1.1;width:72px;cursor:pointer}
+  .mnode .ic{width:46px;height:46px;margin:0 auto 3px;border-radius:50%;background:#fff8e8;border:3px solid #7a5532;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 3px 0 rgba(90,50,10,.3)}
+  .mnode.lock .ic{filter:grayscale(1);opacity:.6}.mnode small{display:block;font-size:10px;color:#7a6a55;font-weight:700}
   .mnode.here .ic{border-color:#e8693a;box-shadow:0 0 0 5px rgba(232,105,58,.3)}
   .pin{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#e8693a;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
   .flag{position:absolute;top:-6px;right:2px;font-size:26px}
@@ -981,9 +981,10 @@ JOBS.push(
 const PERSONAL={Poppy:["I just adore flowers. Clover has the best tulips.","Hop hop! Nothing like a morning stroll."],Barnaby:["Croissants. Always croissants.","I get up at dawn for the fresh bread."],Rusty:["I'm just browsing… mostly.","A fox always knows where the best apples are."],Misty:["Rain or shine, I wear my yellow coat.","Fish for lunch, fish for dinner."],Biscuit:["I carry flowers for whoever needs cheering up!","Wag wag! Everyone is my friend."],Nibbles:["I'm saving up for something sweet.","Pip's lollipops are my weakness."],Truffle:["Big ideas need big shopping bags.","I'm always looking for something new to try."],Pepper:["Small mouse, big appetite.","Brie's cheese is the best. Don't tell the others."],Hopper:["Ribbit! Lovely puddles today.","I'm a bit of a hat collector."],Waddles:["Quack. Is it going to rain?","I never leave home without an umbrella."],Woolly:["Baa, I'm so fluffy today.","I'm knitting a scarf for a friend."],Buttercup:["Moo-ving along, nice and slow.","Ice cream is my favourite food group."],Rosie:["Fresh rolls, straight from the oven!","Flour on my apron means it's going well."],Ollie:["Special delivery! Well… eventually.","I never lose a letter. Not even when I nap."],"Doc Burr":["Any sniffles in town? I have a remedy for that.","An apple a day keeps the doctor away. I should know!"],Finn:["The fish are biting down at the pond today!","Patience is the whole secret to fishing."],Chip:["Measure twice, cut once!","I can fix just about anything. Ask me about furniture."],Quill:["I'm reading three books at once.","Professor Hoot lends me his best ones."]};
 function lineFor(c){if(Math.random()<.25)return gossipPick();if(c.kind==='vendor'){const d=STALL_DATA[c.stall];return d[7][(Math.random()*d[7].length)|0]}const a=PERSONAL[c.name]||CHAT;return a[(Math.random()*a.length)|0]}
 /* ---------- map ---------- */
-const MAPN=[{id:'lake',x:17,y:50,e:'🌊',n:'Lantern Lake',sc:'lake'},{id:'market',x:50,y:50,e:'🏮',n:'Lantern Market',sc:'market'},{id:'farm',x:83,y:50,e:'🏡',n:'Home Farm',sc:'farm'},{id:'main_lake',x:17,y:19,e:'🏘️',n:'Main St West',sc:'main',via:'lake'},{id:'main_market',x:50,y:19,e:'🏘️',n:'Main St Centre',sc:'main',via:'market'},{id:'main_farm',x:83,y:19,e:'🏘️',n:'Main St East',sc:'main',via:'farm'},{id:'town_lake',x:17,y:81,e:'🏡',n:'Maple Ln West',sc:'town',via:'lake'},{id:'town_market',x:50,y:81,e:'🏡',n:'Maple Ln Centre',sc:'town',via:'market'},{id:'town_farm',x:83,y:81,e:'🏡',n:'Maple Ln East',sc:'town',via:'farm'}];
+const MAPN=[{id:'lake',x:30,y:50,e:'🌊',n:'Lantern Lake',sc:'lake'},{id:'market',x:50,y:50,e:'🏮',n:'Lantern Market',sc:'market'},{id:'farm',x:70,y:50,e:'🏡',n:'Home Farm',sc:'farm'},{id:'main_lake',x:30,y:29,e:'🏘️',n:'Main St West',sc:'main',via:'lake'},{id:'main_market',x:50,y:29,e:'🏘️',n:'Main St Centre',sc:'main',via:'market'},{id:'main_farm',x:70,y:29,e:'🏘️',n:'Main St East',sc:'main',via:'farm'},{id:'town_lake',x:30,y:71,e:'🏡',n:'Maple Ln West',sc:'town',via:'lake'},{id:'town_market',x:50,y:71,e:'🏡',n:'Maple Ln Centre',sc:'town',via:'market'},{id:'town_farm',x:70,y:71,e:'🏡',n:'Maple Ln East',sc:'town',via:'farm'},
+ {id:'x_forest',x:10,y:50,e:'🌲',n:'Forest',lock:1},{id:'x_beach',x:90,y:50,e:'🏖️',n:'Beach',lock:1},{id:'x_city',x:50,y:8,e:'🌆',n:'City',lock:1},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
 function renderMap(){
-  const A=$('#mpArea');A.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#a98450" stroke-width=".9" stroke-dasharray="2 2" fill="none"><path d="M17 50H83"/><path d="M17 19V81"/><path d="M50 19V81"/><path d="M83 19V81"/></g><path d="M17 81H83" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M17 81H83" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M17 19H83" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M17 19H83" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+  const A=$('#mpArea');A.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#a98450" stroke-width=".9" stroke-dasharray="2 2" fill="none"><path d="M30 50H70"/><path d="M30 29V71"/><path d="M50 29V71"/><path d="M70 29V71"/></g><g stroke="#c9b48a" stroke-width=".8" stroke-dasharray="1.2 2.4" fill="none"><path d="M10 50H30"/><path d="M70 50H90"/><path d="M50 8V29"/><path d="M50 71V92"/></g><path d="M30 71H70" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M30 71H70" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M30 29H70" stroke="#c9a672" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M30 29H70" stroke="#ddbd88" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
   if(q.active){const j=jobById(q.active),st=STALLS[q.stage===0?j.from:j.to];tgt='market';task=j.e+' '+(q.stage===0?'Pick up from ':'Deliver to ')+st.vn+' at the '+st.name+', Lantern Market.'+(isNight()?' (closed at night)':'')}
   MAPN.forEach(m=>{const here=m.sc===scene&&(!m.via||m.via===(P.x<1500?'lake':P.x<3000?'market':'farm')),d=document.createElement('div');d.className='mnode'+(m.lock?' lock':'')+(here?' here':'');d.style.left=m.x+'%';d.style.top=m.y+'%';
@@ -2143,23 +2144,7 @@ function update(dt,t){
   P.x=clamp(P.x+P.vx*dt,50,WW-50);P.y=clamp(P.y+P.vy*dt,MINY,WH-70);
   if(scene==='farm')collideFarm(P,20);else if(scene==='lake')collideLake(P,20);else if(scene==='main')collideMain(P,20);else if(scene==='town')collideTown(P,20);else collideStalls(P,20);
   if(gateCD>0)gateCD-=dt;
-  else if(scene==='market'){
-    const inC=P.y>730&&P.y<870,inA=P.x>AL0&&P.x<AL1;let lock=null;
-    if(P.x>=WW-54&&P.vx>20&&inC)setScene('farm');
-    else if(P.x<=56&&P.vx<-20&&inC)setScene('lake');
-    else if(P.y<=298&&P.vy<-20&&inA)setScene('main','market');
-    else if(P.y>=WH-74&&P.vy>20&&inA)setScene('town','market');
-    if(lock){toast(lock[0]);gateCD=1.4;autoTarget=null;pendingStall=null;
-      if(lock[1]===1)P.x+=50;else if(lock[1]===2)P.y+=50;else P.y-=50;P.vx=P.vy=0}
-  }
-  else if(scene==='farm'&&P.x<=56&&P.vx<-20&&P.y>650&&P.y<850)setScene('market');
-  else if(scene==='main'&&P.y>=WH-74&&P.vy>20&&MGATES.some(G=>Math.abs(P.x-G.x)<110))setScene(MGATES.find(G=>Math.abs(P.x-G.x)<110).to,'main');
-  else if(scene==='lake'&&P.y<=MINY+6&&P.vy<-20&&P.x>560&&P.x<740)setScene('main','lake');
-  else if(scene==='lake'&&P.y>=WH-74&&P.vy>20&&P.x>560&&P.x<740)setScene('town','lake');
-  else if(scene==='farm'&&P.y>=WH-74&&P.vy>20&&P.x>560&&P.x<740)setScene('town','farm');
-  else if(scene==='town'&&P.y<=MINY+6&&P.vy<-20&&TGATES.some(G=>Math.abs(P.x-G.x)<110))setScene(TGATES.find(G=>Math.abs(P.x-G.x)<110).to,'town');
-  else if(scene==='farm'&&P.y<=MINY+6&&P.vy<-20&&P.x>560&&P.x<740)setScene('main','farm');
-  else if(scene==='lake'&&P.x>=WW-54&&P.vx>20&&P.y>650&&P.y<850)setScene('market','lake');
+  else{const ex=worldExit();if(ex)setScene(ex.to,scene)}
   P.speed=Math.hypot(P.x-ox,(P.y-oy)/0.8)/dt;
   if(autoTarget&&inMove){if(P.speed<tv*.2&&P.t>0.3){stuck+=dt;if(stuck>.7){autoTarget=null;pendingStall=null}}else stuck=0}
   /* --- turning between facing directions --- */
@@ -2445,6 +2430,20 @@ function tollAsk(sc){
   add('ℹ️ What is there?',()=>say(T.lines[1]));
 }
 const tollOK=sc=>!TOLLS[sc]||(save.toll&&save.toll[sc]);
+/* ---------- world graph: every scene edge and where its openings sit (a=position along the edge, r=half width) ---------- */
+const WORLD={
+ market:[{d:'N',a:950,r:150,to:'main'},{d:'S',a:950,r:150,to:'town'},{d:'E',a:800,r:70,to:'farm'},{d:'W',a:800,r:70,to:'lake'}],
+ farm:[{d:'W',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
+ lake:[{d:'E',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
+ main:[{d:'S',a:650,r:110,to:'lake'},{d:'S',a:2250,r:110,to:'market'},{d:'S',a:3850,r:110,to:'farm'}],
+ town:[{d:'N',a:650,r:110,to:'lake'},{d:'N',a:2250,r:110,to:'market'},{d:'N',a:3850,r:110,to:'farm'}]};
+const OPP={N:'S',S:'N',E:'W',W:'E'};
+function worldExit(){for(const e of WORLD[scene]||[]){
+  const hit=e.d==='N'?P.y<=MINY+8&&P.vy<-20&&Math.abs(P.x-e.a)<e.r:e.d==='S'?P.y>=WH-74&&P.vy>20&&Math.abs(P.x-e.a)<e.r:e.d==='E'?P.x>=WW-54&&P.vx>20&&Math.abs(P.y-e.a)<e.r:P.x<=56&&P.vx<-20&&Math.abs(P.y-e.a)<e.r;
+  if(hit)return e}return null}
+/* arrival spot: the matching opening on the new scene's opposite edge */
+function worldArrive(sc,from){const r=(WORLD[sc]||[]).find(e=>e.to===from);if(!r)return null;
+  return r.d==='N'?{x:r.a,y:MINY+60}:r.d==='S'?{x:r.a,y:WH-130}:r.d==='E'?{x:WW-110,y:r.a}:{x:110,y:r.a}}
 function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);return false}setTimeout(()=>{Z=baseZ()},0);
   scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;
   if(sc==='farm'){WW=FW;WH=FH;MINY=250;if(fromEdge==='door'){P.x=HOUSE.x;P.y=HOUSE.y+90}else if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=FH-130}else{P.x=110;P.y=750}$('#title').textContent='🏡 Home Farm';if(fromEdge!=='door')toast('🏡 Home Farm: plant seeds, water them, sell the harvest!')}
@@ -2452,6 +2451,7 @@ function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);r
   else if(sc==='town'){WW=TWW;WH=TWH;MINY=250;{const G=TGATES.find(g=>g.to===fromEdge);P.x=G?G.x:2250;P.y=MINY+60}$('#title').textContent='🏡 Maple Lane';if(!save.townSeen){save.townSeen=1;persist();toast('🏡 Maple Lane! Tap a front door to visit your neighbours.',3600)}}
   else if(sc==='main'){WW=MSW;WH=MSH;MINY=MBY+40;{const G=MGATES.find(g=>g.to===fromEdge);P.x=G?G.x:2250;P.y=G?WH-110:1010}$('#title').textContent='🏘️ Main Street';if(!save.mainSeen){save.mainSeen=1;persist();toast('🏘️ Main Street! Tap a shop door to go inside.',3600)}}
   else{WW=MW;WH=MH;MINY=290;P.x=fromEdge==='lake'?110:(fromEdge==='main'||fromEdge==='town')?ALX:MW-110;P.y=fromEdge==='main'?340:fromEdge==='town'?MH-140:800;$('#title').textContent='🏮 Lantern Market'}
+  {const pa=worldArrive(sc,fromEdge);if(pa){P.x=pa.x;P.y=pa.y}}
   $('#gdBtn').style.display=sc==='farm'?'flex':'none';gdBadge();
   rerollRoamers(sc);
   P.vx=P.vy=0;autoTarget=null;pendingStall=null;pendingFn=null;P.tr=null;P.fam='T';P.fm='v';
