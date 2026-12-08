@@ -357,7 +357,7 @@
     <div id="tkBox"><div id="tkName"></div><div id="tkSub"></div><div id="tkSay"></div><div id="tkOpts"></div></div></div>
   <button id="camBtn" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="#4a2f1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Camera</button>
   <div id="cam"><div id="camGrid"></div><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i><div id="camShade"></div>
-    <div id="camNote"><b>Camera</b>Frame your shot and tap the shutter</div>
+    <div id="camNote"><b>Camera</b>Drag to look around, then tap the shutter</div>
     <button class="gb" id="camX" aria-label="Close" style="right:16px;top:calc(env(safe-area-inset-top,0px) + 24px)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="camZ"><button data-z="1" class="on">1x</button><button data-z="2">2x</button><button data-z="3">3x</button></div>
     <button class="gb" id="camAlb" aria-label="Album" style="left:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:48px;height:48px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C7 4 9.5 4 12 6c2.5-2 5-2 8-.5V19c-3-1.5-5.5-1.5-8 .5-2.5-2-5-2-8-.5z"/><path d="M12 6v13.5"/></svg></button>
@@ -2131,7 +2131,7 @@ function update(dt,t){
   /* camera */
   const vwW=VW/Z,vhW=VH/Z;
   const sheet=(dialogStall||bagOpen)?0.2:0;
-  let tx=P.x,ty=P.y+vhW*(0.05+sheet);
+  let tx=P.x+(typeof camPX==='number'?camPX:0),ty=P.y+vhW*(0.05+sheet)+(typeof camPY==='number'?camPY:0);
   tx=clamp(tx,vwW/2,WW-vwW/2);ty=clamp(ty,vhW/2,WH-vhW/2);
   const k=1-Math.exp(-dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
   /* npcs */
@@ -2729,11 +2729,11 @@ names.forEach(k=>{const im=new Image();im.onload=im.onerror=()=>{if(--pend===0)s
 /* ===== camera ===== */
 const PHK='rp_photos';let photos=[];try{photos=JSON.parse(localStorage.getItem(PHK)||'[]')}catch(e){}
 function savePhotos(){try{localStorage.setItem(PHK,JSON.stringify(photos))}catch(e){photos.shift();try{localStorage.setItem(PHK,JSON.stringify(photos))}catch(e2){}}}
-let camZ=1,camFx=0,camShot=null,camOpenFlag=false;const FXN=['Normal','Warm','Black and white'],FXF=['none','sepia(.35) saturate(1.25) brightness(1.04)','grayscale(1) contrast(1.1)'];
+var camPX=0,camPY=0;let camZ=1,camFx=0,camShot=null,camOpenFlag=false;const FXN=['Normal','Warm','Black and white'],FXF=['none','sepia(.35) saturate(1.25) brightness(1.04)','grayscale(1) contrast(1.1)'];
 (function(){const g=$('#camGrid');[33.3,66.6].forEach(p=>{g.insertAdjacentHTML('beforeend','<i class="gl" style="left:'+p+'%;top:0;bottom:0;width:1px"></i><i class="gl" style="top:'+p+'%;left:0;right:0;height:1px"></i>')})})();
 function camApply(){cv.style.transformOrigin='50% 50%';cv.style.transform=camZ>1?'scale('+camZ+')':'';cv.style.filter=FXF[camFx]==='none'?'':FXF[camFx];document.querySelectorAll('#camZ button').forEach(b=>b.classList.toggle('on',+b.dataset.z===camZ))}
-function openCamera(){if(camOpenFlag||$('#phone').classList.contains('open')||$('#talk').classList.contains('open'))return;camOpenFlag=true;camZ=1;bagOpen=true;document.body.classList.add('camOn');$('#cam').classList.add('open');camApply()}
-function closeCamera(){camOpenFlag=false;camZ=1;cv.style.transform='';cv.style.filter='';document.body.classList.remove('camOn');$('#cam').classList.remove('open');$('#camRes').classList.remove('open');if(!$('#phone').classList.contains('open')&&!$('#bag').classList.contains('open')&&!$('#talk').classList.contains('open'))bagOpen=false}
+function openCamera(){if(camOpenFlag||$('#phone').classList.contains('open')||$('#talk').classList.contains('open'))return;camOpenFlag=true;camZ=1;camPX=0;camPY=0;bagOpen=true;document.body.classList.add('camOn');$('#cam').classList.add('open');camApply()}
+function closeCamera(){camOpenFlag=false;camZ=1;camPX=0;camPY=0;cv.style.transform='';cv.style.filter='';document.body.classList.remove('camOn');$('#cam').classList.remove('open');$('#camRes').classList.remove('open');if(!$('#phone').classList.contains('open')&&!$('#bag').classList.contains('open')&&!$('#talk').classList.contains('open'))bagOpen=false}
 function camPlace(){const t=($('#title').textContent||'').replace(/^[^A-Za-z]+/,'').trim();return t||'The village'}
 function camShutter(){
   const r=cv.getBoundingClientRect(),rw=r.width,rh=r.height;
@@ -2773,6 +2773,10 @@ function renderPhotos(B){
   photos.map((p,i)=>i).reverse().forEach(i=>{const p=photos[i],b=document.createElement('button');b.className='pl';b.innerHTML='<img src="'+p.d+'" alt=""><span>'+p.loc+'</span>';b.onclick=()=>camResult('view',i);g.appendChild(b)});
   B.appendChild(g);
 }
+(function(){const el=$('#cam');let d=null;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,id:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const k=1/(Z*camZ);camPX-=(e.clientX-d.x)*k;camPY-=(e.clientY-d.y)*k;const L=900;camPX=Math.max(-L,Math.min(L,camPX));camPY=Math.max(-L,Math.min(L,camPY));d.x=e.clientX;d.y=e.clientY});
+  const up=e=>{if(d&&e.pointerId===d.id)d=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})();
 $('#camBtn').onclick=openCamera;$('#camX').onclick=closeCamera;$('#camShut').onclick=camShutter;
 $('#camFx').onclick=()=>{camFx=(camFx+1)%3;camApply();toast('Filter: '+FXN[camFx])};
 $('#camAlb').onclick=()=>{closeCamera();phTab='album';renderPhone();$('#phone').classList.add('open');bagOpen=true};
