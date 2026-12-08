@@ -992,9 +992,11 @@ function renderMap(){
   sv+='</svg>';A.innerHTML=sv;
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
   if(q.active){const j=jobById(q.active),st=STALLS[q.stage===0?j.from:j.to];tgt='market';task=j.e+' '+(q.stage===0?'Pick up from ':'Deliver to ')+st.vn+' at the '+st.name+', Lantern Market.'+(isNight()?' (closed at night)':'')}
+  const tgts=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(!g||!g.a)continue;let sc='main',d=MAIN_DEC.find(x=>x.k===k);if(!d){d=TOWN_DEC.find(x=>x.k===k);sc='town'}if(!d)continue;const id=sc+'_'+(d.x<1500?'lake':d.x<3000?'market':'farm');tgts.push(id);if(!tgt&&!q.active)task=(GIGD[k].e||'')+' A shop job is waiting at the '+(d.nm||k)+', '+(sc==='main'?'Main Street':'Maple Lane')+'.'}
+  if(tgts.length&&!tgt)tgt='-';
   const fgOn=save.fo&&save.fo.done!==todayStr();if(!tgt&&fgOn){tgt='forest';task='🧺 Forage board is open in the Whisper Forest clearing.'}
   MAPN.forEach(m=>{const here=m.sc===scene&&(!m.via||m.via===(P.x<1500?'lake':P.x<3000?'market':'farm')),d=document.createElement('div');d.className='mnode'+(m.lock?' lock':'')+(here?' here':'');d.style.left=m.x+'%';d.style.top=m.y+'%';
-    d.innerHTML='<div class="ic">'+m.e+'</div>'+m.n+(m.lock?'<small>Coming soon</small>':(here||!mapTravel?'':'<small>Tap to travel</small>'))+(here?'<div class="pin">📍 You are here</div>':'')+(m.id===tgt||m.sc===tgt&&!m.via?'<div class="flag">🚩 Target</div>':'');
+    d.innerHTML='<div class="ic">'+m.e+'</div>'+m.n+(m.lock?'<small>Coming soon</small>':(here||!mapTravel?'':'<small>Tap to travel</small>'))+(here?'<div class="pin">📍 You are here</div>':'')+(m.id===tgt||m.sc===tgt&&!m.via||tgts.includes(m.id)?'<div class="flag">🚩 Target</div>':'');
     d.onclick=()=>{if(m.lock){toast('That part of town is coming soon!');return}if(here){closeMap();return}if(!mapTravel){toast('🚶 Walk there, or use the train station or a bus stop to travel!',3000);return}closeMap();travel(m.sc,m.via)};A.appendChild(d)});
   $('#mpTask').textContent=task;
 }
