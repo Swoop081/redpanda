@@ -937,7 +937,7 @@ function closeMissions(){$('#missions').classList.remove('open');if(!$('#bag').c
 function urgText(a){const nm=(contact('n'+a.id)||{}).name||'someone';return a.t==='fishq'?'❗ Urgent: bring '+a.n+' fish to '+nm+' ('+Math.min(a.n,fishCount())+'/'+a.n+')':a.t==='note'?'❗ Urgent: take the note to '+((contact('n'+a.to)||{}).name||'someone'):a.t==='lost'?(a.found?'❗ Urgent: return the '+a.item+' to '+nm:'❗ Urgent: find the lost '+a.item+' at '+SCN[a.sc]):'❗ Urgent: bring '+a.n+' '+CROPS[a.c].n.toLowerCase()+(a.n>1?'s':'')+' to '+nm+' ('+Math.min(a.n,save.farm.produce[a.c]||0)+'/'+a.n+')'}
 function questTag(){
   const q=save.q,el=$('#quest');const ua=save.ev&&save.ev.active;if(ua){el.textContent=urgText(ua);return}if(!q.active){el.textContent=openText();return}
-  const j=jobById(q.active),a=STALLS[j.from],b=STALLS[j.to];
+  const j=jobById(q.active);if(!j||!STALLS[j.from]||!STALLS[j.to]){el.textContent=j?'':openText();return}const a=STALLS[j.from],b=STALLS[j.to];
   el.textContent=j.e+' '+(j.need?'Bring '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+' to '+b.vn+' ('+Math.min(j.need.n,save.farm.produce[j.need.c]||0)+'/'+j.need.n+')':q.stage===0?'Pick up from '+a.vn:'Deliver to '+b.vn)
 }
 function questTarget(){const q=save.q;if(!q.active)return -1;const j=jobById(q.active);return q.stage===0?j.from:j.to}
