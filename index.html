@@ -117,6 +117,12 @@
   #tkName{font-weight:900;font-size:24px}#tkSub{font-size:15px;font-weight:700;color:#9a6a12;margin-bottom:6px}
   #tkSay{position:relative;font-size:20px;font-weight:600;line-height:1.35;min-height:84px;background:#fffdf4;border:3.5px solid #3b2314;border-radius:24px;padding:12px 16px;margin:12px 4px 10px;box-shadow:0 5px 0 rgba(59,35,20,.3)}
   #tkSay::before{content:'';position:absolute;top:-13px;left:50%;margin-left:-10px;width:20px;height:20px;background:#fffdf4;border-left:3.5px solid #3b2314;border-top:3.5px solid #3b2314;transform:rotate(45deg);border-top-left-radius:5px}
+  /* comic-style diagonal typed dialogue instead of speech bubbles */
+  #tkSay,#shSay{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 8px!important;font-family:'Comic Sans MS','Comic Neue','Chalkboard SE','Marker Felt','Bradley Hand',cursive!important;font-weight:700!important;font-size:23px!important;line-height:1.32!important;color:#3b2314;transform:rotate(-4.5deg);transform-origin:12% 60%;text-shadow:0 2px 0 rgba(255,255,255,.75);margin:14px 6px 16px!important;letter-spacing:.2px}
+  #tkSay::before,#shSay::before{display:none!important}
+  #tkSay .cur,#shSay .cur{display:inline-block;width:.5em;border-bottom:3px solid #e8683a;margin-left:2px;animation:blink .6s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #shSay small{font-family:inherit;font-size:14px!important;transform:none}
   #tkOpts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
   #tkOpts button,.pbtn{border:0;border-radius:18px;background:#2f8a52;color:#fff;font-weight:900;font-size:22px;line-height:1.15;font-family:inherit;padding:18px 10px;min-height:68px;text-shadow:0 1px 0 rgba(0,40,15,.45);box-shadow:0 4px 0 #1d5f37}
   #tkOpts button:disabled{background:#cdbf9f;color:#6b5a3c;text-shadow:none;box-shadow:none}
@@ -2368,6 +2374,14 @@ let talkN=null;
 function despill(cv){try{const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,id=g.getImageData(0,0,W,Hh),d=id.data,al=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++)al[i]=d[i*4+3];
 const R=2;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x;if(al[i]===0)continue;let edge=al[i]<250;if(!edge){for(let k=1;k<=R&&!edge;k++){if(x-k<0||x+k>=W||y-k<0||y+k>=Hh||al[i-k]<128||al[i+k]<128||al[i-k*W]<128||al[i+k*W]<128)edge=true}}
 if(edge){const j=i*4,r=d[j],gg=d[j+1],b=d[j+2],m=Math.max(r,b);if(gg>m*1.15&&al[i]<255){d[j+3]=0}else if(gg>m)d[j+1]=m+(gg-m)*.25}}g.putImageData(id,0,0)}catch(e){}}
+
+const _tw=new WeakMap();
+function typeText(el,text,pre,post){
+  clearInterval(_tw.get(el));pre=pre||'';post=post||'';let i=0;const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const show=n=>{el.innerHTML=pre+esc(text.slice(0,n))+(n<text.length?'<span class="cur"></span>':'')+(n>=text.length?post:'')};
+  show(0);el._typing=true;el._skip=()=>{clearInterval(_tw.get(el));el._typing=false;show(text.length)};
+  const id=setInterval(()=>{i++;show(i);if(i%3===0)SFXP('tap');if(i>=text.length){clearInterval(id);el._typing=false}},26);_tw.set(el,id);
+  if(el.id==='tkSay')el.onclick=()=>{if(el._typing)el._skip()}}
 function openTalk(n){
   VOX.play(n.spr);talkN=n;n.wait=999;n.moving=false;const c=contact('n'+n.id);
   const H=$('#tkHero');H.innerHTML='';
@@ -2375,7 +2389,7 @@ function openTalk(n){
   if(n.spr&&m&&img&&img.complete&&img.naturalWidth){const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;cv.getContext('2d').drawImage(img,0,0,m.w*(img._k||1),m.h*(img._k||1),0,0,m.w,m.h);despill(cv);const im=document.createElement('img');im.src=cv.toDataURL();H.appendChild(im)}
   else{const e=document.createElement('div');e.className='big';e.textContent=n.e;H.appendChild(e)}
   $('#tkName').textContent=c.name;$('#tkSub').textContent=c.sub+(isFriend(c.id)?' · friend ✓':'');
-  const say=t=>{$('#tkSay').textContent=t};
+  const say=t=>{typeText($('#tkSay'),t)};
   say('Oh, hello there, '+'little panda'+'! I\'m '+c.name+'.');
   const O=$('#tkOpts');O.innerHTML='';
   const add=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>f(b);O.appendChild(b);return b};
@@ -2435,7 +2449,7 @@ function fitHero(){
   const w=hero.clientWidth,ih=w*(im.naturalHeight/(im.naturalWidth||1));
   hero.style.height=Math.round(ih*.80+34)+'px';
 }
-function setSay(t){const s=dialogStall;$('#shSay').innerHTML='<b>'+s.vn+':</b> '+t+'<small>tap to chat</small>'}
+function setSay(t){const s=dialogStall;typeText($('#shSay'),t,'<b>'+s.vn+':</b> ','<small>tap to chat</small>')}
 function renderShop(){
   const s=dialogStall;if(!s)return;
   $('#shCoinN').textContent=save.coins;updateHud();
@@ -2488,7 +2502,7 @@ function takeGift(){
 }
 function closeDialog(){dialogStall=null;closeItem();$('#shop').classList.remove('open');if(P.react&&P.react.name==='wave')P.react=null;updateHud()}
 $('#shBack').onclick=closeDialog;
-$('#shSay').onclick=()=>{const s=dialogStall;if(!s)return;s.chat=(s.chat+1)%s.say.length;setSay(s.say[s.chat])};
+$('#shSay').onclick=()=>{const s=dialogStall;if(!s)return;if($('#shSay')._typing){$('#shSay')._skip();return}s.chat=(s.chat+1)%s.say.length;setSay(s.say[s.chat])};
 window.addEventListener('resize',()=>{if(dialogStall)fitHero()});
 function openBag(){
   bagOpen=true;closeDialog();
