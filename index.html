@@ -854,11 +854,11 @@ let toastT=0;
 /* ---------- big mission-complete card ---------- */
 const WINQ=[];let winOn=false,winT=0;
 function kRew(str){if(!str||str[0]==='+')return{coin:parseInt(str.replace(/\D/g,''))||12};const i=str.indexOf(' ');return{e:str.slice(0,i),t:str.slice(i+1),k:1}}
-function bigWin(title,sub,rw){WINQ.push([title,sub,rw||[]]);if(!winOn)winNext()}
+function bigWin(title,sub,rw,step){WINQ.push([title,sub,rw||[],step]);if(!winOn)winNext()}
 function winNext(){const w=WINQ.shift();let el=document.getElementById('win');if(!w){winOn=false;if(el)el.classList.remove('on');return}
   winOn=true;if(!el){el=document.createElement('div');el.id='win';document.body.appendChild(el)}
-  const cols=['#f4a3b8','#f5c32c','#6bbf59','#6ec6e6','#e8683a','#b79af0'];let cf='';for(let i=0;i<38;i++)cf+='<i class="cf" style="left:'+(Math.random()*100)+'%;background:'+cols[i%6]+';animation-delay:'+(-Math.random()*2.6)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
-  el.innerHTML=cf+'<div class="wc"><div class="wb">'+(w[0]||'Mission complete!')+'</div><div class="ws"></div><div class="wr"></div><div class="wo">Yay!</div></div>';
+  const cols=['#f4a3b8','#f5c32c','#6bbf59','#6ec6e6','#e8683a','#b79af0'];let cf='';for(let i=0;i<(w[3]?0:38);i++)cf+='<i class="cf" style="left:'+(Math.random()*100)+'%;background:'+cols[i%6]+';animation-delay:'+(-Math.random()*2.6)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+  el.innerHTML=cf+'<div class="wc"><div class="wb"'+(w[3]?' style="background:#4a90c8"':'')+'>'+(w[0]||'Mission complete!')+'</div><div class="ws"></div><div class="wr"></div><div class="wo">'+(w[3]?'OK':'Yay!')+'</div></div>';
   el.querySelector('.ws').textContent=w[1]||'';const row=el.querySelector('.wr');
   w[2].forEach((r,i)=>{const t=document.createElement('div');t.className='wt';t.style.animationDelay=(.25+i*.18)+'s';
     if(r.coin!=null){t.innerHTML='<div class="wcoin"></div><b>+'+r.coin+' coins</b>'}
@@ -989,7 +989,7 @@ function questTarget(){const q=save.q;if(!q.active)return -1;const j=jobById(q.a
 function questStep(s){
   const q=save.q;if(!q.active||s.id!==questTarget())return false;
   const j=jobById(q.active);
-  if(q.stage===0){q.stage=1;toast('✅ '+j.pick+'  Next: deliver to '+STALLS[j.to].vn+'.',3800);persist();questTag();return true}
+  if(q.stage===0){q.stage=1;bigWin('Step done!',j.pick+'  Next: deliver to '+STALLS[j.to].vn+'.',[{e:j.e,t:'Deliver to '+STALLS[j.to].vn}],1);persist();questTag();return true}
   if(j.need){const have=save.farm.produce[j.need.c]||0;if(have<j.need.n){toast(s.vn+' needs '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+'. You have '+have+'. Grow more on your farm!',3400);return true}save.farm.produce[j.need.c]=have-j.need.n}
   save.coins+=j.r;q.done.push(j.id);q.rep[j.from]=(q.rep[j.from]||0)+1;q.rep[j.to]=(q.rep[j.to]||0)+1;q.active=null;q.stage=0;
   bigWin('Mission complete!',j.thanks,[{coin:j.r}]);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
@@ -1003,7 +1003,7 @@ function openBoard(){
     d.innerHTML='<span class="e">'+j.e+'</span><span>'+j.t+'<br><span class="rw">🟡 '+j.r+' coins</span></span>';
     const b=document.createElement('button');
     b.textContent=act?'Give up':'Accept';b.disabled=!act&&!!q.active;if(!act&&j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent=j.slot[0].toUpperCase()+j.slot.slice(1)}
-    b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;q.stage=j.need?1:0;toast(j.need?'Job taken! Grow it on your farm.':'Job taken! '+STALLS[j.from].vn+' has what you need.',3000)}persist();questTag();closeBoard()};
+    b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1)}persist();questTag();closeBoard()};
     d.appendChild(b);L.appendChild(d)});
   if(!n){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All jobs done for now. New notices soon!</span>';L.appendChild(d)}
   $('#bdSub').textContent=q.done.length+' jobs done · Red Panda'+(q.active?' · one job at a time':'');
@@ -2096,7 +2096,7 @@ function feedGossip(force){const fr=save.ph.friends;if(!fr.length||(!force&&Date
   if(save.ph.feed.some(f=>f.who===w&&f.text===t))return;postFeed(w,t)}
 setInterval(()=>{if(typeof save!=='undefined'&&save.started)feedGossip()},45000);
 function addFriend(id){if(isFriend(id))return false;save.ph.friends.push(id);setTimeout(checkGoals,300);const c=contact(id);toast('📱 '+c.name+' is now your friend!',2800);postFeed(id,HELLO[(Math.random()*HELLO.length)|0]);syncJobPosts();return true}
-function acceptJob(id){const q=save.q;if(q.active)return;const jj=jobById(id);if(jj.slot&&jj.slot!==slotNow()){toast('That job is for the '+jj.slot+'.');return}const j=jobById(id);q.active=id;q.stage=j.need?1:0;toast(j.need?'Job taken! Grow it on your farm.':'Job taken! '+STALLS[j.from].vn+' has what you need.',3000);persist();questTag();if($('#phone').classList.contains('open'))renderPhone()}
+function acceptJob(id){const q=save.q;if(q.active)return;const jj=jobById(id);if(jj.slot&&jj.slot!==slotNow()){toast('That job is for the '+jj.slot+'.');return}const j=jobById(id);q.active=id;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);persist();questTag();if($('#phone').classList.contains('open'))renderPhone()}
 
 /* ---------- errands, hearts, album ---------- */
 const ERR=[{k:'q',m:5,pay:10,t:'a quick lap of the market',e:'🛍️'},{k:'s',m:30,pay:50,t:'a stroll down Main Street',e:'🚶'},{k:'l',m:120,pay:150,t:'a trip along Maple Lane',e:'🌳'},{k:'d',m:480,pay:400,t:'a day trip to the lake',e:'🏞️'}];
@@ -3217,8 +3217,8 @@ function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
   return{ok:true,msg:D.ok+' Here\'s '+a.pay+' coins. Come back tomorrow, I\'ll message you with the next job!'}}
 function visitPlace(sc){const v=save.visited=save.visited||{};if(v[sc]||!SCN[sc])return;v[sc]=1;const n=Object.keys(v).filter(k=>SCN[k]).length,tot=Object.keys(SCN).length;
   if(n>1){save.coins+=5;updateHud()}
-  if(n>=tot){const t=evKeep();setTimeout(()=>toast('🗺️ You have explored every area! Keepsake: '+t,4200),1500)}else if(n>1)setTimeout(()=>toast('🗺️ New place: '+SCN[sc]+' ('+n+'/'+tot+') +5 coins',2800),1200);persist()}
-function gigVisit(sc){for(const k in(save.gigs||{})){const a=save.gigs[k]&&save.gigs[k].a;if(a&&a.t==='explore'&&a.need.includes(sc)&&!a.got.includes(sc)){a.got.push(sc);persist();toast('🗺️ Trail report: '+SCN[sc]+' ('+a.got.length+'/'+a.need.length+')',2400)}}}
+  if(n>=tot){const t=evKeep();setTimeout(()=>toast('🗺️ You have explored every area! Keepsake: '+t,4200),1500)}else if(n>1)setTimeout(()=>bigWin('New place found!',SCN[sc]+' ('+n+' of '+tot+' areas)',[{coin:5}],1),1200);persist()}
+function gigVisit(sc){for(const k in(save.gigs||{})){const a=save.gigs[k]&&save.gigs[k].a;if(a&&a.t==='explore'&&a.need.includes(sc)&&!a.got.includes(sc)){a.got.push(sc);persist();bigWin('Trail report!','You explored '+SCN[sc]+'.',[{e:'🗺️',t:a.got.length+' of '+a.need.length+' places'}],1)}}}
 function gigKey(n){if(n===POLICE_O)return'police';for(const k in OWN_DEF)if(OWN_DEF[k].o===n)return k;return null}
 function gigTalk(n,c,add,say){
   const key=gigKey(n);if(key==='station'){add('🚂 Travel',()=>{closeTalk();openMap(true)});return}if(!key||!GIGD[key])return;const D=GIGD[key];save.gigs=save.gigs||{};const g=save.gigs[key]=save.gigs[key]||{};
@@ -3230,9 +3230,9 @@ function gigTalk(n,c,add,say){
     const r=gigTry(key,g,c);say(r.ok?r.msg:gigAsk(key,g.a)+' '+r.msg);b.textContent=lab();camNoteUpd()});
 }
 function gigNpcTalk(n,c,add,say){for(const key in(save.gigs||{})){const g=save.gigs[key],a=g&&g.a;if(!a||!a.who||!a.who.includes(n.id)||a.got.includes(n.id))continue;
-  if(a.t==='books')add('📖 Collect library book',b=>{a.got.push(n.id);persist();b.disabled=true;say('Oh, the library book! Here you go, sorry it took so long.');toast('📖 Book collected ('+a.got.length+'/'+a.who.length+')',2400)});
+  if(a.t==='books')add('📖 Collect library book',b=>{a.got.push(n.id);persist();b.disabled=true;say('Oh, the library book! Here you go, sorry it took so long.');bigWin('Book collected!','One step closer.',[{e:'📖',t:a.got.length+' of '+a.who.length}],1)});
   else add('🎁 Give present',b=>{a.got.push(n.id);save.coins+=3;b.disabled=true;say('A present for me?! How lovely, thank you!');updateHud();
-    if(a.got.length>=a.who.length){let bonus=0;if(key==='taxi'&&a.gd===gDay()&&!isNight()&&slotNow()!=='evening'){bonus=Math.round(a.pay*.5);toast('☀️ Daylight bonus +'+bonus+'!',2600)}save.coins+=a.pay+bonus;g.a=null;g.done=todayStr();g.msg='';save.st.gigs=(save.st.gigs||0)+1;react('cheer');toast('🎁 All delivered! +'+(a.pay+bonus)+' coins',3200)}else toast('🎁 Delivered ('+a.got.length+'/'+a.who.length+'), +3 tip',2400);
+    if(a.got.length>=a.who.length){let bonus=0;if(key==='taxi'&&a.gd===gDay()&&!isNight()&&slotNow()!=='evening'){bonus=Math.round(a.pay*.5);toast('☀️ Daylight bonus +'+bonus+'!',2600)}save.coins+=a.pay+bonus;g.a=null;g.done=todayStr();g.msg='';save.st.gigs=(save.st.gigs||0)+1;react('cheer');bigWin('All delivered!','Every present found a home.',[{coin:a.pay+bonus}])}else bigWin('Present delivered!','They loved it. +3 coin tip.',[{e:'🎁',t:a.got.length+' of '+a.who.length+' delivered'}],1);
     persist();updateHud()})}}
 function camNoteUpd(){const el=$('#camNote');if(!el)return;const rows=[];
   for(const key in(save.gigs||{})){const g=save.gigs[key];if(!g||!g.a||g.a.t!=='photo')continue;const m=gigPhotoMatch(g.a);
