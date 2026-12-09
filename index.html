@@ -2979,6 +2979,7 @@ function openSeeds(pl){
     const b=document.createElement('button');b.className='it';b.disabled=!n;if(!n)b.style.opacity=.5;
     b.innerHTML='<span class="qty">×'+n+'</span><span class="e">'+cr.e+'</span><b>'+cr.n+'</b><span class="pr">'+cr.t+'s</span>';
     b.onclick=()=>plant(k);L.appendChild(b)});
+  if(pl){const ne=farmCounts().e;if(ne>1){const a=document.createElement('button');a.className='it';a.style.cssText='grid-column:1/-1;flex-basis:100%;width:100%;font-weight:800';a.innerHTML='🌱 Plant all empty beds <span class="qty" style="position:static;margin-left:6px">'+ne+'</span>';a.onclick=()=>{seedAll=true;seedPlot=null;a.remove();$('#sdNote').textContent='Pick a seed to plant in every empty bed'};L.insertBefore(a,L.firstChild)}}
   $('#sdNote').textContent=Object.keys(CROPS).some(k=>save.inv[CROPS[k].seed])?(seedAll?'Pick a seed to plant in every empty bed':'Pick a seed to plant here'):'No seeds yet! Buy some at Dot\'s Seed Stall in the market.';
   $('#seeds').classList.add('open');bagOpen=true;
 }
@@ -3002,7 +3003,7 @@ $('#faHarv').onclick=()=>{if(bagOpen)return;const tot={};let n=0;for(const pl of
   if(!n){toast('Nothing is ready to harvest yet.');return}persist();updateHud();toast('Harvested '+Object.keys(tot).map(c=>tot[c]+' × '+CROPS[c].e).join('  ')+'!');SFXP('pick');P.react={name:'cheer',t:0,dur:META.cheer.n/META.cheer.fps}};
 setInterval(()=>{try{const box=$('#farmAct'),on=scene==='farm'&&!bagOpen&&save.started&&document.getElementById('intro').classList.contains('hide');
   if(!on){box.style.display='none';return}const c=farmCounts();box.style.display='flex';
-  const set=(id,n)=>{const b=$(id);b.style.display=n?'flex':'none';b.querySelector('i').textContent=n};set('#faPlant',c.e);set('#faWater',c.g);set('#faHarv',c.r)}catch(e){}},400);
+  const set=(id,n)=>{const b=$(id);b.style.display='flex';b.disabled=!n;b.querySelector('i').textContent=n};set('#faPlant',c.e);set('#faWater',c.g);set('#faHarv',c.r)}catch(e){}},400);
 /* ---- house interior ---- */
 const FURN={
  plant:{n:'Flowering Plant',p:15,t:'f',f:.3,r:0,dx:.9,dy:.93,c:1},
