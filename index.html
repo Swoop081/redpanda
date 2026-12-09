@@ -2142,8 +2142,8 @@ document.querySelectorAll('#phTabs button,#phHome button').forEach(b=>b.onclick=
 /* NPC talk */
 let talkN=null;
 function despill(cv){try{const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,id=g.getImageData(0,0,W,Hh),d=id.data,al=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++)al[i]=d[i*4+3];
-const R=8;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x;if(al[i]===0)continue;let edge=al[i]<250;if(!edge){for(let k=1;k<=R&&!edge;k++){if(x-k<0||x+k>=W||y-k<0||y+k>=Hh||al[i-k]<128||al[i+k]<128||al[i-k*W]<128||al[i+k*W]<128)edge=true}}
-if(edge){const j=i*4,r=d[j],gg=d[j+1],b=d[j+2],m=Math.max(r,b);if(gg>m*1.04||(gg>=r*.8&&gg>b*1.25&&r<200)){d[j+3]=0}else if(gg>m)d[j+1]=m}}g.putImageData(id,0,0)}catch(e){}}
+const R=2;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x;if(al[i]===0)continue;let edge=al[i]<250;if(!edge){for(let k=1;k<=R&&!edge;k++){if(x-k<0||x+k>=W||y-k<0||y+k>=Hh||al[i-k]<128||al[i+k]<128||al[i-k*W]<128||al[i+k*W]<128)edge=true}}
+if(edge){const j=i*4,r=d[j],gg=d[j+1],b=d[j+2],m=Math.max(r,b);if(gg>m*1.15&&al[i]<255){d[j+3]=0}else if(gg>m)d[j+1]=m+(gg-m)*.25}}g.putImageData(id,0,0)}catch(e){}}
 function openTalk(n){
   VOX.play(n.spr);talkN=n;n.wait=999;n.moving=false;const c=contact('n'+n.id);
   const H=$('#tkHero');H.innerHTML='';
