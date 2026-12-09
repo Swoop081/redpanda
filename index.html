@@ -928,8 +928,9 @@ function openMissions(){
   $('#msSub').textContent=save.goals.length+' of '+GOALS.length+' missions done';
   $('#missions').classList.add('open');bagOpen=true}
 function closeMissions(){$('#missions').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
+function urgText(a){const nm=(contact('n'+a.id)||{}).name||'someone';return a.t==='fishq'?'❗ Urgent: bring '+a.n+' fish to '+nm+' ('+Math.min(a.n,fishCount())+'/'+a.n+')':a.t==='note'?'❗ Urgent: take the note to '+((contact('n'+a.to)||{}).name||'someone'):a.t==='lost'?(a.found?'❗ Urgent: return the '+a.item+' to '+nm:'❗ Urgent: find the lost '+a.item+' at '+SCN[a.sc]):'❗ Urgent: bring '+a.n+' '+CROPS[a.c].n.toLowerCase()+(a.n>1?'s':'')+' to '+nm+' ('+Math.min(a.n,save.farm.produce[a.c]||0)+'/'+a.n+')'}
 function questTag(){
-  const q=save.q,el=$('#quest');if(!q.active){el.textContent=openText();return}
+  const q=save.q,el=$('#quest');const ua=save.ev&&save.ev.active;if(ua){el.textContent=urgText(ua);return}if(!q.active){el.textContent=openText();return}
   const j=jobById(q.active),a=STALLS[j.from],b=STALLS[j.to];
   el.textContent=j.e+' '+(j.need?'Bring '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+' to '+b.vn+' ('+Math.min(j.need.n,save.farm.produce[j.need.c]||0)+'/'+j.need.n+')':q.stage===0?'Pick up from '+a.vn:'Deliver to '+b.vn)
 }
@@ -995,6 +996,7 @@ function renderMap(){
   MAPN.forEach(m=>{sv+='<rect x="'+(m.x-9.5)+'" y="'+(m.y-8.5)+'" width="19" height="17" rx="3" fill="'+mc(m)+'" stroke="#7a5532" stroke-width=".7"'+(m.lock?' stroke-dasharray="1.5 1.2" opacity=".75"':'')+'/>'});
   sv+='</svg>';A.innerHTML=sv;
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
+  {const ua=save.ev&&save.ev.active;if(ua){const un=NPCS.find(x=>x.id===(ua.t==='note'&&true?ua.id:ua.id));tgt='-';task=urgText(ua)+(un&&un.locs?' (try '+un.locs.filter(x=>SCN[x]).map(x=>SCN[x]).join(' or ')+')':'')}}
   if(q.active){const j=jobById(q.active),st=STALLS[q.stage===0?j.from:j.to];tgt='market';task=j.e+' '+(q.stage===0?'Pick up from ':'Deliver to ')+st.vn+' at the '+st.name+', Lantern Market.'+(isNight()?' (closed at night)':'')}
   const tgts=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(!g||!g.a)continue;if(OWN_DEF[k]&&OWN_DEF[k].beach){tgts.push(OWN_DEF[k].sc||'beach');if(!tgt&&!q.active)task=(GIGD[k].e||'')+' '+OWN_DEF[k].nm+' at '+SCN[OWN_DEF[k].sc||'beach']+' has a job for you.';continue}let sc='main',d=MAIN_DEC.find(x=>x.k===k);if(!d){d=TOWN_DEC.find(x=>x.k===k);sc='town'}if(!d)continue;const id=sc+'_'+(d.x<1500?'lake':d.x<3000?'market':'farm');tgts.push(id);if(!tgt&&!q.active)task=(GIGD[k].e||'')+' A shop job is waiting at the '+(d.nm||k)+', '+(sc==='main'?'Main Street':'Maple Lane')+'.'}
   if(tgts.length&&!tgt)tgt='-';
@@ -1522,25 +1524,47 @@ function roamPoint(sc,n){
   if(sc==='town'){if(n&&n.id===18)return {x:rnd(100,TWW-100),y:Math.random()<.5?rnd(TBY3+70,TBY3+270):rnd(1470,1540)};const q=Math.random();return {x:rnd(100,TWW-100),y:q<.35?rnd(TBY+70,TBY+270):q<.7?rnd(TBY2+70,TBY2+270):rnd(TBY3+70,TBY3+270)}}
   if(sc==='lake'){for(let i=0;i<40;i++){const x=rnd(120,LW-120),y=rnd(300,LH-120);if((x-LK.x)**2/((LK.rx+60)**2)+(y-LK.y)**2/((LK.ry+50)**2)>1)return{x,y}}return{x:LW-200,y:900}}
   if(sc==='farm'){for(let i=0;i<40;i++){const x=rnd(100,FW-100),y=rnd(300,FH-120);if(x>340&&x<1170&&y>700&&y<1340)continue;if(x>840&&y<560)continue;return{x,y}}return{x:150,y:900}}
+  if(sc==='forest'||sc==='beach'||sc==='city'){const col=sc==='forest'?collideForest:sc==='beach'?collideBeach:collideCity;
+    for(let i=0;i<40;i++){const x=rnd(120,WW-120),y=rnd(MINY+80,WH-120),o={x,y};col(o,16);if(Math.hypot(o.x-x,o.y-y)<2)return{x,y}}return{x:WW/2,y:MINY+200}}
   const r=n.row||0;return{x:rnd(190,MW-190),y:laneY(r,1,n.sub||0)}
 }
 function placeRoamer(n){
   const p=roamPoint(n.loc,n);n.x=p.x;n.y=p.y;n.tx=0;n.path=[];n.rt=null;n.wait=rnd(.2,2.5);n.moving=false;n.held=0;n.say=0;n.blk=0;
   if(n.loc==='market'&&Math.abs(n.x-ALX)<170)n.x+=n.x<ALX?-200:200;
 }
-function pickLoc(n,not){
-  const opts=ROAM_SCENES.filter(sc=>sc!==not);if(HOUSES.some(h=>h.id===n.id))opts.push('home');const w=opts.map(sc=>sc===n.fav?3:sc==='home'?2:1),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
-  for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[0]
-}
+const ALLSC=['market','main','town','lake','farm','forest','beach','city'];
+const ADJ={market:['main','town','farm','lake'],farm:['market','main','town','beach'],lake:['market','main','town','forest'],main:['market','farm','lake','city'],town:['market','farm','lake'],forest:['lake'],beach:['farm'],city:['main']};
+/* each villager lives in several areas at once, never in two areas that touch */
+function rollLocs(n,avoid){
+  const block=new Set(avoid||[]);if(n.own){block.add(n.homeSc);(ADJ[n.homeSc]||[]).forEach(x=>block.add(x));block.add('market')}
+  const load={};ALLSC.forEach(x=>load[x]=0);for(const o of NPCS)if(o!==n&&o.locs)o.locs.forEach(x=>{if(x in load)load[x]++});
+  const r=Math.random(),k=r<.15?2:r<.75?3:4,pool=ALLSC.filter(x=>!block.has(x)),out=[];
+  while(out.length<k&&pool.length){
+    const hub=!out.length&&Math.random()<.85,w=pool.map(x=>(hub&&!['forest','beach','city'].includes(x)?(x==='market'?9:4):1)*(x===n.fav?2:1)*9/((1+load[x])*(1+load[x]))),tot=w.reduce((p,c)=>p+c,0);let q=Math.random()*tot,i=0;for(;i<pool.length-1;i++){q-=w[i];if(q<=0)break}
+    const sc=pool.splice(i,1)[0];if(out.some(o=>(ADJ[o]||[]).includes(sc)))continue;out.push(sc)}
+  if(!out.length)out.push(n.fav&&!block.has(n.fav)?n.fav:'market');
+  if(!n.own&&HOUSES.some(h=>h.id===n.id)&&Math.random()<.4)out.push('home');
+  n.locs=out}
+function applyLoc(n,sc){
+  if(!n.locs)rollLocs(n);
+  const L=n.locs;n.loc=L.includes(sc)?sc:(sc==='town'&&L.includes('home')?'home':(L.find(x=>x!=='home')||'market'))}
+function addOwnerRoamers(){
+  if(addOwnerRoamers.done)return;addOwnerRoamers.done=1;
+  Object.keys(OWN_DEF).forEach((k,i)=>{const d=OWN_DEF[k];if(!d.beach||!d.o)return;const o=d.o;
+    Object.assign(o,{row:i%4,sub:i%2,tx:0,ty:0,path:[],face:1,blk:0,res:-1,ph:i,fav:d.sc||'beach',homeSc:d.sc||'beach',loc:d.sc||'beach'});if(!NPCS.includes(o))NPCS.push(o)})}
+let lastRoamSc=null;
 function rerollRoamers(sc){
-  for(const n of NPCS){const prev=n.loc;n.loc=pickLoc(n,null);if(n.loc===sc||(sc==='market'&&n.loc==='market'))placeRoamer(n);else if(prev===sc){}}
-}
+  addOwnerRoamers();const from=lastRoamSc;
+  for(const n of NPCS){
+    if(!n.locs||(from&&!n.locs.includes(from)&&Math.random()<.4))rollLocs(n,from?[from]:[]);
+    const was=n.loc;applyLoc(n,sc);
+    if(n.loc===sc)placeRoamer(n)}
+  lastRoamSc=sc}
 let roamT=70;
 function roamTick(dt){
-  roamT-=dt;if(roamT>0)return;roamT=rnd(50,110);
+  roamT-=dt;if(roamT>0)return;roamT=rnd(40,90);
   const away=NPCS.filter(n=>n.loc!==scene);if(!away.length)return;
-  const n=away[(Math.random()*away.length)|0];n.loc=pickLoc(n,scene);
-}
+  const n=away[(Math.random()*away.length)|0];rollLocs(n,[scene]);applyLoc(n,scene)}
 function roamUpdate(dt){
   const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='forest'?collideForest:scene==='beach'?collideBeach:scene==='city'?collideCity:scene==='main'?collideMain:scene==='town'?collideTown:null;
   for(const n of NPCS){
@@ -2929,7 +2953,7 @@ function gigMake(key){const D=GIGD[key];
   if(D.kind==='photo'){const pool=D.pool.filter(t=>t==='villager'||subjScene(t));return{t:'photo',need:shuf(pool).slice(0,D.n),pay:D.pay}}
   if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.max(5,Math.round(o.n*CROPS[o.c].price*1.1))}}
   const fn=3+((Math.random()*4)|0);return{t:'fish',n:fn,pay:fn*5,ask:'The crew is hungry after training. Could you catch me '+fn+' fish for a fish fry?'}}
-const npcWhere=id=>{const n=NPCS.find(x=>x.id===id),c=contact('n'+id);return(c?c.name:'someone')+(n&&n.loc&&SCN[n.loc]?' (last seen at '+SCN[n.loc]+')':'')};
+const npcWhere=id=>{const n=NPCS.find(x=>x.id===id),c=contact('n'+id);let L=n&&n.locs?n.locs.filter(x=>SCN[x]):[];if(n&&n.homeSc&&!L.includes(n.homeSc))L=[n.homeSc].concat(L);return(c?c.name:'someone')+(L.length?' (usually around '+L.map(x=>SCN[x]).join(' or ')+')':'')};
 const subjWhere=t=>{const s=t==='villager'?null:subjScene(t);return subjName(t)+(s?' ('+SCN[s]+')':'')};
 function gigAsk(key,a){const D=GIGD[key];
   if(a.t==='photo')return D.ask+' '+a.need.map(subjWhere).join(', ')+'. Take the photos with your camera, keep them in your album, then bring them back. I\'ll pay '+a.pay+' coins!';
@@ -3088,17 +3112,18 @@ const dayHash=()=>[...todayStr()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
 const mvHere=()=>{const m=EV().mv;return !!m.hunt||(m.doneDay!==todayStr()&&dayHash()%10<7)};
 function evKeep(){const E=EV(),left=KEEP.filter(k=>!E.keep.includes(k[1]));if(!left.length){save.coins+=12;return'+12 coins'}const k=left[(Math.random()*left.length)|0];E.keep.push(k[1]);return k[0]+' '+k[1]}
 function evReward(id,hearts){const c=5+((Math.random()*4)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);let t='+'+c+' coins';if(Math.random()<.4)t+=', keepsake: '+evKeep();persist();updateHud();toast('✅ '+t,3600)}
-function evSpawn(){const E=EV();if(E.active||Date.now()<E.next)return;
-  if(!['farm','lake','main','town'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
+function evSpawn(){const E=EV();if(E.active||E.offer||Date.now()<E.next)return;
+  if(!['farm','lake','main','town','forest','beach','city'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
   const pool=NPCS.filter(n=>n.loc===scene&&contact('n'+n.id));if(!pool.length)return;const n=pool[(Math.random()*pool.length)|0];
   let k=Math.random();E.next=Date.now()+(3+Math.random()*3)*60000;
   if(k<.5){const L=LOST[(Math.random()*LOST.length)|0],sp=wzSpots(scene),p=sp[(Math.random()*sp.length)|0];if(!p)return;
-    E.active={t:'lost',id:n.id,e:L[0],item:L[1],sc:scene,x:p.x,y:p.y,found:0,exp:Date.now()+8*60000}}
-  else if(k<.68){const fn=2+((Math.random()*3)|0);E.active={t:'fishq',id:n.id,n:fn,exp:Date.now()+8*60000}}
-  else if(k<.84){const o=shuf(NPCS.filter(x=>x.id!==n.id&&contact('n'+x.id)))[0];if(!o)return;E.active={t:'note',id:n.id,to:o.id,exp:Date.now()+8*60000}}
-  else{const cs=Object.keys(CROPS),c=cs[(Math.random()*cs.length)|0];E.active={t:'crop',id:n.id,c,n:2+((Math.random()*3)|0),exp:Date.now()+8*60000}}
+    E.offer={t:'lost',id:n.id,e:L[0],item:L[1],sc:scene,x:p.x,y:p.y,found:0,exp:Date.now()+8*60000}}
+  else if(k<.68){const fn=2+((Math.random()*3)|0);E.offer={t:'fishq',id:n.id,n:fn,exp:Date.now()+8*60000}}
+  else if(k<.84){const o=shuf(NPCS.filter(x=>x.id!==n.id&&contact('n'+x.id)))[0];if(!o)return;E.offer={t:'note',id:n.id,to:o.id,exp:Date.now()+8*60000}}
+  else{const cs=Object.keys(CROPS),c=cs[(Math.random()*cs.length)|0];E.offer={t:'crop',id:n.id,c,n:2+((Math.random()*3)|0),exp:Date.now()+8*60000}}
   persist();toast('❗ '+contact('n'+n.id).name+' is waving you down!',3200)}
-setInterval(()=>{if(save.started)evSpawn();const a=EV().active;if(a&&Date.now()>a.exp){EV().active=null;persist()}},8000);
+setInterval(()=>{if(save.started)evSpawn();const E=EV();for(const k of['active','offer']){const a=E[k];if(a&&Date.now()>a.exp){E[k]=null;persist();if(k==='active')toast('⏰ The urgent request ran out of time.',2600)}}questTag()},4000);
+setInterval(()=>{if(save.started&&EV().active)questTag()},1000);
 setTimeout(()=>{const E=EV();if(!E.next)E.next=Date.now()+90000},500);
 function drawMushroom(m){const t=performance.now(),col=MCOL.find(c=>c[0]===m.col)[1];ctx.save();ctx.translate(m.x,m.y);
   const pr=1+.12*Math.sin(t/300+m.x);ctx.strokeStyle='rgba(255,226,120,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,2,20*pr,7*pr,0,0,7);ctx.stroke();
@@ -3111,7 +3136,8 @@ function drawItem(a){const t=performance.now();ctx.save();ctx.translate(a.x,a.y)
 function drawMV(){const t=performance.now();ctx.save();ctx.translate(MV.x,MV.y);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,2,34,10,0,0,7);ctx.fill();
   ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='74px serif';ctx.fillText('🕵️',0,-6+Math.sin(t/700)*2);ctx.font='24px serif';ctx.fillText('❔',26,-86+Math.sin(t/400)*3);ctx.restore()}
 function drawBang(x,y){const t=performance.now();ctx.save();ctx.fillStyle='#000';ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('❗',x,y+Math.abs(Math.sin(t/260))*-8);ctx.restore()}
-function evList(list){const E=EV(),a=E.active;
+function evList(list){const E=EV(),a=E.active,of=E.offer;
+  if(of){const n=NPCS.find(x=>x.id===of.id);if(n&&n.loc===scene)list.push({y:n.y+1,f:()=>drawBang(n.x,n.y-(n.spr?n.H:56)-18)})}
   if(a&&a.t==='note'){const o=NPCS.find(x=>x.id===a.to);if(o&&o.loc===scene)list.push({y:o.y+1,f:()=>drawBang(o.x,o.y-(o.spr?o.H:56)-18)})}
   if(a){const n=NPCS.find(x=>x.id===a.id);if(n&&n.loc===scene&&!(a.t==='lost'&&a.found===1&&false))list.push({y:n.y+1,f:()=>drawBang(n.x,n.y-(n.spr?n.H:56)-18)});
     if(a.t==='lost'&&!a.found&&a.sc===scene)list.push({y:a.y,f:()=>drawItem(a)})}
@@ -3136,6 +3162,12 @@ function evTalk(n,c,add,say){const E=EV(),a=E.active;
       if(m.hunt.got){m.done=1;m.doneDay=todayStr();m.day=todayStr();m.hunt=null;persist();say('Exquisite. Take this.');evReward(null);return}
       say('Still looking for the '+m.hunt.want+' mushroom. Try the farm, lake, Main Street or Maple Lane.')});return}
   if(a&&a.t==='note'&&n.id===a.to){add('✉️ Deliver the note',()=>{E.active=null;say('A note from '+contact('n'+a.id).name+'? How thoughtful! Thank you for bringing it.');evReward(n.id,2)})}
+  const of=E.offer;
+  if(of&&n.id===of.id&&!a){const nm=contact('n'+of.id).name;
+    const pitch=of.t==='fishq'?'Quick! The cat is about to riot. Could you bring me '+of.n+' fish right away?':of.t==='note'?'Could you take an important note to '+npcWhere(of.to)+'? I am stuck here!':of.t==='lost'?'Help! I have lost my '+of.item+' somewhere around '+SCN[of.sc]+'. Could you find it?':'Quick! I need '+of.n+' '+CROPS[of.c].n.toLowerCase()+(of.n>1?'s':'')+' right away. Can you help?';
+    add('❗ Urgent request!',b=>{say(pitch);b.remove();
+      const yes=add('✅ Accept',()=>{E.active=of;E.offer=null;of.exp=Date.now()+8*60000;persist();say('Thank you so much! I will be waiting.');toast('❗ Urgent job accepted. It comes first now.',3000);yes.remove();no.remove();questTag()},'ok');
+      const no=add('✖ Decline',()=>{E.offer=null;E.next=Date.now()+2*60000;persist();say('No worries, I will manage. Maybe next time!');yes.remove();no.remove()})})}
   if(a&&n.id===a.id){
     if(a.t==='fishq')add('❗ Urgent!',()=>{const have=fishCount();if(have>=a.n){let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}E.active=null;say('Fresh fish! You\'re a lifesaver!');evReward(n.id,2);return}say('Quick! The cat\'s about to riot. I need '+a.n+' fish right away. You have '+have+'.')});
     else if(a.t==='note')add('❗ Urgent!',()=>say('Could you take this note to '+npcWhere(a.to)+'? It\'s important, and I\'m stuck here!'));
