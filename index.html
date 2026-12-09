@@ -1084,7 +1084,7 @@ function dirtPath(g,pts,w,tex){const T=PTEX[tex||'dirt'];const trace=(c)=>{c.lin
     g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(o,Math.round(x0*sc+tr.e),Math.round(y0*sc+tr.f));g.restore();return}catch(e){}}
   [[w+12,'#c9a672'],[w,'#ddbd88']].forEach(([lw,col])=>{g.strokeStyle=col;g.lineWidth=lw;trace(g);g.stroke()})}
 function drawPondLily(p,k){if(!bOK('lily'))return;const im=IMGB.lily,W=p.rx*.9,h=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,p.x-p.rx*.3-W*(.35+k*.03),p.y+p.ry*.35-h,W,h)}
-function collidePonds(o,r,L){for(const p of L){const dx=o.x-p.x,dy=o.y-p.y,rx=p.rx+8,ry=p.ry+8,v=dx*dx/(rx*rx)+dy*dy/(ry*ry);if(v<1&&v>1e-6){const k=1/Math.sqrt(v);o.x=p.x+dx*k;o.y=p.y+dy*k}}}
+function collidePonds(o,r,L){for(const p of L){const dx=o.x-p.x,dy=o.y-p.y,rx=p.rx+8,ry=p.ry+8,v=dx*dx/(rx*rx)+dy*dy/(ry*ry);if(v<1&&v>1e-6){if(o===P)SFXP('splash');const k=1/Math.sqrt(v);o.x=p.x+dx*k;o.y=p.y+dy*k}}}
 const FPONDS=[{x:1900,y:1260,rx:230,ry:105},{x:380,y:2350,rx:200,ry:90},{x:2050,y:2650,rx:260,ry:115}].map(p=>({...p,x:CX(p.x),y:CY(p.y)}));
 const LPONDS=[{x:1900,y:1180,rx:240,ry:100},{x:520,y:2400,rx:220,ry:95},{x:1950,y:2500,rx:260,ry:110}].map(p=>({...p,x:CX(p.x),y:CY(p.y)}));
 const FARM_X=[{k:'toolshed',x:1650,y:640},{k:'silo',x:2050,y:700},{k:'tractor',x:1500,y:1050},{k:'picnic',x:1560,y:830,s:.7},{k:'cart',x:2250,y:780,s:.75},{k:'bench',x:1700,y:1090,s:.8},
@@ -1312,7 +1312,7 @@ const MUS=(function(){
     step_b:t=>{nz(t,.09,.04,'lowpass',700+Math.random()*150,400,.5)},
     step_w:t=>{tn('triangle',170+Math.random()*30,110,t,.06,.05);nz(t,.03,.02,'lowpass',900)}
   };
-  const SGAP={step_g:.12,step_s:.12,step_b:.12,step_w:.12,tap:.04,poke:.06,pop:.25,coin:.12,coins:.3,no:.3};
+  const SGAP={splash:.5,rustle:.3,step_g:.12,step_s:.12,step_b:.12,step_w:.12,tap:.04,poke:.06,pop:.25,coin:.12,coins:.3,no:.3};
   function sfx(k){try{if(!on||!ac||ac.state!=='running'||!noiseBuf||!master)return;const n=ac.currentTime;if(n-(lastSfx[k]||0)<(SGAP[k]||.08))return;lastSfx[k]=n;SFX[k]&&SFX[k](n+.01)}catch(e){}}
   function unlock(){init();if(ac&&ac.state==='suspended')ac.resume()}
   document.addEventListener('pointerdown',unlock,{passive:true});
@@ -1516,7 +1516,7 @@ function sellFish(){let tot=0;for(const k in(save.fish||{})){const f=FISH.find(x
   if(!tot&&!fishCount())return 0;save.coins+=tot;save.fish={};persist();updateHud();return tot}
 const fs={open:false,ph:'ready',t:0,pt:0,wt:0,bx:0,by:0,fish:null,prog:0,mk:0,dir:1,zc:.5,sp:1,last:0};
 const fcv=$('#fishCv'),fx=fcv.getContext('2d');let fW=0,fH=0;
-function fishUI(){
+let _fph='';function fishUI(){try{if(fs.ph!==_fph){_fph=fs.ph;if(fs.ph==='cast')SFXP('whoosh');else if(fs.ph==='bite'){SFXP('splash');setTimeout(()=>SFXP('pop'),120)}else if(fs.ph==='caught')SFXP('coins');else if(fs.ph==='reel')SFXP('splash')}}catch(e){}
   const H=$('#fishHd'),T=$('#fishTxt'),B=$('#fishBtn');B.disabled=false;
   const set=(h,t,b,dis)=>{H.textContent=h;T.textContent=t;B.textContent=b;B.disabled=!!dis};
   const p=fs.ph;
@@ -3792,7 +3792,7 @@ function treeTap(w,sc){const L=treeList(sc);for(let i=0;i<L.length;i++){const t=
         save.tr[id]=gDay();const k=sc==='lake'?'pear':'apple',n=1+((Math.random()*2)|0);gAdd(k,n);toast(GDS[k].e+' Picked '+n+' '+GDS[k].n.toLowerCase()+(n>1?'s':'')+'!',2400)});return true}}
   const X=sc==='farm'?FARM_X:sc==='lake'?LAKE_X:[];let xi=-1;
   for(const d of X){xi++;if(d.k!=='appletree'&&d.k!=='peartree')continue;const ds=d.s||1,z=DSZ[d.k];
-    if(Math.abs(w.x-d.x)<z[0]*ds*.4&&w.y>d.y-z[1]*ds&&w.y<d.y+18){const id=sc[0]+'x'+xi;walkThen(d.x,d.y+54,()=>{save.tr=save.tr||{};if(save.tr[id]===gDay()){toast('🌳 Picked clean. New fruit grows overnight.',2600);return}
+    if(Math.abs(w.x-d.x)<z[0]*ds*.4&&w.y>d.y-z[1]*ds&&w.y<d.y+18){const id=sc[0]+'x'+xi;walkThen(d.x,d.y+54,()=>{SFXP('rustle');setTimeout(()=>SFXP('pick'),260);save.tr=save.tr||{};if(save.tr[id]===gDay()){toast('🌳 Picked clean. New fruit grows overnight.',2600);return}
         save.tr[id]=gDay();const k=d.k==='peartree'?'pear':'apple',n=1+((Math.random()*2)|0);gAdd(k,n);toast(GDS[k].e+' Picked '+n+' '+GDS[k].n.toLowerCase()+(n>1?'s':'')+'!',2400)});return true}}
   return false}
 function gTapFarm(w){return hiveTap(w)||treeTap(w,'farm')}
