@@ -200,6 +200,27 @@
   #phBody textarea{width:100%;box-sizing:border-box;border:2px solid #cfe0d6;border-radius:14px;padding:12px;font-weight:600;font-size:18px;font-family:inherit;min-height:84px;resize:none}
 
   #bdList{display:flex;flex-direction:column;gap:10px;margin-top:8px;max-height:52vh;overflow:auto}
+  .mstabs{display:flex;gap:6px;background:#eadbb8;border-radius:14px;padding:4px;position:sticky;top:0;z-index:2}
+  .mstabs button{flex:1;border:0;border-radius:11px;background:transparent;font:800 14px inherit;font-family:inherit;color:#7a5a38;padding:10px 4px}
+  .mstabs button.on{background:#fff;color:#3b2314;box-shadow:0 2px 4px rgba(60,30,0,.2)}
+  .mshero{background:linear-gradient(160deg,#fff4d6,#ffe2a8);border:3px solid #e8683a;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .mshero small{font-weight:900;color:#e8683a;letter-spacing:.5px;font-size:12px}
+  .mshero .mh{display:flex;gap:12px;align-items:center;font-size:20px;line-height:1.2}.mshero .mh .e{font-size:42px}
+  .mshero .mp{display:flex;gap:10px;align-items:center}.mshero .mp .bar{flex:1;height:12px;border-radius:8px;background:#eadbb8;overflow:hidden}.mshero .mp .bar i{display:block;height:100%;background:#4aa56a}
+  .mshero .mr{font-weight:800;color:#9a6a12}.mshero .mc{font-weight:700;color:#7a5a38;font-size:15px}
+  .mshead{font-weight:900;color:#8a6a48;margin:6px 2px 0;font-size:16px}.mshead span{background:#e8683a;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;margin-left:4px}
+  .msrow{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #e8d3a8;border-radius:16px;padding:10px 12px}
+  .msrow.act{border-color:#e8683a;background:#fff1e0}.msrow.lock{opacity:.6}
+  .msrow .e{font-size:30px}.msrow .mt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:1.2}.msrow .rw{font-size:13px;color:#9a6a12;font-weight:800}
+  .msrow .bar{display:block;height:7px;border-radius:6px;background:#eadbb8;overflow:hidden;margin-top:4px}.msrow .bar i{display:block;height:100%;background:#4aa56a}
+  .msrow button{border:0;border-radius:12px;background:#e8683a;color:#fff;font:800 14px inherit;font-family:inherit;padding:10px 12px;box-shadow:0 2px 0 #b94d26;white-space:nowrap}
+  .msrow button:disabled{background:#c9bba0;box-shadow:none}
+  .msnote{font-weight:700;color:#b04a22;font-size:14px;text-align:center}
+  .mscard{background:#fff;border:2px solid #e8d3a8;border-radius:16px;padding:12px}
+  .mscard .ch{display:flex;align-items:center;gap:10px;font-size:17px}.mscard .ch .e{font-size:28px}.mscard .ch i{margin-left:auto;font-style:normal;font-weight:900;color:#e8683a}
+  .mscard .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:#fff4d6;border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px}.chip.sq{font-size:22px;min-width:38px;text-align:center;padding:4px}.chip.off{background:#eee4cf;color:#b8a888}
+  .mscard .stats{display:flex;gap:8px;margin-top:10px}.mscard .stats span{flex:1;background:#fff4d6;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;color:#7a5a38}.mscard .stats b{display:block;font-size:22px;color:#3b2314}
   .job{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e8d3a8;border-radius:16px;padding:10px 12px;font-size:17px;font-weight:700;line-height:1.25}
   .job .e{font-size:34px}.job .rw{font-size:15px;color:#9a6a12;font-weight:800}
   .job button{margin-left:auto;border:0;border-radius:12px;background:#4aa56a;color:#fff;font-weight:800;font-size:17px;font-family:inherit;padding:10px 14px}
@@ -992,24 +1013,43 @@ function openMark(k){const o=save.open;o[k]=1;save.st[OPENST[k]]=(save.st[OPENST
 const availJobs=()=>{const q=save.q;return JOBS.filter(j=>!(q.done.includes(j.id)||(j.req&&!q.done.includes(j.req))||(j.open&&!save.open[j.open])||(j.by&&!isFriend(j.by))))};
 const focusGoal=()=>save.focus?gActive().find(g=>g.id===save.focus):null;
 let _msTap={k:'',t:0};
-function openMissions(){
-  const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);
-  const q=save.q,goals=gActive(),jobs=availJobs(),fg=focusGoal(),n=goals.length+jobs.length;
-  {const c=document.createElement('div');c.style.cssText='background:#fff4d6;border:2px dashed #e0a43a;border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.3';const ua=save.ev&&save.ev.active,ag=fg||(!q.active&&!ua?goals[0]:null);c.innerHTML='<div style="font-size:12px;color:#c0782a;margin-bottom:2px">📍 YOUR CLUE</div>'+(ag&&!ua?ag.e+' '+ag.t+' ('+Math.min(ag.n,gVal(ag.k))+'/'+ag.n+')':mapClue().task);L.appendChild(c)}
-  if(n<3){const w=document.createElement('div');w.style.cssText='background:#ffe3d6;border-radius:14px;padding:10px 12px;font-weight:800;color:#b04a22;line-height:1.3';w.textContent='📌 Only '+n+' mission'+(n===1?'':'s')+' left! Head back to the notice board or check your Pawphone for new ones.';L.appendChild(w)}
-  const h=document.createElement('div');h.style.cssText='font-weight:700;margin:4px 2px 0;color:#8a6a48';h.textContent='Missions you can do ('+n+') · double-tap one to make it today\'s job';L.appendChild(h);
-  const row=(key,e,t,rw,right,active,fn)=>{const d=document.createElement('div');d.className='job';d.style.cursor='pointer';if(active){d.style.outline='3px solid #e8683a';d.style.background='#fff1e0'}
-    d.innerHTML='<span class="e">'+e+'</span><span style="flex:1">'+t+'<br><span class="rw">'+rw+'</span>'+(active?'<br><span style="color:#e8683a;font-weight:800;font-size:12px">⭐ Today\'s job</span>':'')+'</span>'+(right||'');
-    d.onclick=()=>{const now=Date.now();if(_msTap.k===key&&now-_msTap.t<650){_msTap={k:'',t:0};fn()}else{_msTap={k:key,t:now};toast('Tap again to make it today\'s job',1400)}};L.appendChild(d)};
+let msTab='now';
+function openMissions(tab){if(typeof tab==='string')msTab=tab;
+  const L=$('#msList');L.innerHTML='';
+  const q=save.q,goals=gActive(),jobs=availJobs(),fg=focusGoal(),n=goals.length+jobs.length,ua=save.ev&&save.ev.active;
+  const mk=(c,h)=>{const d=document.createElement('div');d.className=c;if(h!=null)d.innerHTML=h;return d};
+  const tabs=mk('mstabs');[['now','🎯 Missions'],['col','📚 Collections'],['unl','🌱 Unlocks']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(msTab===k)b.className='on';b.onclick=()=>openMissions(k);tabs.appendChild(b)});L.appendChild(tabs);
   const firstG=goals[0];
-  goals.forEach(g=>{const v=Math.min(g.n,gVal(g.k));const act=fg?fg.id===g.id:(!q.active&&firstG&&firstG.id===g.id);
-    row('g:'+g.id,g.e,g.t,'🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'<span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span>','<b>'+v+'/'+g.n+'</b>',act,()=>{save.focus=g.id;persist();questTag();SFXP('pick');openMissions()})});
-  jobs.forEach(j=>{const act=q.active===j.id&&!fg;const wrong=j.slot&&j.slot!==slotNow();
-    row('j:'+j.id,j.e,j.t,'🟡 '+j.r+' coins · job'+(wrong?' · only in the '+j.slot:''),'',act,()=>{if(wrong){toast('That job is only in the '+j.slot+'.',2200);return}if(q.active===j.id){save.focus=null;persist();questTag();openMissions();return}q.active=j.id;q.stage=j.need?1:0;save.focus=null;persist();questTag();bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);openMissions()})});
-  if(!n){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. Check the notice board and your Pawphone for new ones!</span>';L.appendChild(d)}
-  const lock=Object.keys(FITEMS).filter(k=>!save.unlocked.includes(k));
-  if(save.unlocked.length||lock.length){const h=document.createElement('div');h.style.cssText='font-weight:700;margin:12px 2px 2px;color:#8a6a48';h.textContent='Farm unlocks';L.appendChild(h);
-    Object.keys(FITEMS).forEach(k=>{const u=save.unlocked.includes(k),d=document.createElement('div');d.className='job';if(!u)d.style.opacity=.55;d.innerHTML='<span class="e">'+(u?FITEMS[k].e:'🔒')+'</span><span>'+(u?FITEMS[k].n+' (on your farm)':FITEMS[k].n+' · unlock by finishing missions')+'</span>';L.appendChild(d)})}
+  if(msTab==='now'){
+    /* hero: what to do right now */
+    let hero=null;
+    if(!ua){const g=fg||(!q.active?firstG:null);if(g){const v=Math.min(g.n,gVal(g.k));hero={e:g.e,t:g.t,r:'🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:''),v,n:g.n}}
+      else if(q.active){const j=jobs.find(x=>x.id===q.active);if(j)hero={e:j.e,t:j.t,r:'🟡 '+j.r+' coins',v:0,n:0}}}
+    const hd=mk('mshero');
+    if(hero){hd.innerHTML='<small>⭐ TODAY\'S JOB</small><div class="mh"><span class="e">'+hero.e+'</span><b>'+hero.t+'</b></div>'+(hero.n?'<div class="mp"><span class="bar"><i style="width:'+(hero.v/hero.n*100)+'%"></i></span><b>'+hero.v+'/'+hero.n+'</b></div>':'')+'<div class="mr">'+hero.r+'</div><div class="mc">📍 '+mapClue().task+'</div>'}
+    else hd.innerHTML='<small>⭐ TODAY\'S JOB</small><div class="mh"><span class="e">🧭</span><b>'+mapClue().task+'</b></div>';
+    L.appendChild(hd);
+    xmMissionRow(L);
+    L.appendChild(mk('mshead','More missions <span>'+(n-(hero&&!ua&&n?1:0))+'</span>'));
+    const row=(e,t,rw,right,active,btn,fn,dis)=>{if(active)return;const d=mk('msrow'+(active?' act':''));
+      d.innerHTML='<span class="e">'+e+'</span><span class="mt"><b>'+t+'</b><span class="rw">'+rw+'</span>'+(right||'')+'</span>';
+      const b=document.createElement('button');b.textContent=active?'✓ Doing this':btn;if(active||dis)b.disabled=true;b.onclick=fn;d.appendChild(b);L.appendChild(d)};
+    goals.forEach(g=>{const v=Math.min(g.n,gVal(g.k));const act=!ua&&(fg?fg.id===g.id:(!q.active&&firstG&&firstG.id===g.id));
+      row(g.e,g.t,'🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+' · '+v+'/'+g.n,'<span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span>',act,'Do this',()=>{save.focus=g.id;persist();questTag();SFXP('pick');openMissions()})});
+    jobs.forEach(j=>{const act=!ua&&q.active===j.id&&!fg;const wrong=j.slot&&j.slot!==slotNow();
+      row(j.e,j.t,'🟡 '+j.r+' coins'+(wrong?' · only in the '+j.slot:''),'',act,wrong?'Later':'Do this',()=>{if(q.active===j.id){save.focus=null;persist();questTag();openMissions();return}q.active=j.id;q.stage=j.need?1:0;save.focus=null;persist();questTag();bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);openMissions()},wrong)});
+    if(!n)L.appendChild(mk('msrow','<span class="e">🎉</span><span class="mt"><b>All missions done for now</b><span class="rw">Check the notice board and your Pawphone for new ones!</span></span>'));
+    else if(n<3)L.appendChild(mk('msnote','📌 Running low — the notice board and your Pawphone have more.'));
+  }else if(msTab==='col'){
+    const E=EV(),st=save.st||{},wz=(save.weasel&&save.weasel.n)||0,fr=CONTACTS.filter(c=>isFriend(c.id)).length;
+    L.appendChild(mk('mscard','<div class="ch"><span class="e">🍄</span><b>Mushroom dex</b><i>'+Object.keys(E.mush).length+'/5</i></div><div class="chips">'+MCOL.map(c=>'<span class="chip'+(E.mush[c[0]]?'':' off')+'">'+(E.mush[c[0]]?c[0]:'?')+'</span>').join('')+'</div>'));
+    L.appendChild(mk('mscard','<div class="ch"><span class="e">🎁</span><b>Keepsakes</b><i>'+E.keep.length+'/'+KEEP.length+'</i></div><div class="chips">'+KEEP.map(x=>'<span class="chip sq'+(E.keep.includes(x[1])?'':' off')+'">'+(E.keep.includes(x[1])?x[0]:'·')+'</span>').join('')+'</div>'));
+    L.appendChild(mk('mscard','<div class="ch"><span class="e">🐾</span><b>Helping hand</b><i>'+((st.gigs||0)+wz)+'</i></div><div class="stats"><span><b>'+(st.gigs||0)+'</b>shop jobs</span><span><b>'+wz+'</b>weasel catches</span><span><b>'+fr+'</b>friends</span></div>'));
+  }else{
+    const keys=Object.keys(FITEMS);
+    L.appendChild(mk('mshead','Farm unlocks <span>'+keys.filter(k=>save.unlocked.includes(k)).length+'/'+keys.length+'</span>'));
+    keys.forEach(k=>{const u=save.unlocked.includes(k);L.appendChild(mk('msrow'+(u?'':' lock'),'<span class="e">'+(u?FITEMS[k].e:'🔒')+'</span><span class="mt"><b>'+FITEMS[k].n+'</b><span class="rw">'+(u?'On your farm':'Unlock by finishing missions')+'</span></span>'))});
+  }
   $('#msSub').textContent=save.goals.length+' of '+GOALS.length+' missions done';
   $('#missions').classList.add('open');bagOpen=true}
 function closeMissions(){$('#missions').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
@@ -1050,7 +1090,7 @@ function openBoard(){
   $('#board').classList.add('open');bagOpen=true;
 }
 function closeBoard(){$('#board').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
-$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(!bagOpen&&!dialogStall)openMissions()};
+$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(!bagOpen&&!dialogStall)openMissions('now')};
 const BOARD={x:ALX,y:885};
 
 
