@@ -657,11 +657,13 @@ function drawGround(vx0,vy0,vx1,vy1){
 function drawBoard(x,y,t){
   const d=depth(y);ctx.save();ctx.translate(x,y);ctx.scale(d,d);
   ctx.fillStyle='rgba(40,28,12,.28)';ctx.beginPath();ctx.ellipse(0,2,56,10,0,0,7);ctx.fill();
-  ctx.fillStyle='#7a5532';ctx.fillRect(-46,-90,8,92);ctx.fillRect(38,-90,8,92);
+  let top=-132;
+  if(bOK('noticeboard')){const im=IMGB.noticeboard,W=190,H=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,-W/2,-H+4,W,H);top=-H+10}
+  else{ctx.fillStyle='#7a5532';ctx.fillRect(-46,-90,8,92);ctx.fillRect(38,-90,8,92);
   ctx.fillStyle='#c99a5f';rr(ctx,-62,-132,124,84,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=5;ctx.stroke();
-  [['#fff8e8',-48,-122,-4],['#ffe39a',-6,-120,3],['#d8f0d0',-44,-86,2],['#fff8e8',4,-84,-3]].forEach(([c,px,py,r])=>{ctx.save();ctx.translate(px+20,py+16);ctx.rotate(r*.04);ctx.fillStyle=c;ctx.fillRect(-20,-16,40,32);ctx.fillStyle='#b8801c';ctx.beginPath();ctx.arc(0,-12,3,0,7);ctx.fill();ctx.fillStyle='rgba(60,35,10,.45)';ctx.fillRect(-14,-4,28,3);ctx.fillRect(-14,3,20,3);ctx.restore()});
+  [['#fff8e8',-48,-122,-4],['#ffe39a',-6,-120,3],['#d8f0d0',-44,-86,2],['#fff8e8',4,-84,-3]].forEach(([c,px,py,r])=>{ctx.save();ctx.translate(px+20,py+16);ctx.rotate(r*.04);ctx.fillStyle=c;ctx.fillRect(-20,-16,40,32);ctx.fillStyle='#b8801c';ctx.beginPath();ctx.arc(0,-12,3,0,7);ctx.fill();ctx.fillStyle='rgba(60,35,10,.45)';ctx.fillRect(-14,-4,28,3);ctx.fillRect(-14,3,20,3);ctx.restore()})}
   const hasNew=JOBS.some(j=>!save.q.done.includes(j.id)&&(!j.req||save.q.done.includes(j.req))&&save.q.active!==j.id);
-  if(hasNew){const by=-150+Math.sin(t*3)*4;ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(0,by,17,0,7);ctx.fill();ctx.strokeStyle='#b8801c';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#6a3f10';ctx.font='900 21px '+UIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,by+1)}
+  if(hasNew){const by=top-18+Math.sin(t*3)*4;ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(0,by,17,0,7);ctx.fill();ctx.strokeStyle='#b8801c';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#6a3f10';ctx.font='900 21px '+UIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,by+1)}
   ctx.restore();
 }
 function drawPropK(p){
