@@ -1696,12 +1696,13 @@ function drawMainBg(t){
   ctx.drawImage(mainBg,0,0,mainBg.width,mainBg.height,0,0,MSW,MSH);
 }
 const BSC=1.25;
-const BART={cafe:{W:340,dx:.59,fy:.92,sx:.366,sy:.27,sw:.25,nm:"Rosie's Café"},post:{W:290,dx:.61,fy:.91,sx:.61,sy:.38,sw:.34,nm:'Post Office'},hall:{W:420,dx:.62,fy:.90,sx:.63,sy:.495,sw:.34,nm:'Town Hall'},
- bank:{W:300,dx:.40,fy:.96,sx:.37,sy:.42,sw:.34,nm:'Burrow Bank',im:'bank'},grocer:{W:390,dx:.20,fy:.94,sx:.56,sy:.21,sw:.27,nm:"Woolly's Grocer",im:'grocer'},workshop:{W:390,dx:.36,fy:.95,sx:.43,sy:.39,sw:.23,nm:"Chip's Workshop",im:'workshop'},paint:{W:330,dx:.66,fy:.92,sx:.68,sy:.31,sw:.28,nm:"Rusty's Paints",im:'paint'},boutique:{W:300,dx:.71,fy:.96,sx:.75,sy:.27,sw:.40,nm:"Misty's Boutique",im:'boutique'},doctor:{W:320,dx:.53,fy:.97,sx:.53,sy:.43,sw:.28,nm:"Doc Burr's Clinic",im:'clinic'}};
+const BART={cafe:{W:380,dx:.76,fy:.95,nn:1,sx:.5,sy:.2,sw:.3,nm:"Rosie's Café"},post:{W:290,dx:.61,fy:.91,sx:.61,sy:.38,sw:.34,nm:'Post Office'},hall:{W:420,dx:.62,fy:.90,sx:.63,sy:.495,sw:.34,nm:'Town Hall'},
+ bank:{W:340,dx:.50,fy:.96,nn:1,sx:.5,sy:.4,sw:.3,nm:'Burrow Bank',im:'bank'},grocer:{W:400,dx:.65,fy:.95,nn:1,sx:.5,sy:.3,sw:.3,nm:"Woolly's Grocer",im:'grocer'},workshop:{W:390,dx:.36,fy:.95,sx:.43,sy:.39,sw:.23,nm:"Chip's Workshop",im:'workshop'},paint:{W:330,dx:.66,fy:.92,sx:.68,sy:.31,sw:.28,nm:"Rusty's Paints",im:'paint'},boutique:{W:300,dx:.71,fy:.96,sx:.75,sy:.27,sw:.40,nm:"Misty's Boutique",im:'boutique'},doctor:{W:320,dx:.53,fy:.97,sx:.53,sy:.43,sw:.28,nm:"Doc Burr's Clinic",im:'clinic'}};
 function drawBizArt(b,a){
   const im=IMGB[a.im||b.k],d=depth(b.by),W=a.W*BSC*d,h=W*im.naturalHeight/im.naturalWidth;
   ctx.save();ctx.fillStyle='rgba(40,25,10,.25)';ctx.beginPath();ctx.ellipse(b.x,b.by+4,W*.46,14*d,0,0,7);ctx.fill();
   const x0=b.x-a.dx*W,y0=b.by-a.fy*h+8*d;ctx.drawImage(im,x0,y0,W,h);
+  if(a.nn){ctx.restore();return}
   const sx=x0+a.sx*W,sy=y0+a.sy*h,sw=a.sw*W*.86;let fs=Math.round(22*d);ctx.font='900 '+fs+'px '+UIF;while(ctx.measureText(a.nm).width>sw&&fs>8){fs--;ctx.font='900 '+fs+'px '+UIF}
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(255,246,220,.55)';ctx.fillText(a.nm,sx+.6*d,sy+1.6*d);ctx.fillStyle='#4a2c14';ctx.fillText(a.nm,sx,sy);
   ctx.restore();
