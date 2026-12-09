@@ -303,6 +303,10 @@
   #gdBtns button{border:0;border-radius:14px;padding:13px 18px;font-weight:800;font-size:18px;font-family:inherit;background:#f1dfb6;color:#3b2314;box-shadow:0 4px 0 rgba(120,70,20,.3)}
   #gdBtns button.go{background:#e8693a;color:#fff}
   #gdBtn{position:absolute;right:12px;bottom:calc(min(env(safe-area-inset-bottom,0px),10px) + 104px);z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;width:62px;height:62px;border:0;border-radius:16px;background:rgba(255,248,232,.96);color:#3b2314;font-family:inherit;font-weight:800;font-size:12px;box-shadow:0 3px 0 rgba(120,70,20,.3),0 4px 12px rgba(60,30,0,.3)}
+  #farmAct{position:absolute;right:12px;bottom:calc(min(env(safe-area-inset-bottom,0px),10px) + 176px);z-index:4;display:none;flex-direction:column;gap:8px;align-items:flex-end}
+  #farmAct button{position:relative;display:flex;align-items:center;gap:6px;border:0;border-radius:16px;padding:9px 13px;background:rgba(255,248,232,.97);color:#3b2314;font-family:inherit;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(120,70,20,.3),0 4px 12px rgba(60,30,0,.25)}
+  #farmAct button span{font-size:20px;line-height:1}#farmAct button i{font-style:normal;background:#4aa56a;color:#fff;border-radius:9px;font-size:12px;font-weight:900;padding:1px 7px}
+  #farmAct button:disabled{opacity:.45}
   #gdBtn span{font-size:26px;line-height:1}
   #gdBtn i{position:absolute;top:-6px;right:-6px;background:#4aa56a;color:#fff;border-radius:9px;font-style:normal;font-size:13px;font-weight:900;padding:1px 7px;display:none}
   #chipShop{z-index:75;max-height:72%;overflow:auto}
@@ -447,6 +451,7 @@
   <div id="pjSheet" class="sheet"><div class="hd"><span class="big">🏗️</span><div><b id="pjT"></b><small id="pjN"></small></div><button class="x" id="pjClose">✕</button></div><div id="pjList"></div></div>
   <div id="gdSheet" class="sheet"><div class="hd"><span class="big">🌿</span><div><b>Garden decor</b><small id="gdNote"></small></div><button class="x" id="gdClose">✕</button></div><div id="gdList"></div></div>
   <div id="gdItem" class="sheet"><div id="gdName"></div><div id="gdBtns"></div></div>
+  <div id="farmAct"><button id="faPlant"><span>🌱</span>Plant all<i></i></button><button id="faWater"><span>💧</span>Water all<i></i></button><button id="faHarv"><span>🧺</span>Harvest all<i></i></button></div>
   <button id="gdBtn"><span>🌿</span>Decor<i id="gdBadge"></i></button>
   <div id="chipShop" class="sheet"><div class="hd"><span class="big">🛋️</span><div><b>Chip's Furniture</b><small id="csNote"></small></div><button class="x" id="csClose">✕</button></div><div id="csList"></div></div>
   <div id="fishing"><canvas id="fishCv"></canvas><button id="fishX" class="x">✕</button><div id="fishBox"><b id="fishHd"></b><div id="fishTxt"></div><button id="fishBtn"></button></div></div>
@@ -2645,7 +2650,7 @@ const CROP_BY_SEED={};Object.keys(CROPS).forEach(k=>CROP_BY_SEED[CROPS[k].seed]=
 const BUYS={0:['carrot','pumpkin'],1:['pumpkin','sunflower'],3:['sunflower'],4:['cabbage','carrot'],10:['cabbage','carrot','pumpkin'],12:['cabbage','carrot']};
 const PLOTS=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)PLOTS.push({i:r*4+c,x:445+c*190,y:820+r*135});
 const FARM_COLL=[{x0:HOUSE.x-180,x1:HOUSE.x+180,y0:HOUSE.y-150,y1:HOUSE.y+4},{x0:125,x1:215,y0:560,y1:612},{x0:1765,x1:1935,y0:1128,y1:1252},{x0:1105,x1:1195,y0:1040,y1:1064,u:'scarecrow'},{x0:195,x1:345,y0:738,y1:766,u:'beehive'},{x0:310,x1:370,y0:1218,y1:1238,u:'sprinkler'},{x0:430,x1:510,y0:560,y1:576,u:'flowerpots'},{x0:830,x1:930,y0:560,y1:576,u:'bench'},{x0:960,x1:1040,y0:675,y1:691,u:'haybales'},{x0:150,x1:250,y0:1004,y1:1020,u:'wheelbarrow'},{x0:762,x1:798,y0:684,y1:700,u:'lanternpost'}];
-const FARM_DECOR=[{id:'scarecrow',x:1150,y:1064,w:134,h:230},{id:'beehive',x:270,y:764,w:156,h:154},{id:'sprinkler',x:340,y:1236,w:72,h:132},{id:'flowerpots',x:470,y:575,w:156,h:130},{id:'bench',x:880,y:575,w:170,h:100},{id:'haybales',x:1000,y:690,w:175,h:120},{id:'wheelbarrow',x:200,y:1020,w:145,h:100},{id:'lanternpost',x:780,y:700,w:92,h:190},{id:'pond',x:650,y:1450,w:220,h:129,flat:1}];
+const FARM_DECOR=[{id:'scarecrow',x:1150,y:1064,w:134,h:230},{id:'beehive',x:270,y:764,w:156,h:154},{id:'sprinkler',x:340,y:1236,w:72,h:132},{id:'flowerpots',x:470,y:575,w:156,h:130},{id:'bench',x:880,y:575,w:170,h:100},{id:'haybales',x:1000,y:690,w:175,h:120},{id:'wheelbarrow',x:200,y:1020,w:145,h:100},{id:'lanternpost',x:780,y:700,w:92,h:190},{id:'pond',x:360,y:1450,w:220,h:129,flat:1}];
 const TREES=[[110,330],[780,330],[90,1380],[1210,1400],[1200,900],[130,820],[1337,360],[1685,360],[1975,360],[1395,560],[1859,560],[1946,820],[1975,1430],[200,1500],[150,1767],[900,2103],[90,2120],[500,2151],[1453,2151],[1100,2140],[1700,1450]];
 pruneTrees(TREES,FPONDS,FARM_X,[[780,FH-100],[650,300],[650,FH-60]]);
 let houseCv=null,farmBg=null;
@@ -2938,26 +2943,38 @@ function plotAction(pl){
   }
 }
 /* seed picker */
-let seedPlot=null;
+let seedPlot=null,seedAll=false;
 function openSeeds(pl){
-  seedPlot=pl;const L=$('#sdList');L.innerHTML='';let any=false;
+  seedAll=!pl;seedPlot=pl;const L=$('#sdList');L.innerHTML='';let any=false;
   Object.keys(CROPS).forEach(k=>{
     const cr=CROPS[k],n=save.inv[cr.seed]||0;any=true;
     const b=document.createElement('button');b.className='it';b.disabled=!n;if(!n)b.style.opacity=.5;
     b.innerHTML='<span class="qty">×'+n+'</span><span class="e">'+cr.e+'</span><b>'+cr.n+'</b><span class="pr">'+cr.t+'s</span>';
     b.onclick=()=>plant(k);L.appendChild(b)});
-  $('#sdNote').textContent=Object.keys(CROPS).some(k=>save.inv[CROPS[k].seed])?'Pick a seed to plant here':'No seeds yet! Buy some at Dot\'s Seed Stall in the market.';
+  $('#sdNote').textContent=Object.keys(CROPS).some(k=>save.inv[CROPS[k].seed])?(seedAll?'Pick a seed to plant in every empty bed':'Pick a seed to plant here'):'No seeds yet! Buy some at Dot\'s Seed Stall in the market.';
   $('#seeds').classList.add('open');bagOpen=true;
 }
-function closeSeeds(){$('#seeds').classList.remove('open');seedPlot=null;if(!$('#bag').classList.contains('open'))bagOpen=false}
+function closeSeeds(){$('#seeds').classList.remove('open');seedPlot=null;seedAll=false;if(!$('#bag').classList.contains('open'))bagOpen=false}
 function plant(k){
-  const cr=CROPS[k];if(!seedPlot||!(save.inv[cr.seed]>0))return;
+  const cr=CROPS[k];
+  if(seedAll){let n=0;for(const pl of PLOTS){if(save.farm.plots[pl.i]||!(save.inv[cr.seed]>0))continue;save.inv[cr.seed]--;if(!save.inv[cr.seed])delete save.inv[cr.seed];save.farm.plots[pl.i]={c:k,t0:Date.now(),d:cr.t,w:false};openMark('plant');n++}
+    if(!n){toast('No seeds or no empty beds.');closeSeeds();return}persist();toast('Planted '+n+' × '+cr.e+' '+cr.n+'! Tap Water all to speed them up.');closeSeeds();SFXP('pick');P.react={name:'hop',t:0,dur:META.hop.n/META.hop.fps};return}
+  if(!seedPlot||!(save.inv[cr.seed]>0))return;
   save.inv[cr.seed]--;if(!save.inv[cr.seed])delete save.inv[cr.seed];
   save.farm.plots[seedPlot.i]={c:k,t0:Date.now(),d:cr.t,w:false};persist();
   toast('Planted '+cr.e+' '+cr.n+'! Tap it to water.');openMark('plant');closeSeeds();
   P.react={name:'hop',t:0,dur:META.hop.n/META.hop.fps};
 }
 $('#sdClose').onclick=closeSeeds;
+/* farm bulk buttons */
+function farmCounts(){let e=0,g=0,r=0;for(const pl of PLOTS){const i=plotInfo(pl.i);if(i.st==='empty')e++;else if(i.st==='ready')r++;else if(!i.p.w)g++}return{e,g,r}}
+$('#faPlant').onclick=()=>{if(bagOpen)return;const c=farmCounts();if(!c.e){toast('Every bed is already planted.');return}openSeeds(null)};
+$('#faWater').onclick=()=>{if(bagOpen)return;let n=0;for(const pl of PLOTS){const i=plotInfo(pl.i);if(i.st==='grow'&&!i.p.w){i.p.w=true;n++}}if(!n){toast('Nothing needs water right now.');return}persist();toast('💧 Watered '+n+' bed'+(n>1?'s':'')+'! They grow faster and give a bigger harvest.');SFXP('splash');P.react={name:'hop',t:0,dur:META.hop.n/META.hop.fps}};
+$('#faHarv').onclick=()=>{if(bagOpen)return;const tot={};let n=0;for(const pl of PLOTS){const i=plotInfo(pl.i);if(i.st!=='ready')continue;const q=i.p.w?2:1,c=i.p.c;openMark('harv');save.farm.produce[c]=(save.farm.produce[c]||0)+q;save.farm.plots[pl.i]=null;tot[c]=(tot[c]||0)+q;n++}
+  if(!n){toast('Nothing is ready to harvest yet.');return}persist();updateHud();toast('Harvested '+Object.keys(tot).map(c=>tot[c]+' × '+CROPS[c].e).join('  ')+'!');SFXP('pick');P.react={name:'cheer',t:0,dur:META.cheer.n/META.cheer.fps}};
+setInterval(()=>{try{const box=$('#farmAct'),on=scene==='farm'&&!bagOpen&&save.started&&document.getElementById('intro').classList.contains('hide');
+  if(!on){box.style.display='none';return}const c=farmCounts();box.style.display='flex';
+  const set=(id,n)=>{const b=$(id);b.style.display=n?'flex':'none';b.querySelector('i').textContent=n};set('#faPlant',c.e);set('#faWater',c.g);set('#faHarv',c.r)}catch(e){}},400);
 /* ---- house interior ---- */
 const FURN={
  plant:{n:'Flowering Plant',p:15,t:'f',f:.3,r:0,dx:.9,dy:.93,c:1},
