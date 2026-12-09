@@ -2963,14 +2963,15 @@ function farmTap(w){
   }
   for(const pl of PLOTS){
     if(Math.abs(w.x-pl.x)<66&&w.y>pl.y-80&&w.y<pl.y+44){
-      const tgt={x:pl.x,y:pl.y+66},act=()=>plotAction(pl);
+      farmActUntil=Date.now()+9000;const tgt={x:pl.x,y:pl.y+66},act=()=>plotAction(pl);
       if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<90)act();else{autoTarget=tgt;pendingFn=act;stuck=0;hideHint()}
       return;
     }
   }
   autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint();
 }
-function plotAction(pl){
+let farmActUntil=0;
+function plotAction(pl){farmActUntil=Date.now()+9000;
   const info=plotInfo(pl.i),react=n=>{P.react={name:n,t:0,dur:META[n].n/META[n].fps}};
   if(info.st==='empty'){openSeeds(pl)}
   else if(info.st==='grow'){
@@ -3013,7 +3014,7 @@ $('#faPlant').onclick=()=>{if(bagOpen)return;const c=farmCounts();if(!c.e){toast
 $('#faWater').onclick=()=>{if(bagOpen)return;let n=0;for(const pl of PLOTS){const i=plotInfo(pl.i);if(i.st==='grow'&&!i.p.w){i.p.w=true;n++}}if(!n){toast('Nothing needs water right now.');return}persist();toast('💧 Watered '+n+' bed'+(n>1?'s':'')+'! They grow faster and give a bigger harvest.');SFXP('splash');P.react={name:'hop',t:0,dur:META.hop.n/META.hop.fps}};
 $('#faHarv').onclick=()=>{if(bagOpen)return;const tot={};let n=0;for(const pl of PLOTS){const i=plotInfo(pl.i);if(i.st!=='ready')continue;const q=i.p.w?2:1,c=i.p.c;openMark('harv');save.farm.produce[c]=(save.farm.produce[c]||0)+q;save.farm.plots[pl.i]=null;tot[c]=(tot[c]||0)+q;n++}
   if(!n){toast('Nothing is ready to harvest yet.');return}persist();updateHud();toast('Harvested '+Object.keys(tot).map(c=>tot[c]+' × '+CROPS[c].e).join('  ')+'!');SFXP('pick');P.react={name:'cheer',t:0,dur:META.cheer.n/META.cheer.fps}};
-setInterval(()=>{try{const box=$('#farmAct'),on=scene==='farm'&&!bagOpen&&save.started&&document.getElementById('intro').classList.contains('hide');
+setInterval(()=>{try{const box=$('#farmAct'),on=scene==='farm'&&!bagOpen&&save.started&&document.getElementById('intro').classList.contains('hide')&&Date.now()<farmActUntil;
   if(!on){box.style.display='none';return}const c=farmCounts();box.style.display='flex';
   const set=(id,n)=>{const b=$(id);b.style.display='flex';b.disabled=!n;b.querySelector('i').textContent=n};set('#faPlant',c.e);set('#faWater',c.g);set('#faHarv',c.r)}catch(e){}},400);
 /* ---- house interior ---- */
