@@ -853,7 +853,7 @@ function openDialog(s){
   im.style.marginTop='calc(env(safe-area-inset-top,0px) + 34px)';
   hero.insertBefore(im,hero.firstChild);
   hero.style.height='';im.onload=()=>fitHero();
-  setSay((save.q.rep[s.id]?'Good to see you again, Helping Hand! ':'')+s.say[0]);renderShop();$('#shop').classList.add('open');P.react=null;closeItem();
+  VOX.play(s.v);setSay((save.q.rep[s.id]?'Good to see you again, Helping Hand! ':'')+s.say[0]);renderShop();$('#shop').classList.add('open');P.react=null;closeItem();
   requestAnimationFrame(fitHero);
 }
 
@@ -1158,7 +1158,80 @@ const MUS=(function(){
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume()});
   window.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('musBtn');if(b){b.classList.toggle('off',!on);b.onclick=e=>{e.stopPropagation();init();set(!on)}}});
-  return{set}
+  return{set,isOn:()=>on}
+})();
+
+/* ---------- little animal greetings (WebAudio, no files): each species has its own voice ---------- */
+const VOX=(function(){
+  let ac=null,last=0;
+  const S='sine',T='triangle',W='sawtooth',Q='square',N='n';
+  /* syllable: [wave,startHz,endHz,seconds,{lp,bp,vib,vol,g}]  (N = filtered noise at startHz) */
+  const V={
+   rabbit:[[S,900,1350,.07],[S,950,1400,.07,{g:.07}]],
+   bear:[[W,150,105,.45,{lp:420,vol:.5}]],
+   fox:[[T,700,1100,.1],[T,950,600,.14,{g:.04}]],
+   cat:[[S,560,900,.16,{vol:.7}],[S,900,520,.3,{lp:2200,vib:[7,25]}]],
+   mouse:[[S,1900,2100,.05],[S,2000,2300,.05,{g:.05}],[S,1900,2200,.05,{g:.05}]],
+   dog:[[Q,320,190,.13,{lp:700,vol:.5}],[Q,340,190,.14,{lp:700,vol:.5,g:.09}]],
+   pig:[[N,900,0,.12,{bp:1,vol:.6}],[W,210,170,.18,{lp:600,vib:[22,18],vol:.45,g:.03}]],
+   sheep:[[W,420,380,.5,{bp:900,vib:[11,40],vol:.55}]],
+   hedgehog:[[N,5200,0,.09,{bp:1,vol:.35}],[S,1500,1200,.1,{g:.05}]],
+   beaver:[[N,700,0,.05,{bp:1,vol:.9}],[N,650,0,.05,{bp:1,vol:.9,g:.1}],[S,120,100,.12,{g:.02,vol:.8}]],
+   otter:[[T,1200,1500,.05],[T,1250,1550,.05,{g:.04}],[T,1200,1500,.05,{g:.04}],[T,1300,1600,.05,{g:.04}],[T,1250,1500,.06,{g:.04}]],
+   vet:[[S,880,880,.5,{vol:.6}],[S,1320,1320,.5,{vol:.35,g:-.5}]],
+   owl:[[S,340,300,.28,{lp:900}],[S,340,290,.34,{lp:900,g:.14}]],
+   baker:[[S,660,700,.14],[S,880,900,.2,{g:.03}]],
+   wombat:[[W,130,95,.28,{lp:350,vol:.55}]],
+   hamster:[[S,1500,1750,.05],[S,1550,1800,.05,{g:.05}],[S,1500,1750,.05,{g:.05}]],
+   frog:[[Q,190,230,.08,{lp:500,vib:[40,60],vol:.5}],[Q,210,160,.14,{lp:500,vib:[40,60],vol:.5,g:.07}]],
+   duck:[[W,520,330,.13,{bp:800,vol:.6}],[W,500,320,.15,{bp:800,vol:.6,g:.08}]],
+   deer:[[N,1800,0,.16,{bp:1,vol:.35}],[S,620,520,.22,{g:.02,vol:.5}]],
+   sloth:[[S,270,250,.8,{lp:700,vib:[3,10],vol:.55}]],
+   lemur:[[T,800,1000,.2,{vib:[16,70],vol:.6}],[T,900,700,.2,{vib:[16,70],vol:.6,g:.04}]],
+   badger:[[W,190,160,.32,{lp:380,vib:[30,14],vol:.55}]],
+   hippo:[[W,105,92,.55,{lp:300,vib:[6,10],vol:.7}],[N,300,0,.2,{bp:1,vol:.3,g:-.3}]],
+   elephant:[[W,330,540,.28,{bp:700,vol:.55}],[W,540,420,.3,{bp:700,vol:.55}]],
+   ferret:[[Q,720,680,.06,{lp:1400,vol:.4}],[Q,740,690,.06,{lp:1400,vol:.4,g:.06}],[Q,730,680,.06,{lp:1400,vol:.4,g:.06}]],
+   koala:[[T,160,130,.3,{lp:420,vib:[14,20],vol:.55}]],
+   kangaroo:[[S,95,60,.1,{vol:.9}],[S,95,60,.1,{vol:.9,g:.12}],[N,3500,0,.03,{bp:1,vol:.3,g:.03}]],
+   crab:[[N,4200,0,.03,{bp:1,vol:.7}],[N,4000,0,.03,{bp:1,vol:.7,g:.07}],[N,4300,0,.03,{bp:1,vol:.7,g:.07}]],
+   pelican:[[W,260,210,.28,{bp:500,vol:.55}]],
+   goat:[[W,520,480,.4,{bp:1000,vib:[26,60],vol:.5}]],
+   lion:[[W,95,170,.3,{lp:450,vol:.6}],[W,170,85,.45,{lp:450,vol:.6,g:-.02}]],
+   sealion:[[Q,420,260,.1,{lp:900,vol:.45}],[Q,430,250,.1,{lp:900,vol:.45,g:.08}],[Q,420,240,.12,{lp:900,vol:.45,g:.08}]],
+   ladybug:[[S,1200,1200,.1,{vol:.4}],[S,1500,1500,.1,{vol:.4,g:.02}],[S,1800,1800,.22,{vol:.4,g:.02}]],
+   panda:[[S,330,420,.18,{lp:900,vol:.6}],[N,1200,0,.1,{bp:1,vol:.25,g:-.1}]],
+   penguin:[[W,480,380,.12,{bp:900,vol:.5}],[W,500,390,.12,{bp:900,vol:.5,g:.06}]],
+   squirrel:[[N,3200,0,.03,{bp:1,vol:.5}],[T,1700,2000,.05,{g:.03}],[N,3200,0,.03,{bp:1,vol:.5,g:.03}]],
+   turtle:[[S,170,150,.45,{lp:380,vol:.6}]],
+   camel:[[W,170,130,.35,{lp:500,vib:[9,18],vol:.5}]],
+   parrot:[[T,1100,1700,.1,{vol:.6}],[T,1600,900,.14,{vol:.6,g:.05}]],
+   cricket:[[S,4300,4300,.04,{vol:.25}],[S,4300,4300,.04,{vol:.25,g:.03}],[S,4300,4300,.04,{vol:.25,g:.03}],[S,4300,4300,.04,{vol:.25,g:.03}]],
+   raccoon:[[T,900,1300,.07,{vol:.45}],[T,1000,1400,.07,{vol:.45,g:.05}],[T,900,1100,.08,{vol:.45,g:.05}]],
+   bird:[[S,1800,2400,.08],[S,2200,1900,.08,{g:.03}],[S,2000,2600,.1,{g:.03}]],
+   cow:[[W,150,170,.55,{lp:420,vib:[5,10],vol:.6}]]
+  };
+  const EM={'🦊':'fox','🐻':'bear','🐧':'penguin','🐰':'rabbit','🐼':'panda','🦔':'hedgehog','🐿️':'squirrel','🐸':'frog','🦉':'owl','🐢':'turtle','🐪':'camel','🐱':'cat','🐭':'mouse','🦆':'duck','🦜':'parrot','🦗':'cricket','🐹':'hamster','🐑':'sheep','🦝':'raccoon','🐞':'ladybug','🐕':'dog','🐦':'bird','🐮':'cow'};
+  function init(){if(ac)return true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;try{ac=new A()}catch(e){return false}return true}
+  function play(key){
+    try{if(typeof MUS!=='undefined'&&!MUS.isOn())return;const sy=V[EM[key]||key];if(!sy||!init())return;
+      const now=performance.now();if(now-last<900)return;last=now;if(ac.state==='suspended')ac.resume();
+      const mast=ac.createGain();mast.gain.value=.22;mast.connect(ac.destination);const pv=.94+Math.random()*.12;
+      let t=ac.currentTime+.05,pe=t;
+      for(const[w,f0,f1,d,o]of sy){const op=o||{};t=Math.max(t,pe)+(op.g!==undefined?Math.max(op.g,0):.04);if(op.g<0)t=pe+op.g;t=Math.max(t,ac.currentTime+.02);
+        const g=ac.createGain(),v=(op.vol||.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,d*.3));g.gain.exponentialRampToValueAtTime(.001,t+d);
+        let src;
+        if(w==='n'){const len=Math.ceil(ac.sampleRate*d),buf=ac.createBuffer(1,len,ac.sampleRate),dat=buf.getChannelData(0);for(let i=0;i<len;i++)dat[i]=Math.random()*2-1;src=ac.createBufferSource();src.buffer=buf;
+          const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f0*pv;bp.Q.value=2.5;src.connect(bp);bp.connect(g)}
+        else{src=ac.createOscillator();src.type=w;src.frequency.setValueAtTime(f0*pv,t);src.frequency.linearRampToValueAtTime(f1*pv,t+d);
+          let out=src;
+          if(op.vib){const lf=ac.createOscillator(),lg=ac.createGain();lf.frequency.value=op.vib[0];lg.gain.value=op.vib[1];lf.connect(lg);lg.connect(src.frequency);lf.start(t);lf.stop(t+d+.05)}
+          if(op.lp){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=op.lp;out.connect(lp);out=lp}
+          if(op.bp){const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=op.bp;bp.Q.value=1.2;out.connect(bp);out=bp}
+          out.connect(g)}
+        g.connect(mast);src.start(t);src.stop(t+d+.05);pe=t+d}
+    }catch(e){}}
+  return{play}
 })();
 /* ---------- vendors + ambient life ---------- */
 const WSAY=[];
@@ -2058,7 +2131,7 @@ document.querySelectorAll('#phTabs button,#phHome button').forEach(b=>b.onclick=
 /* NPC talk */
 let talkN=null;
 function openTalk(n){
-  talkN=n;n.wait=999;n.moving=false;const c=contact('n'+n.id);
+  VOX.play(n.spr);talkN=n;n.wait=999;n.moving=false;const c=contact('n'+n.id);
   const H=$('#tkHero');H.innerHTML='';
   const key=n.spr+'_toward',m=NPCM[key],img=IMG['npc_'+key];
   if(n.spr&&m&&img&&img.complete){const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;cv.getContext('2d').drawImage(img,0,0,m.w,m.h,0,0,m.w,m.h);const im=document.createElement('img');im.src=cv.toDataURL();H.appendChild(im)}
