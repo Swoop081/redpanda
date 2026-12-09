@@ -974,7 +974,7 @@ const TINT=[[0,15,25,70,.55],[4,30,40,90,.45],[5.3,255,170,110,.2],[7.5,255,220,
 function tintNow(){const h=(GT/60)%24;for(let i=1;i<TINT.length;i++){if(h<=TINT[i][0]){const a=TINT[i-1],b=TINT[i],k=(h-a[0])/(b[0]-a[0]);return[1,2,3,4].map(j=>a[j]+(b[j]-a[j])*k)}}return[15,25,70,.55]}
 function onSlot(sl){
   const msg={morning:'🌅 Good morning! The market is opening.',day:'☀️ Midday: the market is bustling.',evening:'🌇 Evening falls. Lanterns are being lit.',night:'🌙 Night time. The market has closed. Back to the farm, or sleep until morning!'}[sl];
-  toast(msg,3400);if(sl==='night'&&dialogStall)closeDialog();syncJobPosts();
+  if(sl==='morning')save.gd=(save.gd||0)+1;toast(msg,3400);if(sl==='night'&&dialogStall)closeDialog();syncJobPosts();
 }
 /* ---------- shopper jobs ---------- */
 JOBS.push(
@@ -1168,6 +1168,7 @@ const VEND={stand:{w:190,h:228},icecream:{w:170,h:230}};
 function vendorAct(d){
   const V=VEND[d.k],top=d.y-V.h*(d.s||1)*depth(d.y)-6;
   if(d.k==='stand'){let tot=0,n=0;for(const c in save.farm.produce){const q=save.farm.produce[c]||0;if(q&&CROPS[c]){tot+=Math.ceil(CROPS[c].price*1.1)*q;n+=q;save.farm.produce[c]=0}}
+    {const r=sellGoodsAll(1.1);tot+=r[1];n+=r[0]}
     if(!n){vsay(d.x,top,'Fresh apples! Bring me crops.');return}
     save.coins+=tot;persist();updateHud();for(let i=0;i<n;i++)openMark('sell');vsay(d.x,top,'Lovely! '+tot+' coins for '+n+'.');react('cheer');return}
   if(save.coins<2){vsay(d.x,top,'Ice cream is 2 coins!');return}
@@ -1244,6 +1245,7 @@ function pondTap(w,L){
   return false}
 function lakeTap(w){
   if(pondTap(w,LPONDS))return;
+  if(treeTap(w,'lake'))return;
   const F=FINN;
   if(Math.abs(w.x-F.x)<50&&w.y<F.y+10&&w.y>F.y-120){
     const tgt={x:F.x-10,y:F.y+70},act=()=>openTalk(F);
@@ -1477,6 +1479,7 @@ function bankMove(a){
 function groSell(kind){
   let tot=0,n=0;
   if(kind==='farm'){for(const c in save.farm.produce){const q=save.farm.produce[c]||0;if(q&&CROPS[c]){tot+=Math.floor(CROPS[c].price*1.25)*q;n+=q;save.farm.produce[c]=0}}
+    {const r=sellGoodsAll(1.25);tot+=r[1];n+=r[0]}
     if(!n)return 'No farm goods yet. Grow some on your farm!';
     save.coins+=tot;persist();updateHud();for(let i=0;i<n;i++)openMark('sell');return 'Lovely! '+n+' items for '+tot+' coins.'}
   for(const k in(save.fish||{})){const f=FISH.find(x=>x.n===k);if(f){tot+=Math.floor(f.v*1.25)*save.fish[k];n+=save.fish[k]}}
@@ -2071,7 +2074,7 @@ function openTalk(n){
   if(n.biz==='grocer'){say('Fresh and local! I pay 25% more than the market for farm goods and fish.');
     add('🧺 Sell farm goods',()=>say(groSell('farm')));add('🐟 Sell fish',()=>say(groSell('fish')))}
   if(n.biz==='cafe'){say('Bring me crops or fish and I\'ll cook them into meals worth more! Soup: 2 cabbage + 1 carrot. Pie: 2 pumpkin. Salad: sunflower + carrot. Or grill any fish.');
-    RECIPES.forEach(r=>add(r.e+' '+r.n,()=>say(cafeCook(r))))}
+    RECIPES.forEach(r=>add(r.e+' '+r.n,()=>say(cafeCook(r))));add('🍳 Kitchen (honey, apples, pies)',()=>{closeTalk();kitchenMenu()})}
   if(n.biz==='post')say('Special delivery service! I carry the town\'s letters, one a day.');
   if(n.biz==='workshop'){say('Welcome to the workshop! Everything I build goes straight to your house.');
     {const nt=HTIER[hEnsure().tier+1];if(nt&&hEnsure().rooms.length>=hMax())add('🏡 Upgrade to a '+nt.n.toLowerCase()+' ('+tierNeed(hEnsure().tier+1)+')',()=>{hUpgrade(say)})}
@@ -2175,7 +2178,7 @@ function openBag(){
   STALLS.forEach(s=>{const got=save.got.includes(s.id);
     const d=document.createElement('div');d.className='slot'+(got?'':' empty');
     d.innerHTML='<span class="e">'+(got?s.it:'❔')+'</span>'+(got?s.itn:s.name);g.appendChild(d)});
-  const invN=Object.values(save.inv).reduce((a,b)=>a+b,0);$('#bagSub').textContent=save.got.length+' of 24 treasures · '+invN+' items carried'+(Object.keys(save.farm.produce).filter(k=>save.farm.produce[k]).map(k=>' · '+CROPS[k].e+save.farm.produce[k]).join(''));
+  const invN=Object.values(save.inv).reduce((a,b)=>a+b,0);$('#bagSub').textContent=save.got.length+' of 24 treasures · '+invN+' items carried'+(Object.keys(save.farm.produce).filter(k=>save.farm.produce[k]).map(k=>' · '+CROPS[k].e+save.farm.produce[k]).join('')+goodsStr());
   const bn=$('#banner');
   if(save.got.length===24){bn.style.display='block';bn.textContent='🎉 Market Master! A ferry horn sounds from the harbour. A new region is opening soon…'}
   else bn.style.display='none';
@@ -2589,6 +2592,7 @@ function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);r
 function farmTap(w){
   if(farmDecorTap(w))return;
   if(gardenTap(w))return;
+  if(gTapFarm(w))return;
   if(pondTap(w,FPONDS))return;
   if(vendorTap(w,FARM_X))return;
   if(Math.abs(w.x-HOUSE.x)<HOUSE.w*.48&&w.y>HOUSE.y-HOUSE.h&&w.y<HOUSE.y+20){
@@ -2782,7 +2786,7 @@ function render(t){
     if(!isNight())for(const n of NPCS)if(n.loc==='market')list.push({y:n.y,f:()=>drawNPC(n,t)});
   }
   if(scene!=='market'&&!isNight())for(const n of NPCS)if(n.loc===scene)list.push({y:n.y,f:()=>drawNPC(n,t)});
-  wzList(list);xmList(list);evList(list);
+  wzList(list);xmList(list);evList(list);gList(list);digList(list);
   list.push({y:P.y,f:()=>drawPanda(t,DT)});
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>o.f());
   drawButterflies(t,vx0,vy0,vx1,vy1);drawDust(t,vx0,vy0,vx1,vy1);drawWSAY();
@@ -2999,14 +3003,16 @@ const GIGD={
  lostfound:{e:'🧳',kind:'books',n:3,pay:14,ask:'People forgot to return things they borrowed! Could you collect them back from',ok:'All back where they belong. Lovely!'},
  taxi:{e:'🚕',kind:'deliver',n:3,pay:15,ask:'I have parcels in the boot and no time! Could you hand one to each of',ok:'Every parcel delivered. You are quicker than my taxi!'},
  mayor:{e:'🏛️',n:3,pay:16,kind:'photo',ask:'The city newsletter needs fresh photos of these:',ok:'Splendid! The front page is sorted. Thank you!',pool:['fountain2','clocktower','bandstand','police','firest','library','school','station']},
- lifeguard:{e:'🧴',kind:'deliver',n:3,pay:15,ask:'Sunny days mean sunburn! Could you give a bottle of sunscreen to each of',ok:'Everyone is covered. Safe and sunny!'},
+ lifeguard:{e:'🧴',kind:'goods',pool:['jam','honeybun','pear_tart','fishpie','honey','apple','pear'],pay:15,ask:'Lifeguarding makes me hungry!',ok:'Delicious, thank you! Back to the waves.'},
  firest:{e:'🚒',kind:'fish',n:4,pay:20,ask:'The crew is hungry after training. Could you catch me 4 fish for a fish fry?',ok:'Delicious! The crew says thanks.'},
  school:{e:'🍎',kind:'bring',ok:'The class will love it. Thank you!',opts:[{c:'sunflower',n:6,ask:'The kids are painting sunflowers for art class. Could you bring me 6 real ones to copy?'},{c:'pumpkin',n:5,ask:'We\'re carving pumpkins in class! Could you bring me 5 from your farm?'},{c:'carrot',n:12,ask:'It\'s our class picnic. Could you bring me 12 carrots for snacks?'},{c:'cabbage',n:6,ask:'The garden club is making a science experiment. Could you bring me 6 cabbages?'}]},
   police:{e:'🚓',kind:'weasel'}
 };
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
 function gigMake(key){const D=GIGD[key];
+  if(key==='beachcomber'&&Math.random()<.5){const sc=Math.random()<.5?'beach':'savannah',p=roamPoint(sc);return{t:'clue',sc,x:Math.round(p.x),y:Math.round(p.y),found:0,pay:26,ask:'I found an old treasure map in a bottle! An X marks a spot somewhere on the '+(sc==='beach'?'beach':'savannah')+'. Dig it up, look for the glowing X, then tell me what you found!'}}
   if(D.kind==='books'||D.kind==='deliver'){const ids=shuf(NPCS.filter(n=>contact('n'+n.id)).map(n=>n.id)).slice(0,D.n);return{t:D.kind==='books'?'books':'deliver',who:ids,got:[],pay:D.pay}}
+  if(D.kind==='goods'){const g=save.gigs[key]||{};let k=D.pool[(Math.random()*D.pool.length)|0];if(g.lastG===k)k=D.pool[(D.pool.indexOf(k)+1)%D.pool.length];g.lastG=k;const n=1+((Math.random()*2)|0);return{t:'goods',k,n,pay:Math.round(n*GDS[k].p*1.4)+6,ask:'Lifeguarding makes me hungry! Could you bring me '+n+' '+GDS[k].n.toLowerCase()+(n>1?'s':'')+'?'}}
   if(D.kind==='explore'){const g=save.gigs[key]||{};let need=shuf(D.pool.filter(x=>x!==scene)).slice(0,D.n);if(g.last&&need.join()===g.last)need=shuf(D.pool.filter(x=>x!==scene&&!g.last.split(',').includes(x))).slice(0,D.n);g.last=need.join();return{t:'explore',need,got:[],pay:D.pay}}
   if(D.kind==='photo'){const g=save.gigs[key]||{};const pool=D.pool.filter(t=>t==='villager'||subjScene(t));let need=shuf(pool).slice(0,D.n);if(g.last&&need.join()===g.last)need=shuf(pool).slice(0,D.n);g.last=need.join();return{t:'photo',need,pay:D.pay}}
   if(D.kind==='bring'){const o=D.opts[(Math.random()*D.opts.length)|0];return{t:'bring',c:o.c,n:o.n,ask:o.ask,pay:Math.max(5,Math.round(o.n*CROPS[o.c].price*1.1))}}
@@ -3026,6 +3032,8 @@ function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
     else{m.slice().sort((x,y)=>y-x).forEach(i=>photos.splice(i,1));savePhotos()}}
   else if(a.t==='explore'){ok=a.need.every(x=>a.got.includes(x));if(!ok)miss='Still to visit: '+a.need.filter(x=>!a.got.includes(x)).map(x=>SCN[x]).join(' and ')+'.'}
   else if(a.who){ok=a.t==='books'&&a.got.length>=a.who.length;if(!ok)miss=a.t==='books'?'Not all collected yet: '+a.who.filter(i=>!a.got.includes(i)).map(npcWhere).join(', ')+'. Chat with them to collect the book.':'Presents still to deliver: '+a.who.filter(i=>!a.got.includes(i)).map(npcWhere).join(', ')+'. Talk to them to hand it over.'}
+  else if(a.t==='clue'){ok=!!a.found;if(!ok)miss='The X is somewhere on the '+SCN[a.sc]+'. Walk around and look for the glowing X mark!'}
+  else if(a.t==='goods'){ok=gN(a.k)>=a.n;if(!ok)miss='You have '+gN(a.k)+'/'+a.n+' '+GDS[a.k].n.toLowerCase()+'. Collect honey, fruit, or cook at Rosie\'s kitchen!';else gTake(a.k,a.n)}
   else if(a.t==='bring'){const have=save.farm.produce[a.c]||0;ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' '+CROPS[a.c].n.toLowerCase()+'s. Grow a few more on your farm!';else save.farm.produce[a.c]=have-a.n}
   else{const have=fishCount();ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' fish. Try the lake!';else{let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}}}
   if(!ok)return{ok:false,msg:miss};
@@ -3353,7 +3361,7 @@ function npcList(list,SC){for(const k of NPK(SC)){const d=OWN_DEF[k];list.push({
 function npcCollide(o,r,SC){for(const k of NPK(SC)){const b=OWN_DEF[k].beach,dx=o.x-b.x,dy=(o.y-b.y)/.8,dd=Math.hypot(dx,dy),R=34+r;if(dd<R&&dd>.01){const q=R/dd;o.x=b.x+dx*q;o.y=b.y+dy*q*.8}}}
 function beachList(list,t){npcList(list,'beach');list.push({y:330,f:()=>drawGateSign(900,330,'↑ Savannah')});for(const d of BEACH_X)list.push({y:d.y,f:()=>drawDec(d)});BEACHF.push(list);list.push({y:750,f:()=>drawGateSign(150,750,'← Farm')})}
 function collideBeach(o,r){collidePonds(o,r,BSEA);decCollide(o,r,BEACH_X);npcCollide(o,r,'beach')}
-function beachTap(w){if(beachNpcTap(w))return;if(BEACHF.tap(w))return;if(pondTap(w,BSEA))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
+function beachTap(w){if(beachNpcTap(w))return;if(digTap(w))return;if(BEACHF.tap(w))return;if(pondTap(w,BSEA))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
 
 /* ---------- Central City: north of Main Street ---------- */
 const CTW=3000,CTH=2200;let cityBg=null;
@@ -3422,7 +3430,71 @@ const SAVF=makeForage('sv','savannah',{x:1100,y:880,e:'🪶'},['🪶','🥭','�
 function savList(list,t){npcList(list,'savannah');for(const d of SAV_X)list.push({y:d.y,f:()=>drawDec(d)});SAVF.push(list);list.push({y:1350,f:()=>drawGateSign(170,1350,'← City')});list.push({y:SVH-110,f:()=>drawGateSign(900,SVH-110,'Beach ↓')})}
 function collideSav(o,r){collidePonds(o,r,SVPOND);decCollide(o,r,SAV_X);npcCollide(o,r,'savannah')}
 const SVW_LINES=['💧 The waterhole is cool and clear. Visitors come here at dusk.','🦒 Everything out here is bigger than it looks. Even the sky.','🌅 The savannah glows gold in the evening.'];
-function savTap(w){if(beachNpcTap(w,'savannah'))return;if(Math.hypot((w.x-SVPOND[0].x)/SVPOND[0].rx,(w.y-SVPOND[0].y)/SVPOND[0].ry)<1.1){toast(SVW_LINES[(Math.random()*SVW_LINES.length)|0],3000);return}if(SAVF.tap(w))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
+function savTap(w){if(beachNpcTap(w,'savannah'))return;if(digTap(w))return;if(Math.hypot((w.x-SVPOND[0].x)/SVPOND[0].rx,(w.y-SVPOND[0].y)/SVPOND[0].ry)<1.1){toast(SVW_LINES[(Math.random()*SVW_LINES.length)|0],3000);return}if(SAVF.tap(w))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
+
+/* ---------- goods, honey, orchards, kitchen ---------- */
+const NEWK=['visited','savSeen','goods','hv','tr','gd','dig','vf','stall','story','rod','craftN'];
+try{const _g=JSON.parse(localStorage.getItem('rp_market')||'null');if(_g)for(const k of NEWK)if(_g[k]!==undefined)save[k]=_g[k]}catch(e){}
+const GDS={honey:{e:'🍯',n:'Wild honey',p:14},apple:{e:'🍎',n:'Apple',p:6},pear:{e:'🍐',n:'Pear',p:7},jam:{e:'🫙',n:'Apple jam',p:36},honeybun:{e:'🥯',n:'Honey bun',p:32},pear_tart:{e:'🥮',n:'Pear tart',p:38},fishpie:{e:'🥧',n:'Fish pie',p:44},
+ shell:{e:'🐚',n:'Seashell',p:5},pearl:{e:'🦪',n:'Pearl',p:40},clay:{e:'🏺',n:'Clay pot',p:20},bone:{e:'🦴',n:'Old bone',p:12},mango:{e:'🥭',n:'Wild mango',p:9},worm:{e:'🪱',n:'Worm',p:0},fly:{e:'🪰',n:'Glow fly',p:0}};
+const gN=k=>((save.goods||{})[k])||0;
+function gAdd(k,n){save.goods=save.goods||{};save.goods[k]=(save.goods[k]||0)+(n||1);persist()}
+function gTake(k,n){n=n||1;if(gN(k)<n)return false;save.goods[k]-=n;if(!save.goods[k])delete save.goods[k];persist();return true}
+const goodsStr=()=>Object.keys(save.goods||{}).filter(k=>GDS[k]&&save.goods[k]).map(k=>' · '+GDS[k].e+save.goods[k]).join('');
+function sellGoodsAll(m){let n=0,tot=0;for(const k in(save.goods||{})){const q=save.goods[k];if(!GDS[k]||!GDS[k].p||!q)continue;tot+=Math.floor(GDS[k].p*m)*q;n+=q;delete save.goods[k]}return[n,tot]}
+const gDay=()=>save.gd||0;
+function gMenu(build){const draw=()=>{const M=build();$('#gdName').textContent=M.title;const B=$('#gdBtns');B.innerHTML='';
+    if(M.note){const d=document.createElement('div');d.style.cssText='font-size:13px;font-weight:700;color:#6a4a2a;text-align:center;margin:0 8px 8px;line-height:1.4;white-space:pre-line';d.textContent=M.note;B.appendChild(d)}
+    M.rows.forEach(r=>{const b=document.createElement('button');b.textContent=r.t;b.disabled=!!r.off;b.onclick=()=>{r.fn&&r.fn();if(r.close){$('#gdItem').classList.remove('open');bagOpen=false}else draw()};B.appendChild(b)});
+    const c=document.createElement('button');c.textContent='✓ Done';c.onclick=()=>{$('#gdItem').classList.remove('open');bagOpen=false};B.appendChild(c)};
+  draw();$('#gdItem').classList.add('open');bagOpen=true}
+function walkThen(tx,ty,fn,r){if(Math.hypot(P.x-tx,P.y-ty)<(r||110))fn();else{autoTarget={x:clamp(tx,56,WW-56),y:clamp(ty,MINY,WH-30)};pendingFn=fn;stuck=0;hideHint()}}
+/* honey: farm beehives. fruit: farm apple trees and lake pear trees. one pick per game day */
+function hiveTap(w){FARM_X.forEach(()=>0);let i=-1;for(const d of FARM_X){i++;if(d.k!=='beehive')continue;
+    if(Math.abs(w.x-d.x)<75&&w.y>d.y-120&&w.y<d.y+26){const id='h'+i;walkThen(d.x,d.y+46,()=>{save.hv=save.hv||{};if(save.hv[id]===gDay()){toast('🐝 The hive is buzzing. Honey will be ready tomorrow morning.',2800);return}
+        save.hv[id]=gDay();const n=1+((Math.random()*2)|0);gAdd('honey',n);react('cheer');toast('🍯 Collected '+n+' wild honey!',2600)});return true}}
+  return false}
+function treeList(sc){return sc==='farm'?TREES:sc==='lake'?LAKE_TREES:[]}
+function treeTap(w,sc){const L=treeList(sc);for(let i=0;i<L.length;i++){const t=L[i],d=depth(t[1]);
+    if(Math.abs(w.x-t[0])<72*d&&w.y>t[1]-250*d&&w.y<t[1]+18){const id=sc[0]+i;walkThen(t[0],t[1]+54,()=>{save.tr=save.tr||{};if(save.tr[id]===gDay()){toast('🌳 Picked clean. New fruit grows overnight.',2600);return}
+        save.tr[id]=gDay();const k=sc==='lake'?'pear':'apple',n=1+((Math.random()*2)|0);gAdd(k,n);toast(GDS[k].e+' Picked '+n+' '+GDS[k].n.toLowerCase()+(n>1?'s':'')+'!',2400)});return true}}
+  return false}
+function gTapFarm(w){return hiveTap(w)||treeTap(w,'farm')}
+function gList(list){const t=performance.now()/1000;
+  if(scene==='farm'){let i=-1;for(const d of FARM_X){i++;if(d.k!=='beehive')continue;const id='h'+i;if((save.hv||{})[id]===gDay())continue;list.push({y:d.y+60,f:()=>mark(d.x,d.y-96,'🍯',t)})}}
+  if(scene==='farm'||scene==='lake'){const L=treeList(scene);for(let i=0;i<L.length;i++){const tt=L[i];if(Math.abs(tt[0]-P.x)>520||Math.abs(tt[1]-P.y)>520)continue;if((save.tr||{})[scene[0]+i]===gDay())continue;list.push({y:tt[1]+60,f:()=>mark(tt[0]+30,tt[1]-150*depth(tt[1]),scene==='lake'?'🍐':'🍎',t+i)})}}}
+function mark(x,y,e,t){const d=depth(y);ctx.save();ctx.translate(x,y+Math.sin(t*3)*4);ctx.scale(d,d);ctx.font='22px serif';ctx.textAlign='center';ctx.fillText(e,0,0);ctx.restore()}
+/* kitchen at Rosie's Cafe */
+const KITCHEN=[{e:'🫙',n:'Apple jam',need:{apple:2,honey:1},out:'jam'},{e:'🥯',n:'Honey buns',need:{honey:1,'c:carrot':1},out:'honeybun'},{e:'🥮',n:'Pear tart',need:{pear:2,'c:sunflower':1},out:'pear_tart'},{e:'🥧',n:'Fish pie',need:{fish:1,'c:pumpkin':1},out:'fishpie'}];
+function kHave(k){return k==='fish'?fishCount():k.startsWith('c:')?((save.farm.produce||{})[k.slice(2)]||0):gN(k)}
+const kName=(k,n)=>k==='fish'?n+' fish':k.startsWith('c:')?n+' '+CROPS[k.slice(2)].n.toLowerCase():n+' '+GDS[k].n.toLowerCase();
+function kCan(r){return Object.keys(r.need).every(k=>kHave(k)>=r.need[k])}
+function kCook(r){if(!kCan(r))return;for(const k in r.need){const n=r.need[k];if(k==='fish'){let q=n;for(const f of Object.keys(save.fish||{}).sort((a,b)=>((FISH.find(x=>x.n===a)||{v:0}).v)-((FISH.find(x=>x.n===b)||{v:0}).v))){if(!q)break;const t=Math.min(q,save.fish[f]);save.fish[f]-=t;q-=t}}else if(k.startsWith('c:'))save.farm.produce[k.slice(2)]-=n;else gTake(k,n)}
+  gAdd(r.out,1);save.craftN=(save.craftN||0)+1;persist();react('cheer');toast(GDS[r.out].e+' Made '+GDS[r.out].n.toLowerCase()+'! Worth '+GDS[r.out].p+' coins.',2800)}
+function kitchenMenu(){gMenu(()=>({title:'🍳 Rosie\'s Kitchen',note:'Cook goods into treats worth more than what went in. Sell them at the grocer or your stall, or use them for jobs.',
+  rows:KITCHEN.map(r=>({t:r.e+' '+r.n+' ('+Object.keys(r.need).map(k=>kName(k,r.need[k])).join(' + ')+')',off:!kCan(r),fn:()=>kCook(r)}))}))}
+
+/* ---------- dig spots (beach, savannah) and treasure-map jobs ---------- */
+const DIGSC=['beach','savannah'];
+function digEnsure(sc){save.dig=save.dig||{};const D=save.dig[sc];if(D&&D.d===gDay())return D.spots;const sp=[];for(let i=0;i<5;i++){const p=roamPoint(sc);sp.push({x:Math.round(p.x),y:Math.round(p.y),t:0})}save.dig[sc]={d:gDay(),spots:sp};persist();return sp}
+function clueSpots(sc){const o=[];for(const k in(save.gigs||{})){const a=save.gigs[k]&&save.gigs[k].a;if(a&&a.t==='clue'&&a.sc===sc&&!a.found)o.push(a)}return o}
+function digLoot(sc){const r=Math.random();
+  if(sc==='beach'){if(r<.5)return['shell',1+((Math.random()*2)|0)];if(r<.6)return['pearl',1];if(r<.8){const c=6+((Math.random()*9)|0);save.coins+=c;updateHud();return['coin',c]}if(r<.9)return['keep',0];return['shell',1]}
+  if(r<.34)return['clay',1];if(r<.64)return['bone',1];if(r<.9)return['mango',1+((Math.random()*2)|0)];return['keep',1]}
+function digDo(sp,sc){if(sp.t)return;sp.t=1;persist();const L=digLoot(sc);
+  if(L[0]==='coin')toast('🪙 Dug up '+L[1]+' coins!',2600);else if(L[0]==='keep')toast('✨ Dug up a keepsake: '+evKeep(sc==='savannah'),3400);else{gAdd(L[0],L[1]);toast(GDS[L[0]].e+' Dug up '+(L[1]>1?L[1]+' ':'a ')+GDS[L[0]].n.toLowerCase()+(L[1]>1?'s':'')+'!',2600)}
+  react('cheer')}
+function digTap(w){if(!DIGSC.includes(scene))return false;
+  for(const a of clueSpots(scene)){if(Math.abs(w.x-a.x)<56&&w.y>a.y-56&&w.y<a.y+24){walkThen(a.x,a.y+34,()=>{a.found=1;persist();gAdd('pearl',1);toast('🗺️ You found the buried treasure! Take the news to the beachcomber.',3600);react('cheer')});return true}}
+  for(const sp of digEnsure(scene)){if(sp.t)continue;if(Math.abs(w.x-sp.x)<52&&w.y>sp.y-52&&w.y<sp.y+24){walkThen(sp.x,sp.y+32,()=>digDo(sp,scene));return true}}
+  return false}
+function digList(list){if(!DIGSC.includes(scene))return;const t=performance.now()/1000;
+  for(const sp of digEnsure(scene)){if(sp.t)continue;list.push({y:sp.y,f:()=>drawDig(sp.x,sp.y,t,0)})}
+  for(const a of clueSpots(scene))list.push({y:a.y,f:()=>drawDig(a.x,a.y,t,1)})}
+function drawDig(x,y,t,clue){const d=depth(y);ctx.save();ctx.translate(x,y);ctx.scale(d,d);
+  ctx.fillStyle=scene==='beach'?'rgba(160,120,60,.5)':'rgba(120,70,35,.5)';ctx.beginPath();ctx.ellipse(0,0,30,10,0,0,7);ctx.fill();
+  ctx.fillStyle=scene==='beach'?'#d9bf86':'#b9774a';ctx.beginPath();ctx.ellipse(0,-3,22,8,0,0,7);ctx.fill();
+  const a=.45+.55*Math.max(0,Math.sin(t*3+x));ctx.globalAlpha=a;ctx.font='18px serif';ctx.textAlign='center';ctx.fillText(clue?'❌':'✨',Math.sin(t*2+x)*8,-14-Math.sin(t*2.4+x)*4);ctx.restore()}
 
 /* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
 save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
