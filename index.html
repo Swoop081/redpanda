@@ -1895,26 +1895,36 @@ function rollLocs(n,avoid){
   if(!out.length)out.push(n.fav&&!block.has(n.fav)?n.fav:'market');
   if(!n.own&&HOUSES.some(h=>h.id===n.id)&&Math.random()<.4)out.push('home');
   n.locs=out}
-function applyLoc(n,sc){
+const SLI={morning:0,day:1,evening:2,night:3};
+function routine(n){
   if(!n.locs)rollLocs(n);
-  const L=n.locs;n.loc=L.includes(sc)?sc:(sc==='town'&&L.includes('home')?'home':(L.find(x=>x!=='home')||'market'))}
+  if(n.rout)return n.rout;
+  const L=n.locs.filter(x=>x!=='home'),h=n.locs.includes('home')||(!n.own&&HOUSES.some(x=>x.id===n.id));
+  const o=((n.id|0)*7+3)%L.length,g=i=>L[(o+i)%L.length];
+  n.rout=[g(0),g(1),L.length>2?g(2):g(0),h?'home':g(L.length>3?3:0)];
+  return n.rout}
+function slotLoc(n){return routine(n)[SLI[slotNow()]]}
+function applyLoc(n,sc){n.loc=slotLoc(n)}
+function edgeOut(n,sc){
+  const W=sc==='main'?MSW:sc==='town'?TWW:sc==='lake'?LW:sc==='farm'?FW:sc==='market'?MW:WW;
+  n.rt={x:n.x<W/2?-60:W+60,y:n.y};n.leave=1;n.wait=0}
 function addOwnerRoamers(){
   if(addOwnerRoamers.done)return;addOwnerRoamers.done=1;
   Object.keys(OWN_DEF).forEach((k,i)=>{const d=OWN_DEF[k];if(!d.beach||!d.o)return;const o=d.o;
     Object.assign(o,{row:i%4,sub:i%2,tx:0,ty:0,path:[],face:1,blk:0,res:-1,ph:i,fav:d.sc||'beach',homeSc:d.sc||'beach',loc:d.sc||'beach'});if(!NPCS.includes(o))NPCS.push(o)})}
 let lastRoamSc=null;
 function rerollRoamers(sc){
-  addOwnerRoamers();const from=lastRoamSc;
-  for(const n of NPCS){
-    if(!n.locs||(from&&!n.locs.includes(from)&&Math.random()<.4))rollLocs(n,from?[from]:[]);
-    const was=n.loc;applyLoc(n,sc);
-    if(n.loc===sc)placeRoamer(n)}
+  addOwnerRoamers();
+  for(const n of NPCS){n.leave=0;applyLoc(n,sc);if(n.loc===sc)placeRoamer(n)}
   lastRoamSc=sc}
-let roamT=70;
+let lastRoamSlot=null;
 function roamTick(dt){
-  roamT-=dt;if(roamT>0)return;roamT=rnd(40,90);
-  const away=NPCS.filter(n=>n.loc!==scene);if(!away.length)return;
-  const n=away[(Math.random()*away.length)|0];rollLocs(n,[scene]);applyLoc(n,scene)}
+  const sl=slotNow();if(lastRoamSlot===null){lastRoamSlot=sl;return}
+  if(sl===lastRoamSlot)return;lastRoamSlot=sl;
+  for(const n of NPCS){const to=slotLoc(n);
+    if(to===scene&&n.loc!==scene){n.loc=scene;placeRoamer(n);const W=scene==='main'?MSW:scene==='town'?TWW:scene==='lake'?LW:scene==='farm'?FW:scene==='market'?MW:WW;const l=Math.random()<.5;n.x=l?-40:W+40;n.rt=null;n.wait=rnd(0,6)}
+    else if(n.loc===scene&&to!==scene){n.dest=to;edgeOut(n,scene)}
+    else if(n.loc!==scene)n.loc=to}}
 function roamUpdate(dt){
   const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='forest'?collideForest:scene==='beach'?collideBeach:scene==='city'?collideCity:scene==='savannah'?collideSav:scene==='castle'?collideCas:scene==='main'?collideMain:scene==='town'?collideTown:null;
   for(const n of NPCS){
@@ -1923,6 +1933,7 @@ function roamUpdate(dt){
     if(n.wait>0){n.wait-=dt;n.moving=false;continue}
     if(!n.rt){n.rt=roamPoint(scene,n);if(Math.random()<.35)n.wait=rnd(1,3)}
     const vx=n.rt.x-n.x,vy=n.rt.y-n.y,d=Math.hypot(vx,vy);
+    if(n.leave){n.lt=(n.lt||0)+dt;if(d<20||n.lt>40){n.leave=0;n.lt=0;n.loc=n.dest||slotLoc(n);n.rt=null;continue}}
     if(d<8){n.rt=null;n.moving=false;n.wait=rnd(2,6);if(Math.random()<.5){n.say=2.4;n.line=ambient()}continue}
     const ux=vx/d,uy=vy/d,sp=36,px=n.x,py=n.y;
     n.x+=ux*sp*dt;n.y+=uy*sp*dt*.8;
