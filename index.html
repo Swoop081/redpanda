@@ -884,13 +884,13 @@ const GOALS=[
  {id:'g_board',k:'board',n:1,e:'📋',t:'Check the notice board',r:10},
  {id:'g_plant',after:'g_buy',k:'planted',n:1,e:'🌿',t:'Plant your first crop',r:10},
  {id:'g_harv',after:'g_plant',k:'harv',n:1,e:'🧺',t:'Harvest a crop',r:15},
- {id:'g_sell',after:'g_harv',k:'sold',n:1,e:'🪙',t:'Sell a farm good at a stall',r:20,u:'scarecrow'},
+ {id:'g_sell',after:'g_harv',k:'sold',n:1,e:'🟡',t:'Sell a farm good at a stall',r:20,u:'scarecrow'},
  {id:'g_job2',after:'g_board',k:'jobs',n:2,e:'💼',t:'Finish 2 jobs',r:25,u:'bench'},
  {id:'g_meet8',after:'g_meet3',k:'friends',n:8,e:'🤝',t:'Meet 8 friends',r:30,u:'haybales'},
  {id:'g_plant4',after:'g_plant',k:'planted',n:4,e:'🌱',t:'Plant 4 crops',r:20,u:'flowerpots'},
  {id:'g_job4',after:'g_job2',k:'jobs',n:4,e:'💼',t:'Finish 4 jobs',r:35,u:'beehive'},
  {id:'g_harv8',after:'g_harv',k:'harv',n:8,e:'🧺',t:'Harvest 8 crops',r:30,u:'sprinkler'},
- {id:'g_sell10',after:'g_sell',k:'sold',n:10,e:'🪙',t:'Sell 10 farm goods',r:40,u:'wheelbarrow'},
+ {id:'g_sell10',after:'g_sell',k:'sold',n:10,e:'🟡',t:'Sell 10 farm goods',r:40,u:'wheelbarrow'},
  {id:'g_meet15',after:'g_meet8',k:'friends',n:15,e:'🤝',t:'Meet 15 friends',r:50,u:'lanternpost'},
  {id:'g_job8',after:'g_job4',k:'jobs',n:8,e:'💼',t:'Finish 8 jobs',r:60,u:'pond'},
  {id:'g_harv25',after:'g_harv8',k:'harv',n:25,e:'🧺',t:'Harvest 25 crops',r:75},
@@ -907,7 +907,7 @@ function checkGoals(){
   GOALS.forEach(g=>{
     if(save.goals.includes(g.id)||(g.after&&!save.goals.includes(g.after))||gVal(g.k)<g.n)return;
     save.goals.push(g.id);save.coins+=g.r;
-    setTimeout(()=>toast('🎯 Mission done: '+g.t+'  +'+g.r+' 🪙',3200),delay);delay+=3300;
+    setTimeout(()=>toast('🎯 Mission done: '+g.t+'  +'+g.r+' 🟡',3200),delay);delay+=3300;
     if(g.u&&!save.unlocked.includes(g.u)){save.unlocked.push(g.u);const it=FITEMS[g.u];setTimeout(()=>{toast('🎁 Unlocked: '+it.n+'! It\'s now on your farm.',3600);react('cheer')},delay);delay+=3700}
   });
   persist();updateHud();checkGoalsAgain()}
@@ -926,7 +926,7 @@ function openMark(k){const o=save.open;o[k]=1;save.st[OPENST[k]]=(save.st[OPENST
 function openMissions(){
   const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);const act=gActive().slice(0,4);
   act.forEach(g=>{const v=Math.min(g.n,gVal(g.k)),d=document.createElement('div');d.className='job';
-    d.innerHTML='<span class="e">'+g.e+'</span><span style="flex:1">'+g.t+'<br><span class="rw">🪙 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'</span><span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span></span><b>'+v+'/'+g.n+'</b>';L.appendChild(d)});
+    d.innerHTML='<span class="e">'+g.e+'</span><span style="flex:1">'+g.t+'<br><span class="rw">🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'</span><span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span></span><b>'+v+'/'+g.n+'</b>';L.appendChild(d)});
   if(!act.length){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. More coming soon!</span>';L.appendChild(d)}
   const lock=Object.keys(FITEMS).filter(k=>!save.unlocked.includes(k));
   if(save.unlocked.length||lock.length){const h=document.createElement('div');h.style.cssText='font-weight:700;margin:12px 2px 2px;color:#8a6a48';h.textContent='Farm unlocks';L.appendChild(h);
@@ -947,7 +947,7 @@ function questStep(s){
   if(q.stage===0){q.stage=1;toast('✅ '+j.pick+'  Next: deliver to '+STALLS[j.to].vn+'.',3800);persist();questTag();return true}
   if(j.need){const have=save.farm.produce[j.need.c]||0;if(have<j.need.n){toast(s.vn+' needs '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+'. You have '+have+'. Grow more on your farm!',3400);return true}save.farm.produce[j.need.c]=have-j.need.n}
   save.coins+=j.r;q.done.push(j.id);q.rep[j.from]=(q.rep[j.from]||0)+1;q.rep[j.to]=(q.rep[j.to]||0)+1;q.active=null;q.stage=0;
-  toast('✅ '+j.thanks+'  +'+j.r+' 🪙',3800);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
+  toast('✅ '+j.thanks+'  +'+j.r+' 🟡',3800);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
   setTimeout(checkGoals,1200);react('cheer');if(j.by)postFeed(j.by,'Thank you so much for helping, Helping Hand! 💛');updateHud();persist();questTag();return true
 }
 function openBoard(){
@@ -955,7 +955,7 @@ function openBoard(){
   const q=save.q,L=$('#bdList');L.innerHTML='';let n=0;
   JOBS.forEach(j=>{if(q.done.includes(j.id)||(j.req&&!q.done.includes(j.req))||(j.open&&!save.open[j.open])||(j.by&&!isFriend(j.by)))return;n++;
     const d=document.createElement('div');d.className='job';const act=q.active===j.id;
-    d.innerHTML='<span class="e">'+j.e+'</span><span>'+j.t+'<br><span class="rw">🪙 '+j.r+' coins</span></span>';
+    d.innerHTML='<span class="e">'+j.e+'</span><span>'+j.t+'<br><span class="rw">🟡 '+j.r+' coins</span></span>';
     const b=document.createElement('button');
     b.textContent=act?'Give up':'Accept';b.disabled=!act&&!!q.active;if(!act&&j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent=j.slot[0].toUpperCase()+j.slot.slice(1)}
     b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;q.stage=j.need?1:0;toast(j.need?'Job taken! Grow it on your farm.':'Job taken! '+STALLS[j.from].vn+' has what you need.',3000)}persist();questTag();closeBoard()};
@@ -1839,7 +1839,7 @@ function drawPlot(p){const d=depth(p.y);ctx.save();ctx.translate(p.x,p.y);ctx.sc
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*135,y=Math.sin(a)*34;ctx.fillStyle='#7a5532';ctx.fillRect(x-3,y-22,6,24)}
   ctx.fillStyle='#7a5532';ctx.fillRect(-4,-92,8,72);ctx.fillStyle='#f3e2b8';rr(ctx,-34,-112,68,44,10);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
   ctx.font='30px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏗️',0,-90);ctx.restore()}
-function openProject(p){const L=$('#pjList');L.innerHTML='';$('#pjT').textContent=p.n;$('#pjN').textContent='You have 🪙 '+save.coins+' · pick a centrepiece';
+function openProject(p){const L=$('#pjList');L.innerHTML='';$('#pjT').textContent=p.n;$('#pjN').textContent='You have 🟡 '+save.coins+' · pick a centrepiece';
   p.designs.forEach(g=>{const can=save.coins>=g.c,b=document.createElement('button');b.className='it'+(can?'':' no');
     b.innerHTML='<img src="assets/b_'+g.k+'.webp"><b>'+g.n+'</b><span class="pr"><i class="coin"></i>'+g.c+'</span>';
     b.onclick=()=>{if(save.coins<g.c){toast('Not enough coins yet!');return}
@@ -1911,13 +1911,13 @@ function cafeCook(r){
 const FUR_OK=(()=>{try{return 'filter' in CanvasRenderingContext2D.prototype}catch(e){return false}})();
 const FURS=[{n:'Classic',f:'',p:0},{n:'Berry',f:'hue-rotate(250deg) saturate(1.1)',p:25},{n:'Mint',f:'hue-rotate(95deg)',p:25},{n:'Sky',f:'hue-rotate(175deg)',p:25},{n:'Cherry',f:'hue-rotate(-25deg) saturate(1.25)',p:25},{n:'Snowy',f:'saturate(.2) brightness(1.45)',p:40}];
 const furOwned=f=>f.p===0||(save.furs||[]).includes(f.n);
-const furLabel=f=>(save.fur||'Classic')===f.n?'✓ '+f.n:furOwned(f)?f.n:f.n+' 🪙'+f.p;
+const furLabel=f=>(save.fur||'Classic')===f.n?'✓ '+f.n:furOwned(f)?f.n:f.n+' 🟡'+f.p;
 function furPick(f){
   if(!furOwned(f)){if(save.coins<f.p)return 'You need '+f.p+' coins for '+f.n+'.';save.coins-=f.p;(save.furs=save.furs||[]).push(f.n);updateHud()}
   save.fur=f.n;persist();return f.n+' looks lovely on you!'}
 const WALLS=[{n:'Warm',f:'',p:0},{n:'Sky',f:'hue-rotate(165deg)',p:20},{n:'Mint',f:'hue-rotate(95deg)',p:20},{n:'Rose',f:'hue-rotate(-45deg) saturate(1.3)',p:20},{n:'Lilac',f:'hue-rotate(230deg)',p:20}];
 const wallOwned=w=>w.p===0||(save.walls||[]).includes(w.n);
-const wallLabel=w=>(save.wall||'Warm')===w.n?'✓ '+w.n:wallOwned(w)?w.n:w.n+' 🪙'+w.p;
+const wallLabel=w=>(save.wall||'Warm')===w.n?'✓ '+w.n:wallOwned(w)?w.n:w.n+' 🟡'+w.p;
 function applyWall(){const w=WALLS.find(x=>x.n===(save.wall||'Warm'))||WALLS[0],im=document.getElementById('hmRoom');if(im)im.style.filter=w.f||''}
 function wallPick(w){
   if(!wallOwned(w)){if(save.coins<w.p)return 'You need '+w.p+' coins for '+w.n+' paint.';save.coins-=w.p;(save.walls=save.walls||[]).push(w.n);updateHud()}
@@ -2054,7 +2054,7 @@ const hPts=id=>(save.heart&&save.heart[id])||0;
 const hearts=id=>HT.filter(x=>hPts(id)>=x).length;
 function addHeart(id,n){const b=hearts(id);save.heart[id]=hPts(id)+n;const a=hearts(id);
   if(a>b){const c=contact(id);let bonus=0;if(b<3&&a>=3)bonus+=30;if(b<5&&a>=5)bonus+=100;if(bonus)save.coins+=bonus;
-    toast('💖 '+(c?c.name:'Friend')+' is now '+a+' heart'+(a>1?'s':'')+(bonus?'! +'+bonus+' 🪙':'!'));updateHud()}
+    toast('💖 '+(c?c.name:'Friend')+' is now '+a+' heart'+(a>1?'s':'')+(bonus?'! +'+bonus+' 🟡':'!'));updateHud()}
   persist()}
 const errActive=()=>Object.keys(save.err||{});
 const errLeft=e=>Math.max(0,Math.ceil((e.t0+e.m*60000-Date.now())/1000));
@@ -2080,7 +2080,7 @@ function renderFriend(B){
     if(l===0){bx.innerHTML='<p>✅ '+c.name+' is back from the errand!</p>';const b=document.createElement('button');b.className='go';b.textContent='🎁 Collect '+Math.round(e.pay*(1+.1*hn))+' coins';b.onclick=()=>{errCollect(c.id);renderPhone()};bx.appendChild(b)}
     else{const E=ERR.find(x=>x.k===e.k);bx.innerHTML='<p>'+(E?E.e:'🚶')+' Out on '+(E?E.t:'an errand')+'…</p><p class="cd">Back in '+fmtE(l)+'</p>'}}
   else{bx.innerHTML='<p>Send '+c.name+' on an errand to earn coins while you play (or while you\'re away!).</p>';
-    ERR.forEach(E=>{const b=document.createElement('button');const pay=Math.round(E.pay*(1+.1*hn));b.innerHTML=E.e+' '+(E.m>=60?E.m/60+' hr':E.m+' min')+' · '+E.t+'<span>+'+pay+' 🪙</span>';b.onclick=()=>{if(errStart(c.id,E.k))renderPhone()};bx.appendChild(b)})}
+    ERR.forEach(E=>{const b=document.createElement('button');const pay=Math.round(E.pay*(1+.1*hn));b.innerHTML=E.e+' '+(E.m>=60?E.m/60+' hr':E.m+' min')+' · '+E.t+'<span>+'+pay+' 🟡</span>';b.onclick=()=>{if(errStart(c.id,E.k))renderPhone()};bx.appendChild(b)})}
   const dm=document.createElement('button');dm.className='alt';const done=save.heartDay[c.id]===todayStr();dm.textContent=done?'💌 Messaged today ✓':'💌 Send a message (+1 point)';dm.disabled=done;
   dm.onclick=()=>{save.heartDay[c.id]=todayStr();addHeart(c.id,1);renderPhone()};B.appendChild(dm)}
 function renderAlbum(B){
@@ -2088,7 +2088,7 @@ function renderAlbum(B){
   const dex=Object.assign({},save.fishDex||{});for(const k in(save.fish||{}))dex[k]=1;save.fishDex=dex;
   const fl=FISH.filter(f=>f.n!=='Old Boot'),got=fl.filter(f=>dex[f.n]).length;
   const sec=(t,x)=>{const h=document.createElement('div');h.style.cssText='font-weight:800;margin:4px 0 8px';h.textContent=t;B.appendChild(h);const g=document.createElement('div');g.className='fgrid';B.appendChild(g);return g};
-  const claim=(g,key,ok,pay,label)=>{if(save.alb[key]){const d=document.createElement('div');d.className='alb';d.textContent='✅ '+label+' reward claimed';g.after(d)}else if(ok){const b=document.createElement('button');b.className='go';b.textContent='🎁 Claim '+pay+' coins: '+label;b.onclick=()=>{save.alb[key]=1;save.coins+=pay;persist();updateHud();toast('📖 Album reward! +'+pay+' 🪙');renderPhone()};g.after(b)}};
+  const claim=(g,key,ok,pay,label)=>{if(save.alb[key]){const d=document.createElement('div');d.className='alb';d.textContent='✅ '+label+' reward claimed';g.after(d)}else if(ok){const b=document.createElement('button');b.className='go';b.textContent='🎁 Claim '+pay+' coins: '+label;b.onclick=()=>{save.alb[key]=1;save.coins+=pay;persist();updateHud();toast('📖 Album reward! +'+pay+' 🟡');renderPhone()};g.after(b)}};
   let g=sec('🎣 Fish caught: '+got+' of '+fl.length);
   fl.concat(FISH.filter(f=>f.n==='Old Boot')).forEach(f=>{const d=document.createElement('div'),k=dex[f.n];d.className='fc'+(k?'':' sil');d.innerHTML='<div class="av">'+(k?f.e:'🐟')+'</div>'+(k?f.n:'???')+'<small>'+(k?'Worth '+f.v:'Not caught yet')+'</small>';g.appendChild(d)});
   claim(g,'fish',got===fl.length,100,'Catch every fish');
@@ -2096,7 +2096,7 @@ function renderAlbum(B){
   CONTACTS.filter(c=>isFriend(c.id)).slice(0,60).forEach(c=>{const d=document.createElement('div');d.className='fc';const hn=hearts(c.id);d.innerHTML='<div class="av">'+avImg(c.id,c.e,56)+'</div>'+c.name+'<small>'+'❤️'.repeat(hn)+'🤍'.repeat(5-hn)+'</small>';g.appendChild(d)});
   const best=CONTACTS.filter(c=>hearts(c.id)>=5).length;
   const bh=document.createElement('div');bh.className='alb';bh.textContent='💖 Best friends (5 hearts): '+best+' of 3 needed';B.appendChild(bh);
-  if(!save.alb.best&&best>=3){const b=document.createElement('button');b.className='go';b.textContent='🎁 Claim 45 coins: 3 best friends';b.onclick=()=>{save.alb.best=1;save.coins+=45;persist();updateHud();toast('📖 Album reward! +150 🪙');renderPhone()};B.appendChild(b)}else if(save.alb.best)bh.textContent='✅ 3 best friends reward claimed';
+  if(!save.alb.best&&best>=3){const b=document.createElement('button');b.className='go';b.textContent='🎁 Claim 45 coins: 3 best friends';b.onclick=()=>{save.alb.best=1;save.coins+=45;persist();updateHud();toast('📖 Album reward! +150 🟡');renderPhone()};B.appendChild(b)}else if(save.alb.best)bh.textContent='✅ 3 best friends reward claimed';
   const eh=document.createElement('div');eh.className='alb';eh.textContent='🚶 Errands finished: '+(save.st.errands||0);B.appendChild(eh)}
 setInterval(()=>{if(phTab==='friends'&&phSel&&$('#phone').classList.contains('open'))renderPhone();
   errActive().forEach(id=>{const e=save.err[id];if(errReady(id)&&!e.n){e.n=1;persist();const c=contact(id);toast('🚶 '+(c?c.name:'A friend')+' is back from an errand!');badge()}})},1000);
@@ -2119,7 +2119,7 @@ function renderPhone(){
       const c=p.who==='me'?{id:'me',e:'🐼',name:'You (Helping Hand)'}:contact(p.who);
       d.innerHTML='<div class="who"><span style="display:inline-block;width:38px;margin-right:8px">'+avImg(c.id,c.e,38)+'</span>'+c.name+'</div>'+p.text.replace(/</g,'&lt;');
       if(p.job){const q=save.q,j=jobById(p.job),b=document.createElement('button');b.className='pbtn';
-        if(q.done.includes(p.job)){b.textContent='✓ Done';b.disabled=true}else if(q.active===p.job){b.textContent='In progress…';b.disabled=true}else{b.textContent='Accept · 🪙 '+j.r;b.disabled=!!q.active;if(q.active)b.textContent='Finish your current job first';if(j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent='Available in the '+j.slot}b.onclick=()=>acceptJob(p.job)}
+        if(q.done.includes(p.job)){b.textContent='✓ Done';b.disabled=true}else if(q.active===p.job){b.textContent='In progress…';b.disabled=true}else{b.textContent='Accept · 🟡 '+j.r;b.disabled=!!q.active;if(q.active)b.textContent='Finish your current job first';if(j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent='Available in the '+j.slot}b.onclick=()=>acceptJob(p.job)}
         d.appendChild(b)}
       B.appendChild(d)});
     save.ph.unread=0;persist();badge();
@@ -2195,7 +2195,7 @@ function openChipShop(keys){
     b.innerHTML='<img src="'+furnSrc(k,0)[0]+'"><b>'+F.n+'</b>'+(pr?'<span class="pr"><i class="coin"></i>'+pr+'</span>':'<span class="pr">🎁 FREE</span>')+(h.inv[k]>0?'<small>you have '+h.inv[k]+' to place</small>':'');
     b.onclick=()=>{if(save.coins<pr){toast('Not enough coins yet!');return}
       save.coins-=pr;h.inv[k]=(h.inv[k]||0)+1;persist();updateHud();toast('Sent to your house! Tap your door to place the '+F.n+'.',3200);openChipShop(keys)};L.appendChild(b)});
-  $('#csNote').textContent='You have 🪙 '+save.coins+' · delivered to your house';
+  $('#csNote').textContent='You have 🟡 '+save.coins+' · delivered to your house';
   $('#chipShop').classList.add('open');
 }
 $('#csClose').onclick=()=>$('#chipShop').classList.remove('open');
@@ -2593,7 +2593,7 @@ function openGarden(keys){
     b.onclick=()=>{if(save.coins<pr){toast('Not enough coins yet!');return}save.coins-=pr;updateHud();
       if(onFarm){gdPlace(k);closeGarden();toast('Bought the '+GD[k][0]+'! Tap it any time to move it.',3200)}
       else{g.inv[k]=(g.inv[k]||0)+1;persist();toast('Delivered to your farm!',2400);openGarden(keys)}};L.appendChild(b)});
-  $('#gdNote').textContent='You have 🪙 '+save.coins+(onFarm?' · placed where you stand':' · delivered to your farm');
+  $('#gdNote').textContent='You have 🟡 '+save.coins+(onFarm?' · placed where you stand':' · delivered to your farm');
   $('#gdSheet').classList.add('open');bagOpen=true;
 }
 function closeGarden(){$('#gdSheet').classList.remove('open');if(!$('#talk').classList.contains('open')&&!$('#bag').classList.contains('open')&&!$('#phone').classList.contains('open'))bagOpen=false;gdBadge()}
@@ -2633,7 +2633,7 @@ function tollAsk(sc){
   const hold=n.wait;openTalk(n);const say=t=>{$('#tkSay').textContent=t};
   say(T.lines[0]);const O=$('#tkOpts');O.innerHTML='';
   const add=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>f(b);O.appendChild(b);return b};
-  const pay=add('🪙 Pay '+T.cost,()=>{if(save.coins<T.cost){say('You need '+(T.cost-save.coins)+' more coins. Sell some crops or fish and come back!');return}
+  const pay=add('🟡 Pay '+T.cost,()=>{if(save.coins<T.cost){say('You need '+(T.cost-save.coins)+' more coins. Sell some crops or fish and come back!');return}
     save.coins-=T.cost;save.toll=save.toll||{};save.toll[sc]=1;persist();updateHud();closeTalk();toast('✅ '+T.name+' unlocked!',2400);react&&react('cheer')});
   if(save.coins<T.cost)pay.className='no';
   add('🤔 Not yet',()=>{say('No rush. Come back when you are ready.');setTimeout(closeTalk,900)},'bye');
@@ -2769,7 +2769,7 @@ const RM={main:{n:'Main room',e:'🛋️'},bed:{n:'Bedroom',e:'🛏️',cost:80,
 const HTIER=[{n:'Cottage',max:2,w:400,h:399},{n:'Farmhouse',max:4,w:470,h:411,cost:600,need:{pumpkin:4,sunflower:4},ask:'Main Street Square must be finished first.'},{n:'Big house',max:6,w:600,h:357,cost:1400,need:{pumpkin:6,carrot:6,sunflower:6}}];
 function farmHouseImg(){const t=hEnsure().tier;return t===0?IMG.house:IMG['h_'+(t===1?'farmhouse':'bighouse')]}
 function applyHouseTier(){const T=HTIER[hEnsure().tier];HOUSE.w=T.w;HOUSE.h=T.h;if(typeof FARM_COLL!=='undefined'){const c=FARM_COLL[0];c.x0=HOUSE.x-T.w*.45;c.x1=HOUSE.x+T.w*.45;c.y0=HOUSE.y-T.h*.4}}
-const tierNeed=t=>HTIER[t].cost+'🪙 + '+Object.keys(HTIER[t].need).map(k=>HTIER[t].need[k]+CROPS[k].e).join(' ');
+const tierNeed=t=>HTIER[t].cost+'🟡 + '+Object.keys(HTIER[t].need).map(k=>HTIER[t].need[k]+CROPS[k].e).join(' ');
 function hUpgrade(say){const h=hEnsure(),t=h.tier+1,T=HTIER[t];if(!T)return say('Your house is as big as they come!');
   if(t===1&&!pEnsure().done.sq)return say('The town needs its square first. Finish the Mayor\'s project and then I\'ll build you the farmhouse.');
   if(h.rooms.length<HTIER[h.tier].max)return say('Fill up your current rooms first! Then we\'ll talk bigger.');
@@ -2792,7 +2792,7 @@ function hBuildRoom(t,say){const h=hEnsure(),R=RM[t];
   if(save.coins<R.cost)return say('I need '+R.cost+' coins for the '+R.n.toLowerCase()+' build.');
   for(const c in R.need)if((save.farm.produce[c]||0)<R.need[c])return say('Bring me '+Object.keys(R.need).map(k=>R.need[k]+' '+CROPS[k].n.toLowerCase()).join(' and ')+' from your farm and I\'ll get started!');
   save.coins-=R.cost;for(const c in R.need)save.farm.produce[c]-=R.need[c];h.rooms.push({t,items:[]});persist();updateHud();say('All built! Your new '+R.n.toLowerCase()+' is ready. Everything you own stays with you.');return 1}
-const roomNeed=t=>RM[t].cost+'🪙 + '+Object.keys(RM[t].need).map(k=>RM[t].need[k]+CROPS[k].e).join(' ');
+const roomNeed=t=>RM[t].cost+'🟡 + '+Object.keys(RM[t].need).map(k=>RM[t].need[k]+CROPS[k].e).join(' ');
 function openHome(){hEnsure();homeOpen=true;bagOpen=true;hSel=-1;renderHome();$('#home').classList.add('open');autoTarget=null}
 function closeHome(){homeOpen=false;bagOpen=false;$('#home').classList.remove('open');$('#hmPick').classList.remove('open')}
 function hClamp(it){const F=FURN[it.k];
@@ -2843,7 +2843,7 @@ function openShop(){
     b.innerHTML='<img src="'+furnSrc(k,0)[0]+'"><b>'+F.n+'</b>'+(pr?'<span class="pr"><i class="coin"></i>'+pr+'</span>':'<span class="pr">🎁 FREE</span>')+(F.rm?'<small>'+whereTxt(k)+'</small>':'');
     b.onclick=()=>{if(!can){toast('Not enough coins yet!');return}
       save.coins-=pr;if(!fitsHere(k)){h.inv[k]=(h.inv[k]||0)+1;persist();updateHud();toast('Bought! The '+F.n+' is in storage. It belongs in your '+whereTxt(k)+'.',3600);openShop();return}placeNew(k);persist();$('#hmPick').classList.remove('open');renderHome();toast((pr?'Bought ':'Got your ')+F.n+'! Drag it where you like, tap it to rotate or recolour.',3400)};L.appendChild(b)});
-  $('#hpNote').textContent='You have 🪙 '+save.coins+' · drag pieces to place, tap to rotate';
+  $('#hpNote').textContent='You have 🟡 '+save.coins+' · drag pieces to place, tap to rotate';
   $('#hmPick').classList.add('open');
 }
 $('#hmBack').onclick=closeHome;$('#hpClose').onclick=()=>$('#hmPick').classList.remove('open');
@@ -3263,7 +3263,7 @@ function xmTalk(n,c,add,say){if(!xmOn())return;const X=XM();
 save.ev=save.ev||{next:0,active:null,keep:[],mush:{},mv:{day:'',hunt:null,done:0}};
 try{const _e=JSON.parse(localStorage.getItem('rp_market')||'null');if(_e&&_e.ev)save.ev=_e.ev}catch(e){}
 const EV=()=>save.ev;
-const KEEP=[['🍀','Lucky clover'],['🪶','Rainbow feather'],['🐚','Singing shell'],['🔔','Tiny silver bell'],['🪨','Heart-shaped pebble'],['🧵','Golden thread'],['🕯️','Everlasting candle'],['🗝️','Brass key'],['🎐','Glass chime'],['🍯','Star honey'],['🪙','Old coin'],['🌟','Fallen star'],['🥭','Wild mango'],['🦴','Sun-bleached bone'],['🏺','Clay water pot'],['🌅','Sunset stone']];
+const KEEP=[['🍀','Lucky clover'],['🪶','Rainbow feather'],['🐚','Singing shell'],['🔔','Tiny silver bell'],['🪨','Heart-shaped pebble'],['🧵','Golden thread'],['🕯️','Everlasting candle'],['🗝️','Brass key'],['🎐','Glass chime'],['🍯','Star honey'],['🟡','Old coin'],['🌟','Fallen star'],['🥭','Wild mango'],['🦴','Sun-bleached bone'],['🏺','Clay water pot'],['🌅','Sunset stone']];
 const KEEPX=new Set(['Wild mango','Sun-bleached bone','Clay water pot','Sunset stone']);
 const MCOL=[['red','#d9423a'],['purple','#8c4bd1'],['yellow','#f2c230'],['blue','#3f8fe0'],['green','#4bb36a']];
 const LOST=[['👓','glasses'],['🧣','scarf'],['🔑','house key'],['🎩','hat'],['📖','notebook'],['💼','satchel'],['☂️','umbrella']];
@@ -3569,7 +3569,7 @@ function digLoot(sc){const r=Math.random();
   if(sc==='beach'){if(r<.5)return['shell',1+((Math.random()*2)|0)];if(r<.6)return['pearl',1];if(r<.8){const c=6+((Math.random()*9)|0);save.coins+=c;updateHud();return['coin',c]}if(r<.9)return['keep',0];return['shell',1]}
   if(r<.34)return['clay',1];if(r<.64)return['bone',1];if(r<.9)return['mango',1+((Math.random()*2)|0)];return['keep',1]}
 function digDo(sp,sc){if(sp.t)return;sp.t=1;persist();const L=digLoot(sc);
-  if(L[0]==='coin')toast('🪙 Dug up '+L[1]+' coins!',2600);else if(L[0]==='keep')toast('✨ Dug up a keepsake: '+evKeep(sc==='savannah'),3400);else{gAdd(L[0],L[1]);toast(GDS[L[0]].e+' Dug up '+(L[1]>1?L[1]+' ':'a ')+GDS[L[0]].n.toLowerCase()+(L[1]>1?'s':'')+'!',2600)}
+  if(L[0]==='coin')toast('🟡 Dug up '+L[1]+' coins!',2600);else if(L[0]==='keep')toast('✨ Dug up a keepsake: '+evKeep(sc==='savannah'),3400);else{gAdd(L[0],L[1]);toast(GDS[L[0]].e+' Dug up '+(L[1]>1?L[1]+' ':'a ')+GDS[L[0]].n.toLowerCase()+(L[1]>1?'s':'')+'!',2600)}
   react('cheer')}
 function digTap(w){if(!DIGSC.includes(scene))return false;
   for(const a of clueSpots(scene)){if(Math.abs(w.x-a.x)<56&&w.y>a.y-56&&w.y<a.y+24){walkThen(a.x,a.y+34,()=>{a.found=1;persist();gAdd('pearl',1);toast('🗺️ You found the buried treasure! Take the news to the beachcomber.',3600);react('cheer')});return true}}
@@ -3602,7 +3602,7 @@ function vfGive(p,n){n=Math.min(n,p.goal-vfAmt(p.id),save.coins);if(n<=0)return;
 let vfSel=null;
 function vfMenu(){gMenu(()=>{const rows=[];
   if(vfSel){const p=VFP.find(x=>x.id===vfSel),left=p.goal-vfAmt(p.id);
-    [10,25,50].forEach(n=>rows.push({t:'🪙 Give '+n,off:save.coins<1||left<=0,fn:()=>vfGive(p,n)}));
+    [10,25,50].forEach(n=>rows.push({t:'🟡 Give '+n,off:save.coins<1||left<=0,fn:()=>vfGive(p,n)}));
     rows.push({t:'← Back to the board',fn:()=>{vfSel=null}});
     return{title:p.e+' '+p.n,note:vfAmt(p.id)+' / '+p.goal+' coins raised\n'+(vfDone(p.id)?'Finished! Go and enjoy it in '+SCN[p.sc]+'.':'Unlocks: '+p.items.map(i=>(GD[i.k]?GD[i.k][0]:i.k)).join(', ')+' in '+SCN[p.sc]+'.')+'\nYou have '+save.coins+' coins.',rows}}
   VFP.forEach(p=>rows.push({t:p.e+' '+p.n+(vfDone(p.id)?'  ✅':'  '+Math.round(vfAmt(p.id)/p.goal*100)+'%'),fn:()=>{vfSel=p.id}}));
@@ -3667,9 +3667,9 @@ function storyVisit(sc){for(const id in(save.story||{})){const a=save.story[id].
 
 /* ---------- Finn's tackle shop ---------- */
 function tackleMenu(){gMenu(()=>{const L=rodL(),nx=RODS[L+1],rows=[];
-  rows.push(nx?{t:'⬆️ '+nx.n+' ('+nx.p+' 🪙)',off:save.coins<nx.p,fn:()=>{if(save.coins>=nx.p){save.coins-=nx.p;save.rod=L+1;persist();updateHud();toast('🎣 New rod: '+nx.n+'!',2400)}}}:{t:'🏆 Best rod owned',off:true});
-  rows.push({t:'🪱 5 worms (20 🪙)',off:save.coins<20,fn:()=>{if(save.coins>=20){save.coins-=20;gAdd('worm',5);updateHud()}}});
-  rows.push({t:'🪰 3 glow flies (36 🪙)',off:save.coins<36,fn:()=>{if(save.coins>=36){save.coins-=36;gAdd('fly',3);updateHud()}}});
+  rows.push(nx?{t:'⬆️ '+nx.n+' ('+nx.p+' 🟡)',off:save.coins<nx.p,fn:()=>{if(save.coins>=nx.p){save.coins-=nx.p;save.rod=L+1;persist();updateHud();toast('🎣 New rod: '+nx.n+'!',2400)}}}:{t:'🏆 Best rod owned',off:true});
+  rows.push({t:'🪱 5 worms (20 🟡)',off:save.coins<20,fn:()=>{if(save.coins>=20){save.coins-=20;gAdd('worm',5);updateHud()}}});
+  rows.push({t:'🪰 3 glow flies (36 🟡)',off:save.coins<36,fn:()=>{if(save.coins>=36){save.coins-=36;gAdd('fly',3);updateHud()}}});
   return{title:'🦦 Finn\'s Tackle',note:'Rod: '+RODS[L].n+' (bigger green zone, quicker bites)\nWorms: bites come faster.  Glow flies: rarer fish!\nYou have '+gN('worm')+' worms, '+gN('fly')+' flies.  Coins: '+save.coins,rows}})}
 /* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
 save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
@@ -3728,7 +3728,7 @@ function rRadar(B){pxHead(B,'📡','Radar','What is going on around the village'
 /* ---- Wallet ---- */
 let pxLastC=null;setInterval(()=>{if(!save.started)return;if(pxLastC!=null&&save.coins!==pxLastC){const d=save.coins-pxLastC,k=todayStr(),L=save.px.led[k]=save.px.led[k]||{i:0,o:0};if(d>0)L.i+=d;else L.o-=d;const ks=Object.keys(save.px.led);if(ks.length>7)delete save.px.led[ks[0]]}pxLastC=save.coins},600);
 function rWal(B){pxHead(B,'👛','Wallet','Your coins at a glance');const L=save.px.led[todayStr()]||{i:0,o:0},bank=(save.bank&&save.bank.bal)||0;
-  B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">🪙 '+save.coins+'</div><div style="display:flex;justify-content:space-around;margin-top:8px;font-weight:800"><span style="color:#2f6b4a">▲ '+L.i+' earned</span><span style="color:#b94d26">▼ '+L.o+' spent</span></div>'+(bank?'<div style="text-align:center;margin-top:6px;font-weight:700">🏦 Bank: '+bank+'</div>':'')));
+  B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">🟡 '+save.coins+'</div><div style="display:flex;justify-content:space-around;margin-top:8px;font-weight:800"><span style="color:#2f6b4a">▲ '+L.i+' earned</span><span style="color:#b94d26">▼ '+L.o+' spent</span></div>'+(bank?'<div style="text-align:center;margin-top:6px;font-weight:700">🏦 Bank: '+bank+'</div>':'')));
   {const nx=Object.values(FURN).filter(f=>f.p>save.coins).sort((x,y)=>x.p-y.p)[0];
   if(nx){const p=Math.min(1,save.coins/nx.p);B.appendChild(pxCard('<b>🎯 Next treat: '+nx.n+'</b><br>'+save.coins+' / '+nx.p+' coins<div style="height:12px;border-radius:6px;background:#e8dcc0;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+(p*100)+'%;background:#e8693a"></div></div>'))}
   else B.appendChild(pxCard('<b>🎯 You can afford every furniture item!</b>'))}
@@ -3749,7 +3749,7 @@ setInterval(()=>{if(save.started)persist()},20000);
 const STEPM=[[1000,6],[5000,15],[10000,30],[25000,75],[50000,150]];
 function rSteps(B){const s=Math.floor(save.px.steps);pxHead(B,'👣','Steps','Distance walked as the Helping Hand');
   B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">'+s.toLocaleString()+' steps</div><div style="text-align:center;font-weight:700">about '+(s*.0007).toFixed(1)+' km</div>'));
-  STEPM.forEach((m,i)=>{const ok=s>=m[0],got=save.px.claim>i;const d=pxCard('<b>'+m[0].toLocaleString()+' steps</b> · 🪙 '+m[1]);d.appendChild(pxBtn(got?'✓ Claimed':ok?'Claim reward':'Keep walking…',()=>{if(save.px.claim!==i)return;save.px.claim=i+1;save.coins+=m[1];persist();updateHud();react('cheer');toast('👣 +'+m[1]+' coins!',2600);renderPhone()},got||!ok||save.px.claim!==i));B.appendChild(d)})}
+  STEPM.forEach((m,i)=>{const ok=s>=m[0],got=save.px.claim>i;const d=pxCard('<b>'+m[0].toLocaleString()+' steps</b> · 🟡 '+m[1]);d.appendChild(pxBtn(got?'✓ Claimed':ok?'Claim reward':'Keep walking…',()=>{if(save.px.claim!==i)return;save.px.claim=i+1;save.coins+=m[1];persist();updateHud();react('cheer');toast('👣 +'+m[1]+' coins!',2600);renderPhone()},got||!ok||save.px.claim!==i));B.appendChild(d)})}
 /* ---- Themes and camera frames ---- */
 const THEMES=[{id:'sunset',n:'Sunset',g:'linear-gradient(160deg,#f1a566,#c9633f 55%,#7a3b2a)',u:()=>true,h:'Starter'},
  {id:'meadow',n:'Meadow',g:'linear-gradient(160deg,#a9d890,#4f9a63 55%,#2c5e45)',u:()=>save.px.steps>=1000,h:'Walk 1,000 steps'},
