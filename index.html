@@ -3266,7 +3266,7 @@ const EV=()=>save.ev;
 const KEEP=[['🍀','Lucky clover'],['🪶','Rainbow feather'],['🐚','Singing shell'],['🔔','Tiny silver bell'],['🪨','Heart-shaped pebble'],['🧵','Golden thread'],['🕯️','Everlasting candle'],['🗝️','Brass key'],['🎐','Glass chime'],['🍯','Star honey'],['🪙','Old coin'],['🌟','Fallen star'],['🥭','Wild mango'],['🦴','Sun-bleached bone'],['🏺','Clay water pot'],['🌅','Sunset stone']];
 const KEEPX=new Set(['Wild mango','Sun-bleached bone','Clay water pot','Sunset stone']);
 const MCOL=[['red','#d9423a'],['purple','#8c4bd1'],['yellow','#f2c230'],['blue','#3f8fe0'],['green','#4bb36a']];
-const LOST=[['👓','glasses'],['🧣','scarf'],['🔑','house key'],['🧸','teddy bear'],['🧢','cap'],['📖','diary'],['🎒','school bag']];
+const LOST=[['👓','glasses'],['🧣','scarf'],['🔑','house key'],['🎩','hat'],['📖','notebook'],['💼','satchel'],['☂️','umbrella']];
 const MV={x:950,y:1330};
 const dayHash=()=>[...todayStr()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
 const mvHere=()=>{const m=EV().mv;return !!m.hunt||(m.doneDay!==todayStr()&&dayHash()%10<7)};
