@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
+window.GAME_V='31';
+(function(){
+  var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
+  try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
+  function done(t){de.className=de.className.replace(/\s*chk\b/,'');var el=document.getElementById('verTag');if(el)el.textContent=t||('v'+V)}
+  function ready(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f)}
+  var fin=false;function end(t){if(fin)return;fin=true;ready(function(){done(t)})}
+  ready(function(){var el=document.getElementById('verTag');if(el)el.textContent='Checking for updates…'});
+  setTimeout(function(){end('v'+V)},3500);
+  try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var n=String(j&&j.v||'');
+    if(n&&n!==V){var k='rp_try';if(sessionStorage.getItem(k)!==n){sessionStorage.setItem(k,n);ready(function(){var el=document.getElementById('verTag');if(el)el.textContent='Updating to v'+n+'…'});location.replace(location.pathname+'?v='+n);return}}
+    end('v'+V)}).catch(function(){end('v'+V)})}catch(e){end('v'+V)}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>The Helpful Red Panda</title>
 <meta property="og:type" content="website">
@@ -355,6 +372,7 @@
   #intro h1 span,#loading h1 span{color:#fff3d6}#intro h1 b,#loading h1 b{color:#ffb534}
   #intro p{margin:0 0 18px;font-size:18px;font-weight:700;color:#f6dcb4;position:relative}
   #playBtn{position:relative;border:0;border-radius:14px;background:linear-gradient(#ff8a52,#e8693a);color:#fff;font-family:inherit;font-weight:900;font-size:30px;padding:16px 64px;box-shadow:0 6px 0 #b94a22,0 10px 24px rgba(0,0,0,.4);cursor:pointer}
+  html.chk #introBtns{opacity:.35;pointer-events:none}
   #introBtns{position:relative;display:flex;flex-direction:column;gap:12px;align-items:center}
   #newBtn{border:0;border-radius:14px;background:#fff8e8;color:#3b2314;font-family:inherit;font-weight:900;font-size:20px;padding:10px 40px;box-shadow:0 4px 0 #b9a27a;display:none}
   #newBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9a27a}
@@ -474,7 +492,7 @@
     <video id="iv1" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro1.mp4" type="video/mp4"><source src="assets/intro1.webm" type="video/webm"></video>
     <video id="iv2" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro2.mp4" type="video/mp4"><source src="assets/intro2.webm" type="video/webm"></video>
     <h1><span>The Helpful</span><br><b>Red Panda</b></h1><p>Odd jobs for everyone</p>
-    <div id="introBtns"><button id="playBtn">Play</button><button id="newBtn">New Game</button></div><small>Hold &amp; drag to walk</small></div>
+    <div id="introBtns"><button id="playBtn">Play</button><button id="newBtn">New Game</button></div><small>Hold &amp; drag to walk</small><small id="verTag" style="opacity:.7;margin-top:2px"></small></div>
   <div id="pjSheet" class="sheet"><div class="hd"><span class="big">🏗️</span><div><b id="pjT"></b><small id="pjN"></small></div><button class="x" id="pjClose">✕</button></div><div id="pjList"></div></div>
   <div id="gdSheet" class="sheet"><div class="hd"><span class="big">🌿</span><div><b>Garden decor</b><small id="gdNote"></small></div><button class="x" id="gdClose">✕</button></div><div id="gdList"></div></div>
   <div id="gdItem" class="sheet"><div id="gdName"></div><div id="gdBtns"></div></div>
