@@ -60,6 +60,23 @@
   #quest::after{content:"Today's job";position:absolute;top:10px;left:16px;font-size:12px;font-weight:700;color:#e8683a}
   #hint{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:#fffaec;color:#3b2314;border:3px solid #3b2314;border-radius:20px;box-shadow:0 4px 0 rgba(59,35,20,.3);padding:10px 18px;font-size:16px;font-weight:600;white-space:normal;text-align:center;width:max-content;max-width:84%;transition:opacity .6s;pointer-events:none}
   #phoneBtn i{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#ff5a4a;border:2px solid #fff;display:none}
+
+  #win{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(40,22,10,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+  #win.on{opacity:1;pointer-events:auto}
+  #win .wc{position:relative;width:min(86vw,340px);background:radial-gradient(circle at 25% 20%,#fffdf2,#fbeec9);border:4px solid #3b2314;border-radius:26px;box-shadow:0 8px 0 rgba(59,35,20,.4);padding:26px 18px 20px;text-align:center;color:#3b2314;transform:scale(.6) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.6,.4,1);font-family:inherit}
+  #win.on .wc{transform:scale(1) rotate(0)}
+  #win .wb{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-2deg);background:#e8683a;color:#fff;font-weight:900;font-size:21px;padding:7px 20px;border:3px solid #3b2314;border-radius:16px;white-space:nowrap;box-shadow:0 4px 0 rgba(59,35,20,.4)}
+  #win .ws{font-size:15px;font-weight:700;margin:14px 6px 12px;line-height:1.3}
+  #win .wr{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 12px}
+  #win .wt{width:112px;background:#fff;border:3px solid #3b2314;border-radius:18px;padding:8px 6px 7px;animation:wpop .5s both}
+  #win .wt canvas,#win .wt .we{display:block;position:static!important;inset:auto!important;margin:0 auto 4px;width:84px;height:84px;transform:none!important;filter:none!important}
+  #win .wt .we{font-size:62px;line-height:84px}
+  #win .wt .wcoin{width:76px;height:76px;margin:4px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f5c32c 55%,#d9981a);border:4px solid #b9780f;box-shadow:inset 0 -4px 0 rgba(160,90,0,.35)}
+  #win .wt b{font-size:13px;line-height:1.15;display:block}
+  #win .wo{display:inline-block;background:#6bbf59;color:#fff;font-weight:900;font-size:17px;border:3px solid #3b2314;border-radius:16px;padding:8px 26px;box-shadow:0 4px 0 rgba(59,35,20,.4)}
+  #win i.cf{position:absolute;top:-10px;width:10px;height:14px;border-radius:2px;animation:cfall 2.6s linear infinite;pointer-events:none}
+  @keyframes cfall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  @keyframes wpop{0%{transform:scale(0) rotate(-12deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
   #toast{background:#fff8e8!important;color:#3b2314!important;border:3px solid #3b2314;border-radius:22px!important;box-shadow:0 4px 0 rgba(59,35,20,.35)!important}
   #toast::after{content:"";position:absolute;left:50%;bottom:-17px;width:20px;height:20px;background:#fff8e8;border-right:3px solid #3b2314;border-bottom:3px solid #3b2314;transform:translateX(-50%) rotate(45deg) skew(8deg,8deg);border-bottom-right-radius:6px}
 
@@ -831,6 +848,23 @@ function hideHint(){if(!movedOnce){movedOnce=true;$('#hint').style.opacity=0}}
 
 /* ---------- UI ---------- */
 let toastT=0;
+
+/* ---------- big mission-complete card ---------- */
+const WINQ=[];let winOn=false,winT=0;
+function kRew(str){if(!str||str[0]==='+')return{coin:parseInt(str.replace(/\D/g,''))||12};const i=str.indexOf(' ');return{e:str.slice(0,i),t:str.slice(i+1),k:1}}
+function bigWin(title,sub,rw){WINQ.push([title,sub,rw||[]]);if(!winOn)winNext()}
+function winNext(){const w=WINQ.shift();let el=document.getElementById('win');if(!w){winOn=false;if(el)el.classList.remove('on');return}
+  winOn=true;if(!el){el=document.createElement('div');el.id='win';document.body.appendChild(el)}
+  const cols=['#f4a3b8','#f5c32c','#6bbf59','#6ec6e6','#e8683a','#b79af0'];let cf='';for(let i=0;i<38;i++)cf+='<i class="cf" style="left:'+(Math.random()*100)+'%;background:'+cols[i%6]+';animation-delay:'+(-Math.random()*2.6)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+  el.innerHTML=cf+'<div class="wc"><div class="wb">'+(w[0]||'Mission complete!')+'</div><div class="ws"></div><div class="wr"></div><div class="wo">Yay!</div></div>';
+  el.querySelector('.ws').textContent=w[1]||'';const row=el.querySelector('.wr');
+  w[2].forEach((r,i)=>{const t=document.createElement('div');t.className='wt';t.style.animationDelay=(.25+i*.18)+'s';
+    if(r.coin!=null){t.innerHTML='<div class="wcoin"></div><b>+'+r.coin+' coins</b>'}
+    else if(r.img&&typeof bOK==='function'&&bOK(r.img)){const im=IMGB[r.img],c=document.createElement('canvas');c.width=c.height=168;const g=c.getContext('2d'),sc=Math.min(160/im.naturalWidth,160/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;g.drawImage(im,(168-dw)/2,(168-dh)/2,dw,dh);t.appendChild(c);const b=document.createElement('b');b.textContent=r.t||'';t.appendChild(b)}
+    else{t.innerHTML='<div class="we"></div><b></b>';t.querySelector('.we').textContent=r.e||'✨';t.querySelector('b').textContent=r.t||''}
+    row.appendChild(t)});
+  requestAnimationFrame(()=>el.classList.add('on'));
+  const close=()=>{clearTimeout(winT);el.classList.remove('on');setTimeout(winNext,320)};el.onclick=close;winT=setTimeout(close,8000)}
 function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),Math.min(ms||2300,3800))}
 function updateHud(){questTag();badge();$('#coinN').textContent=save.coins;$('#bagN').textContent=save.got.length+'/24'}
 const SELL_RATE=.35;
@@ -952,7 +986,7 @@ function questStep(s){
   if(q.stage===0){q.stage=1;toast('✅ '+j.pick+'  Next: deliver to '+STALLS[j.to].vn+'.',3800);persist();questTag();return true}
   if(j.need){const have=save.farm.produce[j.need.c]||0;if(have<j.need.n){toast(s.vn+' needs '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+'. You have '+have+'. Grow more on your farm!',3400);return true}save.farm.produce[j.need.c]=have-j.need.n}
   save.coins+=j.r;q.done.push(j.id);q.rep[j.from]=(q.rep[j.from]||0)+1;q.rep[j.to]=(q.rep[j.to]||0)+1;q.active=null;q.stage=0;
-  toast('✅ '+j.thanks+'  +'+j.r+' 🟡',3800);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
+  bigWin('Mission complete!',j.thanks,[{coin:j.r}]);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
   setTimeout(checkGoals,1200);react('cheer');if(j.by)postFeed(j.by,'Thank you so much for helping, little panda! 💛');updateHud();persist();questTag();return true
 }
 function openBoard(){
@@ -1860,7 +1894,7 @@ function openProject(p){const L=$('#pjList');L.innerHTML='';$('#pjT').textConten
     b.innerHTML='<img src="assets/b_'+g.k+'.webp"><b>'+g.n+'</b><span class="pr"><i class="coin"></i>'+g.c+'</span>';
     b.onclick=()=>{if(save.coins<g.c){toast('Not enough coins yet!');return}
       save.coins-=g.c;pEnsure().done[p.id]=g.k;projRestore();save.coins+=p.reward;if(typeof addHeart==='function')addHeart('n1',p.hp);persist();updateHud();$('#pjSheet').classList.remove('open');bagOpen=false;
-      toast('🎉 The '+g.n.toLowerCase()+' is built! The Mayor thanks you with '+p.reward+' coins.',4200)};L.appendChild(b)});
+      bigWin('Project complete!','The Mayor thanks you!',[{img:g.k,e:'🏗️',t:g.n+' built'},{coin:p.reward}])};L.appendChild(b)});
   $('#pjSheet').classList.add('open');bagOpen=true}
 FARM_X.forEach(d=>{d.x=CX(d.x);d.y=CY(d.y)});LAKE_X.forEach(d=>{d.x=CX(d.x);d.y=CY(d.y)});
 /* ---- farm layout v2 (final coordinates): every cluster sits on a path or spur, nothing on the roads ---- */
@@ -2060,6 +2094,30 @@ function acceptJob(id){const q=save.q;if(q.active)return;const jj=jobById(id);if
 
 /* ---------- errands, hearts, album ---------- */
 const ERR=[{k:'q',m:5,pay:10,t:'a quick lap of the market',e:'🛍️'},{k:'s',m:30,pay:50,t:'a stroll down Main Street',e:'🚶'},{k:'l',m:120,pay:150,t:'a trip along Maple Lane',e:'🌳'},{k:'d',m:480,pay:400,t:'a day trip to the lake',e:'🏞️'}];
+
+/* themed errands: every friend gets their own four, matched to who they are */
+const ERRT={
+ market:[['a quick lap of the market','🛍️'],['a hunt for bargains at the stalls','🧺'],['a day helping the market vendors','🏮'],['a long haul fetching stock for the market','🛒']],
+ fish:[['checking the bait buckets','🎣'],['a morning on the lake pier','🐟'],['rowing out to the far reeds','🚣'],['a whole day on the water','🌅']],
+ forest:[['a peek at the mushroom patch','🍄'],['foraging along the forest trail','🌲'],['mapping the shady glades','🗺️'],['an overnight trek through Whisper Forest','🔦']],
+ farm:[['feeding the hens','🐔'],['helping with the harvest','🌾'],['mending fences at the farm','🔨'],['a full day on the tractor','🚜']],
+ beach:[['a paddle at the shoreline','🌊'],['collecting shells on the sand','🐚'],['a surf lesson with the waves','🏄'],['a beach day with the lifeguards','🏖️']],
+ city:[['a quick tram ride downtown','🚋'],['window-shopping in Central City','🏙️'],['a trip to the big stadium','🏟️'],['a long day of errands across the city','🌆']],
+ safari:[['a short look at the waterhole','💧'],['spotting animals from the jeep','🦒'],['a ranger walk across the plains','🥾'],['a whole day on safari','🌅']],
+ castle:[['delivering a note to the gatehouse','📜'],['polishing the castle fountain','⛲'],['a tour of the castle gardens','🏰'],['a royal day running messages','👑']],
+ bake:[['fetching flour from the mill','🥖'],['a tray of fresh buns','🥐'],['a big batch of pastries for the cafe','🧁'],['an all-day baking marathon','🎂']],
+ post:[['a quick parcel drop','📦'],['a letter round of Maple Lane','✉️'],['a delivery run to the farm and lake','📮'],['a long-distance mail route','🚲']],
+ care:[['checking on a sniffly neighbour','🩺'],['a house call along Main Street','🏥'],['a round of garden health checks','🌿'],['a full day of village check-ups','💊']],
+ art:[['sketching the market from the bench','🎨'],['painting a signboard','🖌️'],['a mural for Main Street','🖼️'],['a gallery day in the city','🎭']],
+ music:[['a quick tune in the square','🎵'],['busking on Main Street','🎶'],['rehearsing for the village show','🎺'],['a full evening concert','🎻']],
+ books:[['returning a few library books','📚'],['sorting the story shelf','📖'],['a reading round for the little ones','🧸'],['a day cataloguing the village archive','🗂️']],
+ build:[['fetching a box of nails','🔩'],['fixing a wobbly bench','🪑'],['building a new bridge rail','🌉'],['a full day at the workshop','🛠️']]};
+const ERRTH=[[/fish|lake|pier|bait/i,'fish'],[/rang|forest|scout|camp/i,'forest'],[/farm|grow|seed|harvest|egg|hen|barn/i,'farm'],[/beach|surf|kiosk|shell|life|sea|crab/i,'beach'],[/safari|savanna|sav/i,'safari'],[/castle|royal|knight|king|queen|guard/i,'castle'],[/bak|cafe|café|chef|cook|pastr|dessert|ice/i,'bake'],[/post|courier|mail|taxi|bus|driver/i,'post'],[/doctor|vet|clinic|nurse|health|medic/i,'care'],[/paint|art|boutique|design|gallery|flor/i,'art'],[/music|chirp|piano|band|singer|violin/i,'music'],[/librar|teacher|school|book|news/i,'books'],[/carpent|build|workshop|mechanic|tool|mayor|bank/i,'build'],[/city|stadium|police|office|shop/i,'city']];
+function errThemeOf(c){const t=(c.sub||'')+' '+(c.name||'');for(const [re,k] of ERRTH)if(re.test(t))return k;const ks=Object.keys(ERRT);let h=0;for(const ch of String(c.id))h=(h*31+ch.charCodeAt(0))>>>0;return ks[h%ks.length]}
+function errsFor(c){const th=ERRT[errThemeOf(c)]||ERRT.market,ks=Object.keys(ERRT);let h=0;for(const ch of String(c.id))h=(h*17+ch.charCodeAt(0))>>>0;
+  /* tiers 1-3 sometimes swap in a neutral village errand so same-kind friends still differ */
+  const GN=[[['a walk to the village well','🪣'],['a chat round the square','💬'],['watering the flowerpots','🌼']],[['a loop around the pond','🦆'],['delivering a basket of berries','🫐'],['tidying the village green','🧹']],[['a trip to the old windmill','🌬️'],['helping set up a village picnic','🧺'],['a nature walk with friends','🦋']]],g=GN[h%3];
+  return ERR.map((E,i)=>{const src=i<3&&(h>>(i+1))%2?g[i]:th[i];return{k:E.k,m:E.m,pay:E.pay,t:src[0],e:src[1]}})}
 const HT=[2,6,12,20,30],ERR_MAX=3;
 const hPts=id=>(save.heart&&save.heart[id])||0;
 const hearts=id=>HT.filter(x=>hPts(id)>=x).length;
@@ -2076,7 +2134,7 @@ function errStart(id,k){const E=ERR.find(x=>x.k===k);if(!E||!isFriend(id)||save.
   save.err[id]={t0:Date.now(),m:E.m,pay:E.pay,k};persist();badge();return true}
 function errCollect(id){const e=save.err[id];if(!e||errLeft(e)>0)return;
   const pay=Math.round(e.pay*(1+.1*hearts(id)));delete save.err[id];save.coins+=pay;save.st.errands=(save.st.errands||0)+1;
-  const c=contact(id);toast('🎁 '+(c?c.name:'Friend')+' brought back '+pay+' coins!');addHeart(id,2);persist();updateHud();badge()}
+  const c=contact(id);bigWin('Errand done!',(c?c.name:'Your friend')+' brought back your reward.',[{coin:pay}]);addHeart(id,2);persist();updateHud();badge()}
 const fmtE=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
 let phSel=null;
 function renderFriend(B){
@@ -2089,9 +2147,9 @@ function renderFriend(B){
   const e=save.err[c.id];
   if(e){const l=errLeft(e);
     if(l===0){bx.innerHTML='<p>✅ '+c.name+' is back from the errand!</p>';const b=document.createElement('button');b.className='go';b.textContent='🎁 Collect '+Math.round(e.pay*(1+.1*hn))+' coins';b.onclick=()=>{errCollect(c.id);renderPhone()};bx.appendChild(b)}
-    else{const E=ERR.find(x=>x.k===e.k);bx.innerHTML='<p>'+(E?E.e:'🚶')+' Out on '+(E?E.t:'an errand')+'…</p><p class="cd">Back in '+fmtE(l)+'</p>'}}
+    else{const E=errsFor(c).find(x=>x.k===e.k);bx.innerHTML='<p>'+(E?E.e:'🚶')+' Out on '+(E?E.t:'an errand')+'…</p><p class="cd">Back in '+fmtE(l)+'</p>'}}
   else{bx.innerHTML='<p>Send '+c.name+' on an errand to earn coins while you play (or while you\'re away!).</p>';
-    ERR.forEach(E=>{const b=document.createElement('button');const pay=Math.round(E.pay*(1+.1*hn));b.innerHTML=E.e+' '+(E.m>=60?E.m/60+' hr':E.m+' min')+' · '+E.t+'<span>+'+pay+' 🟡</span>';b.onclick=()=>{if(errStart(c.id,E.k))renderPhone()};bx.appendChild(b)})}
+    errsFor(c).forEach((E0,ei)=>{const E=Object.assign({},ERR[ei],{t:E0.t,e:E0.e});const b=document.createElement('button');const pay=Math.round(E.pay*(1+.1*hn));b.innerHTML=E.e+' '+(E.m>=60?E.m/60+' hr':E.m+' min')+' · '+E.t+'<span>+'+pay+' 🟡</span>';b.onclick=()=>{if(errStart(c.id,E.k))renderPhone()};bx.appendChild(b)})}
   const dm=document.createElement('button');dm.className='alt';const done=save.heartDay[c.id]===todayStr();dm.textContent=done?'💌 Messaged today ✓':'💌 Send a message (+1 point)';dm.disabled=done;
   dm.onclick=()=>{save.heartDay[c.id]=todayStr();addHeart(c.id,1);renderPhone()};B.appendChild(dm)}
 function renderAlbum(B){
@@ -3143,7 +3201,7 @@ function gigTry(key,g,c){const D=GIGD[key],a=g.a;let ok=false,miss='';
   else{const have=fishCount();ok=have>=a.n;if(!ok)miss='You have '+have+'/'+a.n+' fish. Try the lake!';else{let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}}}
   if(!ok)return{ok:false,msg:miss};
   save.coins+=a.pay;g.a=null;g.done=todayStr();g.msg='';save.st.gigs=(save.st.gigs||0)+1;if(c&&typeof addHeart==='function')addHeart(c.id,2);persist();updateHud();react('cheer');
-  toast('✅ Job done! +'+a.pay+' coins',3000);
+  bigWin('Job done!',(c&&c.name?c.name+' says thank you! ':'')+'Come back tomorrow for the next one.',[{coin:a.pay}].concat(c&&c.name?[{e:'💛',t:c.name+' likes you more'}]:[]));
   return{ok:true,msg:D.ok+' Here\'s '+a.pay+' coins. Come back tomorrow, I\'ll message you with the next job!'}}
 function visitPlace(sc){const v=save.visited=save.visited||{};if(v[sc]||!SCN[sc])return;v[sc]=1;const n=Object.keys(v).filter(k=>SCN[k]).length,tot=Object.keys(SCN).length;
   if(n>1){save.coins+=5;updateHud()}
@@ -3289,7 +3347,7 @@ const MV={x:950,y:1330};
 const dayHash=()=>[...todayStr()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
 const mvHere=()=>{const m=EV().mv;return !!m.hunt||(m.doneDay!==todayStr()&&dayHash()%10<7)};
 function evKeep(sav){const E=EV(),left=KEEP.filter(k=>!E.keep.includes(k[1])&&(!!sav===KEEPX.has(k[1])));if(!left.length){save.coins+=12;return'+12 coins'}const k=left[(Math.random()*left.length)|0];E.keep.push(k[1]);return k[0]+' '+k[1]}
-function evReward(id,hearts){const c=5+((Math.random()*4)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);let t='+'+c+' coins';if(Math.random()<.4)t+=', keepsake: '+evKeep();persist();updateHud();toast('✅ '+t,3600)}
+function evReward(id,hearts){const c=5+((Math.random()*4)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);const rw=[{coin:c}];if(Math.random()<.4)rw.push(kRew(evKeep()));persist();updateHud();bigWin('Helped out!','Everyone is grateful.',rw)}
 function evSpawn(){const E=EV();if(E.active||E.offer||Date.now()<E.next)return;
   if(!['farm','lake','main','town','forest','beach','city','savannah','castle'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
   const pool=NPCS.filter(n=>n.loc===scene&&contact('n'+n.id));if(!pool.length)return;const n=pool[(Math.random()*pool.length)|0];
@@ -3396,7 +3454,7 @@ function drawForestBg(vx0,vy0,vx1,vy1){if(!forestBg)forestBg=makeForestBg();cons
 save.fo=save.fo||{day:'',list:[],done:''};try{const _f=JSON.parse(localStorage.getItem('rp_market')||'null');if(_f&&_f.fo)save.fo=_f.fo}catch(e){}
 const FOBOARD={x:1090,y:780},FOTREATS=['🌰','🍓','🌿','🍂','🍄','🪵'];
 function foStart(){const F=save.fo;if(F.done===todayStr()){toast('The board is empty. Come back tomorrow!',2800);return}
-  if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();const cn=opt.coins||8;save.coins+=cn;let t='+'+cn+' coins';if(Math.random()<(opt.keep||.5))t+=', keepsake: '+evKeep(opt.sav);persist();updateHud();react('cheer');toast('🧺 All foraged! '+t,3800);return}toast('🧺 Foraged '+got+'/'+F.list.length+'. Look behind logs, trees and mushrooms!',3200);return}
+  if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();const cn=opt.coins||8;save.coins+=cn;const rw=[{coin:cn}];if(Math.random()<(opt.keep||.5))rw.push(kRew(evKeep(opt.sav)));persist();updateHud();react('cheer');bigWin('All foraged!','You found everything on the list.',rw);return}toast('🧺 Foraged '+got+'/'+F.list.length+'. Look behind logs, trees and mushrooms!',3200);return}
   const sp=shuf(wzSpots('forest')).slice(0,5);F.day=todayStr();F.list=sp.map(p=>({x:p.x,y:p.y,e:FOTREATS[(Math.random()*FOTREATS.length)|0],t:0}));persist();toast('🧺 Find 5 forest treats hidden around the forest, then come back!',3800)}
 function drawFoBoard(){const d=depth(FOBOARD.y);ctx.save();ctx.translate(FOBOARD.x,FOBOARD.y);ctx.scale(d,d);ctx.fillStyle='rgba(40,20,0,.22)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,7);ctx.fill();
   ctx.fillStyle='#7a5532';ctx.fillRect(-26,-92,8,92);ctx.fillRect(18,-92,8,92);ctx.fillStyle='#d9ad6c';rr(ctx,-48,-128,96,62,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
@@ -3444,7 +3502,7 @@ function drawBeachBg(vx0,vy0,vx1,vy1){if(!beachBg)beachBg=makeBeachBg();const x0
 /* generic daily forage board (beach uses it) */
 function makeForage(key,sc,B,emos,label,hello,opt){opt=opt||{};save[key]=save[key]||{day:'',list:[],done:''};try{const _f=JSON.parse(localStorage.getItem('rp_market')||'null');if(_f&&_f[key])save[key]=_f[key]}catch(e){}
   const start=()=>{const F=save[key];if(F.done===todayStr()){toast('The board is empty. Come back tomorrow!',2800);return}
-    if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();save.coins+=8;let t='+8 coins';if(Math.random()<.5)t+=', keepsake: '+evKeep();persist();updateHud();react('cheer');toast(B.e+' All found! '+t,3800);return}toast(B.e+' Found '+got+'/'+F.list.length+'. Keep looking!',3000);return}
+    if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();save.coins+=8;const rw=[{coin:8}];if(Math.random()<.5)rw.push(kRew(evKeep()));persist();updateHud();react('cheer');bigWin('All found!','Every last one. Well done!',rw);return}toast(B.e+' Found '+got+'/'+F.list.length+'. Keep looking!',3000);return}
     const sp=shuf(wzSpots(sc)).slice(0,5);F.day=todayStr();F.list=sp.map(p=>({x:p.x,y:p.y,e:emos[(Math.random()*emos.length)|0],t:0}));persist();toast(hello,3800)};
   const draw=()=>{const d=depth(B.y);ctx.save();ctx.translate(B.x,B.y);ctx.scale(d,d);ctx.fillStyle='rgba(40,20,0,.22)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,7);ctx.fill();
     ctx.fillStyle='#7a5532';ctx.fillRect(-26,-92,8,92);ctx.fillRect(18,-92,8,92);ctx.fillStyle='#d9ad6c';rr(ctx,-48,-128,96,62,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
@@ -3665,7 +3723,7 @@ const vfDone=id=>vfAmt(id)>=VFP.find(p=>p.id===id).goal;
 function vfAdd(p){const arr=subjLists()[p.sc];if(!arr)return;for(const it of p.items)if(!arr.some(d=>d.vf===p.id&&d.k===it.k&&d.x===it.x))arr.push({k:it.k,x:it.x,y:it.y,s:1,vf:p.id})}
 function vfRestore(){VFP.forEach(p=>{if(vfDone(p.id))vfAdd(p)})}
 function vfGive(p,n){n=Math.min(n,p.goal-vfAmt(p.id),save.coins);if(n<=0)return;save.coins-=n;vfSt().p[p.id]=vfAmt(p.id)+n;updateHud();
-  if(vfDone(p.id)){vfAdd(p);toast('🎉 '+p.n+' is finished! '+p.done,4200);react('cheer');setTimeout(()=>toast('✨ Everyone is thrilled. Keepsake: '+evKeep(p.sc==='savannah'),3400),2400);
+  if(vfDone(p.id)){vfAdd(p);react('cheer');bigWin('Project finished!',p.done,p.items.slice(0,2).map(it=>({img:it.k,e:'🏗️',t:p.n+' unlocked'})).slice(0,1).concat([kRew(evKeep(p.sc==='savannah'))]));
     CONTACTS.forEach(c=>{if(c.id&&typeof addHeart==='function')try{addHeart(c.id,1)}catch(e){}})}
   persist()}
 let vfSel=null;
@@ -3720,7 +3778,7 @@ function stoAsk(n,c,a){const st=a.steps[a.i];
   return'Now, the surprise! Could you bring me '+st.n+' '+stItemName(st.k).toLowerCase()+'?'}
 function stoDone(n,c,a,say){const S=stoSt(n.id),big=a.k===2,pay=big?80:40;save.coins+=pay;S.d=a.k;S.a=null;save.st.stories=(save.st.stories||0)+1;persist();updateHud();react('cheer');
   say(big?'You are a wonderful friend. This means the world to me. Please take this.':'You found it! Thank you so much. Here is something for your trouble.');
-  toast('💛 Favour complete! +'+pay+' coins',2600);setTimeout(()=>toast('✨ Keepsake: '+evKeep(false),3000),2700)}
+  bigWin('Favour complete!','A good friend you are.',[{coin:pay},kRew(evKeep(false))])}
 function storyTalk(n,c,add,say){
   const S=stoSt(n.id);
   for(const id in(save.story||{})){const o=save.story[id];if(!o.a||+id===n.id)continue;const st=o.a.steps[o.a.i];if(st.t==='talk'&&st.npc===n.id){const g=NPCS.find(x=>x.id===+id),gc=g&&contact('n'+g.id);
