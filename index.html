@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='35';
+window.GAME_V='37';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -1754,8 +1754,8 @@ function drawMainBg(t){
   ctx.drawImage(mainBg,0,0,mainBg.width,mainBg.height,0,0,MSW,MSH);
 }
 const BSC=1.25;
-const BART={cafe:{W:380,dx:.76,fy:.95,nn:1,sx:.5,sy:.2,sw:.3,nm:"Rosie's Café"},post:{W:290,dx:.61,fy:.91,sx:.61,sy:.38,sw:.34,nm:'Post Office'},hall:{W:420,dx:.62,fy:.90,sx:.63,sy:.495,sw:.34,nm:'Town Hall'},
- bank:{W:340,dx:.50,fy:.96,nn:1,sx:.5,sy:.4,sw:.3,nm:'Burrow Bank',im:'bank'},grocer:{W:400,dx:.65,fy:.95,nn:1,sx:.5,sy:.3,sw:.3,nm:"Woolly's Grocer",im:'grocer'},workshop:{W:390,dx:.36,fy:.95,sx:.43,sy:.39,sw:.23,nm:"Chip's Workshop",im:'workshop'},paint:{W:330,dx:.66,fy:.92,sx:.68,sy:.31,sw:.28,nm:"Rusty's Paints",im:'paint'},boutique:{W:300,dx:.71,fy:.96,sx:.75,sy:.27,sw:.40,nm:"Misty's Boutique",im:'boutique'},doctor:{W:320,dx:.53,fy:.97,sx:.53,sy:.43,sw:.28,nm:"Doc Burr's Clinic",im:'clinic'}};
+const BART={cafe:{W:380,dx:.76,fy:.95,nn:1,sx:.5,sy:.2,sw:.3,nm:"Rosie's Café"},post:{W:330,dx:.50,fy:.95,nn:1,sx:.5,sy:.4,sw:.3,nm:'Post Office'},hall:{W:440,dx:.50,fy:.95,nn:1,sx:.5,sy:.5,sw:.3,nm:'Town Hall'},
+ bank:{W:340,dx:.50,fy:.96,nn:1,sx:.5,sy:.4,sw:.3,nm:'Burrow Bank',im:'bank'},grocer:{W:400,dx:.65,fy:.95,nn:1,sx:.5,sy:.3,sw:.3,nm:"Woolly's Grocer",im:'grocer'},workshop:{W:400,dx:.67,fy:.94,nn:1,sx:.5,sy:.4,sw:.3,nm:"Chip's Workshop",im:'workshop'},paint:{W:340,dx:.50,fy:.94,nn:1,sx:.5,sy:.3,sw:.3,nm:"Rusty's Paints",im:'paint'},boutique:{W:380,dx:.55,fy:.95,nn:1,sx:.5,sy:.3,sw:.3,nm:"Misty's Boutique",im:'boutique'},doctor:{W:370,dx:.54,fy:.95,nn:1,sx:.5,sy:.3,sw:.3,nm:"Doc Burr's Clinic",im:'clinic'}};
 function drawBizArt(b,a){
   const im=IMGB[a.im||b.k],d=depth(b.by),W=a.W*BSC*d,h=W*im.naturalHeight/im.naturalWidth;
   ctx.save();ctx.fillStyle='rgba(40,25,10,.25)';ctx.beginPath();ctx.ellipse(b.x,b.by+4,W*.46,14*d,0,0,7);ctx.fill();
