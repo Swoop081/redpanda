@@ -362,6 +362,20 @@
   .x{background:#fffdf6;box-shadow:0 2px 4px rgba(60,20,0,.28);border-radius:8px;transform:rotate(2deg)}
   .job,.fc,.post,.fdet,.ebox{background:#fffdf6;border:0;border-radius:6px;box-shadow:0 2px 5px rgba(60,20,0,.25)}
   .job:nth-child(odd),.fc:nth-child(3n+1){transform:rotate(-.5deg)}.job:nth-child(even),.fc:nth-child(3n){transform:rotate(.5deg)}
+  /* colourful friends page */
+  #phone #phBody{background:linear-gradient(160deg,#fff1d6 0%,#ffe0e6 38%,#e0f0ff 72%,#e3f8e1 100%)}
+  #phone .fgrid .fc{border:3px solid #fff;border-radius:18px;box-shadow:0 3px 0 rgba(0,0,0,.12),0 6px 12px rgba(60,20,0,.12);color:#3b2314;position:relative}
+  #phone .fgrid .fc:nth-child(6n+1){background:linear-gradient(#ffe3d3,#ffc9ad)}
+  #phone .fgrid .fc:nth-child(6n+2){background:linear-gradient(#e0f2ff,#bfe1ff)}
+  #phone .fgrid .fc:nth-child(6n+3){background:linear-gradient(#e6f8d8,#c8ecab)}
+  #phone .fgrid .fc:nth-child(6n+4){background:linear-gradient(#fff0b8,#ffe07d)}
+  #phone .fgrid .fc:nth-child(6n+5){background:linear-gradient(#f3dcff,#dfb8ff)}
+  #phone .fgrid .fc:nth-child(6n+6){background:linear-gradient(#ffdcec,#ffb8d4)}
+  #phone .fgrid .fc .av img{border:3px solid #fff;box-shadow:0 2px 6px rgba(60,20,0,.3);box-sizing:border-box}
+  #phone .fgrid .fc small{color:#6b4a30}
+  #phone .fgrid .fc.sil{background:#e7e1f0;border-color:#f6f2fb;color:#8d84a3}
+  #phBody>div:first-child{font-size:18px;color:#d2553a}
+  #phone #phTabs{background:linear-gradient(90deg,#ffd9b8,#ffc9dd,#c9e4ff,#cdf0c8)}
   .job button,.ebox button,#phBody .go{border-radius:8px;background:#e8683a;box-shadow:0 2px 0 #b94d26}
   .job button:disabled{background:#c9bba0;box-shadow:none}
   .btns button{border-radius:8px;background:#fffdf6;box-shadow:0 2px 5px rgba(60,20,0,.28)}.btns button.primary{background:#e8693a;box-shadow:0 2px 0 #b94d26}
@@ -969,7 +983,7 @@ function openMark(k){const o=save.open;o[k]=1;save.st[OPENST[k]]=(save.st[OPENST
   if(k==='harv'&&save.st.harv===1)setTimeout(()=>toast('🧺 Harvested! Sell it at a stall that buys farm goods, or keep it for a job.',3600),900);
   checkGoals()}
 function openMissions(){
-  const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);const act=gActive().slice(0,4);
+  const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);{const jb=document.createElement('div');jb.className='job';jb.style.cursor='pointer';jb.innerHTML='<span class="e">💼</span><span style="flex:1"><b>Job list</b><br><span class="rw">See every job you can take</span></span><b>›</b>';jb.onclick=()=>{closeMissions();openBoard()};L.appendChild(jb)}const act=gActive().slice(0,4);
   act.forEach(g=>{const v=Math.min(g.n,gVal(g.k)),d=document.createElement('div');d.className='job';
     d.innerHTML='<span class="e">'+g.e+'</span><span style="flex:1">'+g.t+'<br><span class="rw">🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'</span><span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span></span><b>'+v+'/'+g.n+'</b>';L.appendChild(d)});
   if(!act.length){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. More coming soon!</span>';L.appendChild(d)}
@@ -998,6 +1012,10 @@ function questStep(s){
 function openBoard(){
   openMark('board');
   const q=save.q,L=$('#bdList');L.innerHTML='';let n=0;
+  try{const aj=q.active?jobById(q.active):null,hi=new Set(aj?[aj.from,aj.to]:[]);let svg='<svg viewBox="0 0 1900 1700" style="width:100%;display:block;border-radius:14px;background:#f2dcb8"><rect x="800" y="40" width="300" height="1620" rx="30" fill="#e6c897"/>';
+    STALLS.forEach((st,i)=>{const on=hi.has(i);svg+='<g><rect x="'+(st.x-100)+'" y="'+(st.y-110)+'" width="200" height="200" rx="28" fill="'+st.c+'" stroke="'+(on?'#fff':'rgba(0,0,0,.25)')+'" stroke-width="'+(on?14:5)+'"/><text x="'+st.x+'" y="'+(st.y-10)+'" font-size="96" text-anchor="middle">'+st.it+'</text><text x="'+st.x+'" y="'+(st.y+62)+'" font-size="46" font-weight="800" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:7px">'+st.name.replace(' Stall','')+'</text></g>'});
+    svg+='<text x="950" y="880" font-size="110" text-anchor="middle">📌</text><text x="950" y="960" font-size="50" font-weight="800" fill="#6a4a2a" text-anchor="middle">You are here</text></svg>';
+    const m=document.createElement('div');m.style.cssText='background:#fffdf6;border-radius:16px;padding:8px;box-shadow:0 2px 5px rgba(60,20,0,.2)';m.innerHTML='<div style="font-weight:800;margin:0 4px 6px">🗺️ Market map</div>'+svg+(hi.size?'<div style="font-size:12px;margin:6px 4px 0;color:#6a4a2a">White outlines: your job stops.</div>':'');L.appendChild(m)}catch(e){}
   JOBS.forEach(j=>{if(q.done.includes(j.id)||(j.req&&!q.done.includes(j.req))||(j.open&&!save.open[j.open])||(j.by&&!isFriend(j.by)))return;n++;
     const d=document.createElement('div');d.className='job';const act=q.active===j.id;
     d.innerHTML='<span class="e">'+j.e+'</span><span>'+j.t+'<br><span class="rw">🟡 '+j.r+' coins</span></span>';
@@ -1010,7 +1028,7 @@ function openBoard(){
   $('#board').classList.add('open');bagOpen=true;
 }
 function closeBoard(){$('#board').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
-$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(!bagOpen&&!dialogStall)openMissions()};
+$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(bagOpen||dialogStall)return;const a=gActive()[0],u=save.ev&&save.ev.active;if(!u&&a&&a.k==='jobs')openBoard();else openMissions()};
 const BOARD={x:ALX,y:885};
 
 
@@ -3107,6 +3125,7 @@ function menuPause(){return !document.getElementById('intro').classList.contains
 function refreshMenu(){const has=!!save.started;$('#playBtn').textContent=has?'Continue':'New Game';$('#newBtn').style.display=has?'block':'none'}
 window.refreshMenu=refreshMenu;window.menuPause=menuPause;function hideIntro(){document.getElementById('intro').classList.add('hide')}
 function newGame(){
+  ['tr','dig','goods','hv','story','vf','stall','visited','heard','proj','fur','furs','wall','walls','fish','mail','bank','docDay','townSeen','lakeSeen','mainSeen','fcol','toll','mem','lastU','uq'].forEach(k=>delete save[k]);save.gigs={};save.weasel={on:0};save.xm={ch:0,found:0,hid:[],who:[],got:[],ask:0};save.ev={next:0,active:null,keep:[],mush:{},mv:{day:'',hunt:null,done:0}};save.fo={day:'',list:[],done:''};save.px={steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};['bc','cf','sv','ca'].forEach(k=>{save[k]={day:'',list:[],done:''}});save.toll={};
   Object.assign(save,{ph:{friends:[],feed:[],posted:[],unread:0},q:{active:null,stage:0,done:[],rep:{}},got:[],coins:30,inv:{},farm:{plots:Array(16).fill(null),produce:{}},home:{items:[],inv:{}},garden:{items:[],inv:{}},open:{buy:0,plant:0,board:0,harv:0,sell:0,done:0},st:{bought:0,planted:0,board:0,harv:0,sold:0},err:{},heart:{},heartDay:{},fishDex:{},alb:{},goals:[],unlocked:[],started:1,tut:1});
   GT=6*60;delete save.gt;lastSlot='';persist();setScene('farm','door');updateHud();badge();hideIntro();setTimeout(openTut,350)}
 $('#playBtn').addEventListener('click',()=>{if(save.started){hideIntro();setScene('farm','door')}else newGame()});
