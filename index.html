@@ -2317,7 +2317,7 @@ function startFidget(){
   P.react={name,t:0,dur:name==='wave'?1.5:m.n/m.fps};
 }
 function update(dt,t){
-  if(!menuPause())GT=(GT+dt*3)%1440;save.gt=GT;{const sl=slotNow();if(sl!==lastSlot){const first=lastSlot==='';lastSlot=sl;if(!first)onSlot(sl)}}
+  if(!menuPause())GT=(GT+dt*0.8)%1440;save.gt=GT;{const sl=slotNow();if(sl!==lastSlot){const first=lastSlot==='';lastSlot=sl;if(!first)onSlot(sl)}}
   if(!update.ck||t-update.ck>1){update.ck=t;$('#clock').textContent=clockStr()}
   /* input vector */
   let dx=0,dy=0,mag=0;
