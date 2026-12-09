@@ -1167,6 +1167,7 @@ function drawWSAY(){for(let i=WSAY.length-1;i>=0;i--){const b=WSAY[i];b.t-=DT*10
 const VEND={stand:{w:190,h:228},icecream:{w:170,h:230}};
 function vendorAct(d){
   const V=VEND[d.k],top=d.y-V.h*(d.s||1)*depth(d.y)-6;
+  if(d.k==='stand'&&scene==='farm'){stallMenu();return}
   if(d.k==='stand'){let tot=0,n=0;for(const c in save.farm.produce){const q=save.farm.produce[c]||0;if(q&&CROPS[c]){tot+=Math.ceil(CROPS[c].price*1.1)*q;n+=q;save.farm.produce[c]=0}}
     {const r=sellGoodsAll(1.1);tot+=r[1];n+=r[0]}
     if(!n){vsay(d.x,top,'Fresh apples! Bring me crops.');return}
@@ -2792,7 +2793,7 @@ function render(t){
     if(!isNight())for(const n of NPCS)if(n.loc==='market')list.push({y:n.y,f:()=>drawNPC(n,t)});
   }
   if(scene!=='market'&&!isNight())for(const n of NPCS)if(n.loc===scene)list.push({y:n.y,f:()=>drawNPC(n,t)});
-  wzList(list);xmList(list);evList(list);gList(list);digList(list);vfList(list);
+  wzList(list);xmList(list);evList(list);gList(list);digList(list);vfList(list);stallList(list);
   list.push({y:P.y,f:()=>drawPanda(t,DT)});
   list.sort((a,b)=>a.y-b.y);list.forEach(o=>o.f());
   drawButterflies(t,vx0,vy0,vx1,vy1);drawDust(t,vx0,vy0,vx1,vy1);drawWSAY();
@@ -3529,6 +3530,32 @@ function vfMenu(){gMenu(()=>{const rows=[];
 function vfBoardTap(w){const n=MAIN_DEC.find(d=>d.k==='noticeboard');if(!n||Math.abs(w.x-n.x)>80||w.y<n.y-190||w.y>n.y+30)return false;walkThen(n.x,n.y+50,()=>{vfSel=null;vfMenu()});return true}
 function vfList(list){const t=performance.now()/1000;for(const p of VFP){if(p.sc!==scene||vfDone(p.id))continue;const it=p.items[0];list.push({y:it.y,f:()=>mark(it.x,it.y-20,'🚧',t)})}}
 vfRestore();
+
+
+/* ---------- your own market stall on the farm: stock it, villagers buy while you are away ---------- */
+const STALL_GAP=90000,STALL_MAXH=3*3600000;
+function stSt(){const t=save.stall=save.stall||{items:{},cash:0,t:Date.now(),sold:0};t.items=t.items||{};return t}
+function stInfo(id){return id[0]==='c'?{e:CROPS[id.slice(2)].e,n:CROPS[id.slice(2)].n,p:Math.ceil(CROPS[id.slice(2)].price*1.4)}:{e:GDS[id.slice(2)].e,n:GDS[id.slice(2)].n,p:Math.ceil(GDS[id.slice(2)].p*1.4)}}
+const stCount=()=>Object.values(stSt().items).reduce((a,b)=>a+b,0);
+function stallTick(){const S=stSt(),now=Date.now();if(now<S.t)S.t=now;
+  if(!stCount()){S.t=now;return 0}
+  let el=Math.min(now-S.t,STALL_MAXH),n=Math.floor(el/STALL_GAP),made=0;if(n<1)return 0;
+  S.t+=n*STALL_GAP;if(now-S.t>STALL_MAXH)S.t=now;
+  for(let i=0;i<n;i++){const ks=Object.keys(S.items).filter(k=>S.items[k]>0);if(!ks.length)break;const k=ks[(Math.random()*ks.length)|0];S.items[k]--;if(!S.items[k])delete S.items[k];S.cash+=stInfo(k).p;S.sold=(S.sold||0)+1;made++}
+  if(!stCount())S.t=now;if(made)persist();return made}
+function stBag(){const o=[];for(const c in(save.farm.produce||{}))if(CROPS[c]&&save.farm.produce[c]>0)o.push(['c:'+c,save.farm.produce[c]]);for(const k in(save.goods||{}))if(GDS[k]&&GDS[k].p&&save.goods[k]>0)o.push(['g:'+k,save.goods[k]]);return o}
+function stTake(id,n){if(id[0]==='c')save.farm.produce[id.slice(2)]-=n;else gTake(id.slice(2),n)}
+function stallMenu(){stallTick();gMenu(()=>{stallTick();const S=stSt(),rows=[];const cap=24;
+  rows.push({t:'💰 Collect '+S.cash+' coins',off:S.cash<1,fn:()=>{save.coins+=S.cash;toast('💰 +'+S.cash+' coins from your stall!',2400);S.cash=0;persist();updateHud();react('cheer')}});
+  const left=cap-stCount();
+  stBag().forEach(([id,q])=>{const I=stInfo(id),n=Math.min(q,left);rows.push({t:'➕ Stock '+I.e+' '+I.n+' ×'+n+'  ('+I.p+' each)',off:n<1,fn:()=>{if(n>0){stTake(id,n);S.items[id]=(S.items[id]||0)+n;if(stCount()===n)S.t=Date.now();persist()}}})});
+  if(stCount())rows.push({t:'↩️ Take everything back',fn:()=>{for(const id in S.items){if(id[0]==='c')save.farm.produce[id.slice(2)]=(save.farm.produce[id.slice(2)]||0)+S.items[id];else gAdd(id.slice(2),S.items[id])}S.items={};persist()}});
+  rows.push({t:'⚡ Sell bag to the stand now',fn:()=>{stallQuick()}});
+  const on=Object.keys(S.items).map(k=>stInfo(k).e+'×'+S.items[k]).join('  ')||'(empty)';
+  return{title:'🧺 Your Market Stall',note:'On the shelf ('+stCount()+'/'+cap+'): '+on+'\nVillagers stop by and pay a fair price while you play, even while you are away. Sold so far: '+(S.sold||0)+'.',rows}})}
+function stallQuick(){let tot=0,n=0;for(const c in save.farm.produce){const q=save.farm.produce[c]||0;if(q&&CROPS[c]){tot+=Math.ceil(CROPS[c].price*1.1)*q;n+=q;save.farm.produce[c]=0}}
+  const r=sellGoodsAll(1.1);tot+=r[1];n+=r[0];if(!n){toast('Nothing in your bag to sell.',1800);return}save.coins+=tot;persist();updateHud();toast('Sold '+n+' items for '+tot+' coins.',2200)}
+function stallList(list){if(scene!=='farm')return;const d=FARM_X.find(x=>x.k==='stand');if(!d)return;stallTick();const S=stSt();if(S.cash>0){const t=performance.now()/1000;list.push({y:d.y+70,f:()=>mark(d.x,d.y-200,'💰',t)})}}
 
 /* ---------- Finn's tackle shop ---------- */
 function tackleMenu(){gMenu(()=>{const L=rodL(),nx=RODS[L+1],rows=[];
