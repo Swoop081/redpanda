@@ -229,13 +229,16 @@
   .it.gift{grid-column:1/-1;flex-direction:row;align-items:center;text-align:left;gap:12px;background:#ffe7a8}
   .it.gift .e{font-size:44px}.it.gift div{flex:1;font-size:16px;font-weight:700}.it.gift div b{display:block;font-size:20px}
   .it.gift .take{background:#e8a21a;color:#fff;border-radius:11px;padding:12px 18px;font-weight:900;font-size:18px}
-  #itSheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff8e8;color:#3b2314;border-radius:22px 22px 0 0;
-    padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -6px 24px rgba(40,20,0,.4);transform:translateY(105%);transition:transform .25s ease,visibility 0s .25s;visibility:hidden;text-align:center}
+  #itSheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff8e8;color:#3b2314;border-radius:18px 18px 0 0;display:grid;grid-template-columns:64px 1fr;column-gap:12px;align-items:center;
+    padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);box-shadow:0 -6px 24px rgba(40,20,0,.4);transform:translateY(105%);transition:transform .25s ease,visibility 0s .25s;visibility:hidden;text-align:left}
+  #shop.itopen #shList{padding-bottom:170px}
   #itSheet.open{transform:none;visibility:visible;transition-delay:0s}
-  #itSheet .x{position:absolute;right:12px;top:12px}
-  #itE{font-size:76px;line-height:1.1}
-  #itN{font-size:26px;font-weight:900;margin-top:2px}
-  #itOwn{font-size:17px;color:#7a5a3a;font-weight:800;min-height:22px;margin:2px 0 12px}
+  #itSheet .x{position:absolute;right:10px;top:8px;transform:scale(.8)}
+  #itE{font-size:46px;line-height:1;grid-row:1/3;text-align:center}
+  #itN{font-size:21px;font-weight:900;padding-right:44px}
+  #itOwn{font-size:14px;color:#7a5a3a;font-weight:800;min-height:18px;margin:0}
+  #itSheet .btns{grid-column:1/-1;margin-top:10px;display:flex;gap:10px}
+  #itSheet .btns button{flex:1;padding:10px 6px;font-size:18px}
   #itSheet .btns button{display:flex;gap:6px;align-items:center;justify-content:center}
   #itSheet .btns button.sell{background:#4aa56a;color:#fff}
   #shop .coin{width:20px;height:20px}
@@ -2226,8 +2229,8 @@ function renderShop(){
       L.appendChild(b)})}
   if(selItem>=0)refreshItem();
 }
-function openItem(i){selItem=i;refreshItem();$('#itSheet').classList.add('open')}
-function closeItem(){selItem=-1;$('#itSheet').classList.remove('open')}
+function openItem(i){selItem=i;refreshItem();$('#itSheet').classList.add('open');$('#shop').classList.add('itopen')}
+function closeItem(){selItem=-1;$('#itSheet').classList.remove('open');$('#shop').classList.remove('itopen')}
 function refreshItem(){
   const s=dialogStall;if(!s||selItem<0)return;const it=ITEMS[s.id][selItem],own=save.inv[itemKey(s.id,selItem)]||0,sp=sellPrice(it);
   $('#itE').textContent=it[0];$('#itN').textContent=it[1];
