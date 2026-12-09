@@ -815,7 +815,7 @@ window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowu
   if((e.key==='Enter'||e.key===' ')&&!dialogStall&&scene==='market'){const s=nearestStall();if(s)openDialog(s)}if(e.key==='Escape'){closeDialog();closeBag()}});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function nearestStall(){let b=null,bd=110;for(const s of STALLS){const d=Math.hypot(P.x-s.x,P.y-(s.y+FRONT));if(d<bd){bd=d;b=s}}return b}
-function handleTap(sx,sy){
+function handleTap(sx,sy){SFXP('poke');
   const w=screenToWorld(sx,sy);pendingFn=null;
   if(evTap(w))return;
   if(xmTap(w))return;
@@ -867,8 +867,8 @@ function winNext(){const w=WINQ.shift();let el=document.getElementById('win');if
     row.appendChild(t)});
   requestAnimationFrame(()=>el.classList.add('on'));
   const close=()=>{clearTimeout(winT);el.classList.remove('on');setTimeout(winNext,320)};el.onclick=close;winT=setTimeout(close,8000)}
-function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),Math.min(ms||2300,3800))}
-function updateHud(){questTag();badge();$('#coinN').textContent=save.coins;$('#bagN').textContent=save.got.length+'/24'}
+function toast(msg,ms){SFXP(/not enough|need |can't|cannot|first\.|already out|wait for/i.test(msg)?'no':'pop');const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),Math.min(ms||2300,3800))}
+let _lc=null;function updateHud(){try{if(_lc!==null&&save.coins!==_lc){const d=save.coins-_lc;SFXP(d>=20?'coins':d>0?'coin':'spend')}_lc=save.coins}catch(e){}questTag();badge();$('#coinN').textContent=save.coins;$('#bagN').textContent=save.got.length+'/24'}
 const SELL_RATE=.35;
 let selItem=-1;
 const itemKey=(sid,i)=>sid+'.'+i;
@@ -1287,13 +1287,42 @@ const MUS=(function(){
     else if(kind==='unlock'){[72,76,79,84,88,91,96].forEach((m,i)=>INS.bell(m,t+i*.07,.09))}
     else if(kind==='sleep'){[84,81,76,72,67].forEach((m,i)=>INS.bell(m,t+i*.45,.09));[48,55,60].forEach(m=>INS.piano(m,t,.08))}
     B=sv;setTimeout(()=>{try{S.g.disconnect();S.s.disconnect()}catch(e){}},4500)}catch(e){}}
+
+  /* ---------- sound effects: tiny synthesised blips for taps, steps, coins, doors ---------- */
+  let SX=null,lastSfx={};
+  function sxBus(){if(SX)return SX;const g=ac.createGain();g.gain.value=.9;g.connect(master);const r=ac.createGain();r.gain.value=.18;g.connect(r);r.connect(verbIn);SX=g;return g}
+  function tn(ty,f0,f1,t,d,v,att){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(att||.006));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(sxBus());o.start(t);o.stop(t+d+.05)}
+  function nz(t,d,v,ty,f0,f1,q){const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=ac.createBiquadFilter();f.type=ty;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);f.Q.value=q||.8;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.01,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(sxBus());s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+  const SFX={
+    tap:t=>{tn('sine',720,560,t,.06,.07)},
+    poke:t=>{tn('triangle',340,210,t,.08,.08);nz(t,.04,.03,'lowpass',900)},
+    pop:t=>{tn('sine',480,760,t,.1,.055)},
+    no:t=>{tn('triangle',250,200,t,.1,.07);tn('triangle',210,160,t+.11,.14,.07)},
+    coin:t=>{tn('sine',1318,1318,t,.28,.06);tn('sine',1760,1760,t+.07,.34,.06);tn('triangle',2637,2637,t+.07,.12,.02)},
+    coins:t=>{for(let i=0;i<4;i++){tn('sine',1318*(1+i*.12),1318*(1+i*.12),t+i*.06,.22,.05);tn('sine',1760*(1+i*.1),1760*(1+i*.1),t+i*.06+.03,.25,.04)}},
+    spend:t=>{tn('triangle',880,520,t,.14,.07);tn('sine',1568,1568,t+.1,.2,.045)},
+    whoosh:t=>{nz(t,.45,.07,'bandpass',260,1900,.9);nz(t+.05,.35,.03,'highpass',2500,6000)},
+    door:t=>{tn('sine',150,70,t,.22,.14);nz(t,.1,.06,'lowpass',500);tn('sawtooth',210,150,t+.08,.26,.025)},
+    open:t=>{tn('sine',420,640,t,.12,.05)},
+    pick:t=>{tn('sine',620,980,t,.09,.07);tn('sine',1240,1240,t+.07,.16,.045)},
+    rustle:t=>{nz(t,.22,.05,'highpass',3200,5200,.6);nz(t+.06,.18,.04,'highpass',2600,4000,.6)},
+    splash:t=>{nz(t,.35,.08,'bandpass',1400,500,.7);tn('sine',500,900,t+.05,.08,.03);tn('sine',420,820,t+.14,.08,.025)},
+    step_g:t=>{nz(t,.07,.045,'bandpass',420+Math.random()*120,300,.7)},
+    step_s:t=>{nz(t,.03,.05,'highpass',1700+Math.random()*500,2200,.7);tn('sine',200,130,t,.05,.025)},
+    step_b:t=>{nz(t,.09,.04,'lowpass',700+Math.random()*150,400,.5)},
+    step_w:t=>{tn('triangle',170+Math.random()*30,110,t,.06,.05);nz(t,.03,.02,'lowpass',900)}
+  };
+  const SGAP={step_g:.12,step_s:.12,step_b:.12,step_w:.12,tap:.04,poke:.06,pop:.25,coin:.12,coins:.3,no:.3};
+  function sfx(k){try{if(!on||!ac||ac.state!=='running'||!noiseBuf||!master)return;const n=ac.currentTime;if(n-(lastSfx[k]||0)<(SGAP[k]||.08))return;lastSfx[k]=n;SFX[k]&&SFX[k](n+.01)}catch(e){}}
   function unlock(){init();if(ac&&ac.state==='suspended')ac.resume()}
   document.addEventListener('pointerdown',unlock,{passive:true});
+  document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!=='musBtn')sfx('tap')}catch(_){}},true);
   document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume()});
   window.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('musBtn');if(b){b.classList.toggle('off',!on);b.onclick=e=>{e.stopPropagation();init();set(!on)}}});
-  return{set,isOn:()=>on,sting,_dbg:()=>({key,ac:ac&&ac.state,rms:(()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;return Math.sqrt(s/d.length)})()}),_force:k=>{init();if(ac&&ac.state==='suspended')ac.resume();if(ac)setTheme(k)}}
+  return{set,isOn:()=>on,sting,sfx,_dbg:()=>({key,ac:ac&&ac.state,rms:(()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;return Math.sqrt(s/d.length)})()}),_force:k=>{init();if(ac&&ac.state==='suspended')ac.resume();if(ac)setTheme(k)}}
 })();
 
+function SFXP(k){try{MUS.sfx(k)}catch(e){}}
 /* ---------- little animal greetings (WebAudio, no files): each species has its own voice ---------- */
 const VOX=(function(){
   let ac=null,last=0;
@@ -2514,6 +2543,7 @@ function update(dt,t){
   if(gateCD>0)gateCD-=dt;
   else{const ex=worldExit();if(ex)setScene(ex.to,scene)}
   P.speed=Math.hypot(P.x-ox,(P.y-oy)/0.8)/dt;
+  if(P.speed>25&&!bagOpen){update.sd=(update.sd||0)+P.speed*dt;if(update.sd>46){update.sd=0;SFXP(scene==='city'||scene==='market'||scene==='main'||scene==='castle'?'step_s':scene==='beach'?'step_b':scene==='home'?'step_w':'step_g')}}
   if(autoTarget&&inMove){if(P.speed<tv*.2&&P.t>0.3){stuck+=dt;if(stuck>.7){autoTarget=null;pendingStall=null}}else stuck=0}
   /* --- turning between facing directions --- */
   if(P.tr){const m=META[P.tr.anim];P.tr.t+=dt*TURN_RATE;if(P.tr.t>=m.n/m.fps){P.fam=P.tr.to;P.tr=null}}
@@ -2818,7 +2848,7 @@ function worldExit(){for(const e of WORLD[scene]||[]){
 function worldArrive(sc,from){const r=(WORLD[sc]||[]).find(e=>e.to===from);if(!r)return null;
   if(sc==='castle')return from==='city'?{x:CAW-110,y:1615}:{x:1100,y:CAH-130};if(sc==='forest'&&from==='castle')return{x:1100,y:MINY+90};if(sc==='city'&&from==='castle')return{x:110,y:1615};
   return r.d==='N'?{x:r.a,y:MINY+60}:r.d==='S'?{x:r.a,y:WH-130}:r.d==='E'?{x:WW-110,y:r.a}:{x:110,y:r.a}}
-function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);return false}setTimeout(()=>{Z=baseZ()},0);
+function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);return false}SFXP(fromEdge==='door'?'door':'whoosh');setTimeout(()=>{Z=baseZ()},0);
   scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;if(sc!=='forest')forestBg=null;if(sc!=='beach')beachBg=null;if(sc!=='city')cityBg=null;if(sc!=='savannah')savBg=null;if(sc!=='castle')casBg=null;
   if(sc==='farm'){WW=FW;WH=FH;MINY=250;if(fromEdge==='door'){P.x=HOUSE.x;P.y=HOUSE.y+90}else if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=FH-130}else if(fromEdge==='beach'){P.x=FW-110;P.y=750}else{P.x=110;P.y=750}$('#title').textContent='🏡 Home Farm';if(fromEdge!=='door')toast('🏡 Home Farm: plant seeds, water them, sell the harvest!')}
   else if(sc==='lake'){WW=LW;WH=LH;MINY=250;if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=LH-130}else if(fromEdge==='forest'){P.x=110;P.y=750}else{P.x=LW-110;P.y=750}$('#title').textContent='🎣 Lantern Lake';if(!save.lakeSeen){save.lakeSeen=1;persist();toast('🎣 Walk out on the dock and tap the water to fish!',3800)}}
@@ -2954,8 +2984,8 @@ function hBuildRoom(t,say){const h=hEnsure(),R=RM[t];
   for(const c in R.need)if((save.farm.produce[c]||0)<R.need[c])return say('Bring me '+Object.keys(R.need).map(k=>R.need[k]+' '+CROPS[k].n.toLowerCase()).join(' and ')+' from your farm and I\'ll get started!');
   save.coins-=R.cost;for(const c in R.need)save.farm.produce[c]-=R.need[c];h.rooms.push({t,items:[]});persist();updateHud();say('All built! Your new '+R.n.toLowerCase()+' is ready. Everything you own stays with you.');return 1}
 const roomNeed=t=>RM[t].cost+'🟡 + '+Object.keys(RM[t].need).map(k=>RM[t].need[k]+CROPS[k].e).join(' ');
-function openHome(){hEnsure();homeOpen=true;bagOpen=true;hSel=-1;renderHome();$('#home').classList.add('open');autoTarget=null}
-function closeHome(){homeOpen=false;bagOpen=false;$('#home').classList.remove('open');$('#hmPick').classList.remove('open')}
+function openHome(){SFXP('door');hEnsure();homeOpen=true;bagOpen=true;hSel=-1;renderHome();$('#home').classList.add('open');autoTarget=null}
+function closeHome(){SFXP('open');homeOpen=false;bagOpen=false;$('#home').classList.remove('open');$('#hmPick').classList.remove('open')}
 function hClamp(it){const F=FURN[it.k];
   if(F.t==='h'){it.y=120+F.f*772*.0+330;it.x=Math.max(80,Math.min(720,it.x))}
   else if(F.t==='w'){it.x=Math.max(120+F.f*571/2,Math.min(680-F.f*571/2,it.x));it.y=Math.max(300,Math.min(600,it.y))}
@@ -3562,7 +3592,7 @@ function foCampfire(){const F=save.fo;if(!isNight()&&slotNow()!=='evening'){toas
   if(F.fire===todayStr()){toast('🔥 Warm and cosy. You already shared a story tonight.',2800);return}
   F.fire=todayStr();const S=['A badger tells you the forest hums a tune when nobody is listening.','Someone swears the mushrooms glow a little on rainy nights.','An old fox whispers where the best berries are hidden.','The fireflies are said to carry wishes up to the stars.'];save.coins+=3;persist();updateHud();react('cheer');toast('🔥 '+S[(Math.random()*S.length)|0]+' +3 coins',4200)}
 function forestTap(w){if(beachNpcTap(w,'forest'))return;const F=save.fo;
-  if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return}}
+  if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;SFXP('pick');persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return}}
   if(Math.abs(w.x-FOBOARD.x)<60&&w.y>FOBOARD.y-140&&w.y<FOBOARD.y+20){const tgt={x:FOBOARD.x,y:FOBOARD.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<120)foStart();else{autoTarget=tgt;pendingFn=foStart;stuck=0;hideHint()}return}
   {const cf=FOREST_X.find(d=>d.k==='campfire');if(Math.abs(w.x-cf.x)<60&&w.y>cf.y-70&&w.y<cf.y+30){const tgt={x:cf.x,y:cf.y+50};const go=()=>foCampfire();if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<110)go();else{autoTarget=tgt;pendingFn=go;stuck=0;hideHint()}return}}
   if(pondTap(w,FOPONDS))return;
@@ -3602,7 +3632,7 @@ function makeForage(key,sc,B,emos,label,hello,opt){opt=opt||{};save[key]=save[ke
     if(save[key].done!==todayStr()){ctx.font='22px serif';ctx.fillStyle='#000';ctx.fillText('❗',0,-140+Math.sin(performance.now()/260)*-4)}ctx.restore()};
   const push=list=>{list.push({y:B.y,f:draw});const F=save[key];if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list)if(!it.t)list.push({y:it.y,f:()=>drawItem(it)})};
   const tap=w=>{const F=save[key];
-    if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return true}}
+    if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list){if(it.t)continue;if(Math.abs(w.x-it.x)<40&&w.y>it.y-60&&w.y<it.y+26){it.t=1;SFXP('pick');persist();react('cheer');toast(it.e+' Found one! ('+F.list.filter(x=>x.t).length+'/'+F.list.length+')',2400);return true}}
     if(Math.abs(w.x-B.x)<60&&w.y>B.y-140&&w.y<B.y+20){const tgt={x:B.x,y:B.y+60};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<120)start();else{autoTarget=tgt;pendingFn=start;stuck=0;hideHint()}return true}return false};
   return{push,tap}}
 const BEACHF=makeForage('bc','beach',{x:760,y:800,e:'🐚'},['🐚','🦀','🪸','⭐','🌊'],'Beachcomb','🐚 Find 5 treasures washed up around the beach, then come back!');
@@ -3787,7 +3817,7 @@ function clueSpots(sc){const o=[];for(const k in(save.gigs||{})){const a=save.gi
 function digLoot(sc){const r=Math.random();
   if(sc==='beach'){if(r<.5)return['shell',1+((Math.random()*2)|0)];if(r<.6)return['pearl',1];if(r<.8){const c=6+((Math.random()*9)|0);save.coins+=c;updateHud();return['coin',c]}if(r<.9)return['keep',0];return['shell',1]}
   if(r<.34)return['clay',1];if(r<.64)return['bone',1];if(r<.9)return['mango',1+((Math.random()*2)|0)];return['keep',1]}
-function digDo(sp,sc){if(sp.t)return;sp.t=1;persist();const L=digLoot(sc);
+function digDo(sp,sc){if(sp.t)return;sp.t=1;SFXP('pick');persist();const L=digLoot(sc);
   if(L[0]==='coin')toast('🟡 Dug up '+L[1]+' coins!',2600);else if(L[0]==='keep')toast('✨ Dug up a keepsake: '+evKeep(sc==='savannah'),3400);else{gAdd(L[0],L[1]);toast(GDS[L[0]].e+' Dug up '+(L[1]>1?L[1]+' ':'a ')+GDS[L[0]].n.toLowerCase()+(L[1]>1?'s':'')+'!',2600)}
   react('cheer')}
 function digTap(w){if(!DIGSC.includes(scene))return false;
