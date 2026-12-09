@@ -2184,7 +2184,7 @@ function openTalk(n){
     add('🩺 Daily check-up',()=>say(docCheck()))}
   if(n.spr==='otter'){add('🧵 Rods and bait',()=>{closeTalk();tackleMenu()});add('🎣 Fishing tips',()=>say('Walk out on my dock and tap the water. Wait for a bite, hook it, then tap when the marker is in the green to reel it in!'));
     const fc=fishCount();add('🐟 Sell fish'+(fc?' ('+fc+')':''),b=>{const r=sellFish();if(!r){say('You have no fish to sell yet. Go and catch some!');return}say('Lovely catch! Here\'s '+r+' coins for the lot.');b.textContent='🐟 Sell fish'})}
-  if(n.own){say(n.own.sc&&n.own.sc!==scene?'Lovely to see you, Helping Hand! I am just visiting '+(SCN[scene]||'here')+' today. Come by '+(SCN[n.own.sc]||'my place')+' any time.':n.own.hi);const D=n.own;add('🛋️ Furniture',()=>{say('Whatever you buy goes straight to your house.');openChipShop(D.f)});if(D.g)add('🌿 Garden things',()=>{say('Delivered to your farm!');openGarden(D.g)})}
+  if(n.own){say(n.own.sc&&n.own.sc!==scene?'Lovely to see you, little panda! I am just visiting '+(SCN[scene]||'here')+' today. Come by '+(SCN[n.own.sc]||'my place')+' any time.':n.own.hi);const D=n.own;add('🛋️ Furniture',()=>{say('Whatever you buy goes straight to your house.');openChipShop(D.f)});if(D.g)add('🌿 Garden things',()=>{say('Delivered to your farm!');openGarden(D.g)})}
   if(n.spr==='owl')add('📬 Today\'s mail',()=>say(mailAsk()));
   if(n.spr==='beaver')add('🛋️ Furniture shop',()=>{say('Furniture for every room! Whatever you buy goes straight to your house.');openChipShop()});
   if(n.spr==='beaver')add('🌿 Garden decor',()=>{say('Trees, toys and garden treats! Whatever you buy is delivered to your farm.');openGarden()});
