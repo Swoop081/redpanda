@@ -1030,6 +1030,11 @@ function openMissions(tab){if(typeof tab==='string')msTab=tab;
     else hd.innerHTML='<small>⭐ TODAY\'S JOB</small><div class="mh"><span class="e">🧭</span><b>'+mapClue().task+'</b></div>';
     L.appendChild(hd);
     xmMissionRow(L);
+    {const act=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(g&&g.a&&GIGD[k]&&k!=='police')act.push(k)}
+      if(act.length){L.appendChild(mk('mshead','Jobs you accepted <span>'+act.length+'</span>'));
+        act.forEach(k=>{const g=save.gigs[k],a=g.a,o=OWN_DEF[k];let ask='';try{ask=gigAsk(k,a)}catch(e){}
+          const tot=a.need&&a.need.length||a.who&&a.who.length||0,got=a.got?a.got.length:0;
+          L.appendChild(mk('msrow act','<span class="e">'+(GIGD[k].e||'📋')+'</span><span class="mt"><b>'+(o?o.nm+': ':'')+ask+'</b><span class="rw">🟡 '+(a.pay||'?')+' coins'+(tot?' · '+got+'/'+tot:'')+'</span>'+(tot?'<span class="bar"><i style="width:'+(got/tot*100)+'%"></i></span>':'')+'<span class="rw" style="color:#7a5a38">Hand it in to them when you\'re done</span></span>'))})}}
     L.appendChild(mk('mshead','More missions <span>'+(n-(hero&&!ua&&n?1:0))+'</span>'));
     const row=(e,t,rw,right,active,btn,fn,dis)=>{if(active)return;const d=mk('msrow'+(active?' act':''));
       d.innerHTML='<span class="e">'+e+'</span><span class="mt"><b>'+t+'</b><span class="rw">'+rw+'</span>'+(right||'')+'</span>';
