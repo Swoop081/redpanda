@@ -411,7 +411,7 @@
     <canvas id="introVid" width="720" height="614" style="display:none"></canvas>
     <video id="iv1" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro1.mp4" type="video/mp4"><source src="assets/intro1.webm" type="video/webm"></video>
     <video id="iv2" muted playsinline preload="auto" aria-hidden="true"><source src="assets/intro2.mp4" type="video/mp4"><source src="assets/intro2.webm" type="video/webm"></video>
-    <h1><span>The Helpful</span><br><b>Red Panda</b></h1><p>Helping Hand · odd jobs for everyone</p>
+    <h1><span>The Helpful</span><br><b>Red Panda</b></h1><p>Odd jobs for everyone</p>
     <div id="introBtns"><button id="playBtn">Play</button><button id="newBtn">New Game</button></div><small>Hold &amp; drag to walk</small></div>
   <div id="pjSheet" class="sheet"><div class="hd"><span class="big">🏗️</span><div><b id="pjT"></b><small id="pjN"></small></div><button class="x" id="pjClose">✕</button></div><div id="pjList"></div></div>
   <div id="gdSheet" class="sheet"><div class="hd"><span class="big">🌿</span><div><b>Garden decor</b><small id="gdNote"></small></div><button class="x" id="gdClose">✕</button></div><div id="gdList"></div></div>
@@ -861,7 +861,7 @@ function openDialog(s){
   im.style.marginTop='calc(env(safe-area-inset-top,0px) + 34px)';
   hero.insertBefore(im,hero.firstChild);
   hero.style.height='';im.onload=()=>fitHero();
-  VOX.play(s.v);setSay((save.q.rep[s.id]?'Good to see you again, Helping Hand! ':'')+s.say[0]);renderShop();$('#shop').classList.add('open');P.react=null;closeItem();
+  VOX.play(s.v);setSay((save.q.rep[s.id]?'Good to see you again, little panda! ':'')+s.say[0]);renderShop();$('#shop').classList.add('open');P.react=null;closeItem();
   requestAnimationFrame(fitHero);
 }
 
@@ -869,7 +869,7 @@ function openDialog(s){
 const JOBS=[
  {id:'soup',open:'plant',need:{c:'cabbage',n:2},from:12,to:12,e:'🥬',t:'Brie is making cabbage soup. Bring her 2 cabbages from your farm.',thanks:'Brie: "Fresh cabbage! This soup will be wonderful."',gossip:'Brie smiles: "Bramble was asking about pumpkins for her pies…"',r:26},
  {id:'pie',open:'plant',need:{c:'pumpkin',n:1},from:1,to:1,e:'🎃',t:'Bramble wants a pumpkin for a pumpkin pie. Bring her one from your farm.',thanks:'Bramble: "A real farm pumpkin! Pie time!"',gossip:'Bramble whispers: "Clover is hoping someone grows sunflowers."',r:30},
- {id:'bouquet',open:'plant',need:{c:'sunflower',n:2},from:3,to:3,e:'🌻',t:'Clover is making bouquets. Bring her 2 sunflowers from your farm.',thanks:'Clover: "Sunflowers! The bouquets will glow."',gossip:'Clover grins: "You\'re becoming a proper farmer, Helping Hand."',r:28},
+ {id:'bouquet',open:'plant',need:{c:'sunflower',n:2},from:3,to:3,e:'🌻',t:'Clover is making bouquets. Bring her 2 sunflowers from your farm.',thanks:'Clover: "Sunflowers! The bouquets will glow."',gossip:'Clover grins: "You\'re becoming a proper farmer, little panda."',r:28},
  {id:'honey',from:5,to:1,e:'🍯',t:'Bramble is out of honey for her honey buns. Fetch a jar from Thistle.',pick:'Thistle hands you a jar: "Take it to Bramble, she\'ll be glad!"',thanks:'Bramble: "Honey! You\'re a lifesaver. Buns are saved!"',gossip:'Bramble leans in: "Psst… Mochi\'s been squinting in the dark. I heard she wants something warm to drink."',r:10},
  {id:'tea',from:4,to:11,e:'🍵',t:'Mochi wants something warm. Bring her tea from Auntie Bao.',pick:'Auntie Bao pours a cup: "Careful, it\'s hot! Give it to Mochi."',thanks:'Mochi: "Mmm, cosy. You\'re so helpful!"',gossip:'Mochi whispers: "Wren said Scout lost his old map. He\'s too proud to ask for help."',r:12},
  {id:'postcard',req:'tea',from:22,to:21,e:'💌',t:'Wren has a postcard for Scout. Deliver it.',pick:'Wren: "A postcard for Scout, hand-delivered. Thank you!"',thanks:'Scout wags his tail: "A postcard! It shows the old hill path!"',gossip:'Scout mutters: "Pip\'s run out of sprinkles. Hasn\'t told a soul."',r:14},
@@ -951,7 +951,7 @@ function questStep(s){
   if(j.need){const have=save.farm.produce[j.need.c]||0;if(have<j.need.n){toast(s.vn+' needs '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+'. You have '+have+'. Grow more on your farm!',3400);return true}save.farm.produce[j.need.c]=have-j.need.n}
   save.coins+=j.r;q.done.push(j.id);q.rep[j.from]=(q.rep[j.from]||0)+1;q.rep[j.to]=(q.rep[j.to]||0)+1;q.active=null;q.stage=0;
   toast('✅ '+j.thanks+'  +'+j.r+' 🟡',3800);setTimeout(()=>{if(!q.active)toast(j.gossip,4600)},3600);
-  setTimeout(checkGoals,1200);react('cheer');if(j.by)postFeed(j.by,'Thank you so much for helping, Helping Hand! 💛');updateHud();persist();questTag();return true
+  setTimeout(checkGoals,1200);react('cheer');if(j.by)postFeed(j.by,'Thank you so much for helping, little panda! 💛');updateHud();persist();questTag();return true
 }
 function openBoard(){
   openMark('board');
@@ -964,7 +964,7 @@ function openBoard(){
     b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;q.stage=j.need?1:0;toast(j.need?'Job taken! Grow it on your farm.':'Job taken! '+STALLS[j.from].vn+' has what you need.',3000)}persist();questTag();closeBoard()};
     d.appendChild(b);L.appendChild(d)});
   if(!n){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All jobs done for now. New notices soon!</span>';L.appendChild(d)}
-  $('#bdSub').textContent=q.done.length+' jobs done · Helping Hand'+(q.active?' · one job at a time':'');
+  $('#bdSub').textContent=q.done.length+' jobs done · Red Panda'+(q.active?' · one job at a time':'');
   $('#board').classList.add('open');bagOpen=true;
 }
 function closeBoard(){$('#board').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
@@ -1940,7 +1940,7 @@ function buildContacts(){STALL_DATA.forEach((d,i)=>CONTACTS.push({id:'s'+i,name:
 buildContacts();initHouses();Object.values(OWN_DEF).forEach(d=>CONTACTS.push({id:'n'+d.id,name:d.nm,e:d.e,sub:d.sub,kind:'shopper'}));
 const contact=id=>CONTACTS.find(c=>c.id===id);
 const isFriend=id=>save.ph.friends.includes(id);
-const HELLO=["Nice to meet you! Message me if you ever need a hand 🐾","Hi hi! Great to know you. I'll post if I need anything!","Welcome to the market, Helping Hand! 🌟","Lovely to meet you. Let's keep in touch!"];
+const HELLO=["Nice to meet you! Message me if you ever need a hand 🐾","Hi hi! Great to know you. I'll post if I need anything!","Welcome to the market, little panda! 🌟","Lovely to meet you. Let's keep in touch!"];
 const REPLY=["Ha! Love it 😄","Haha, so true!","You're doing great, panda! 🐼","Thanks for the post, made my day!","Noted! I'll keep an eye out 👀"];
 const CHAT=["Lovely day at the market, isn't it?","I come here every morning. Best snacks in town!","Have you tried the honey? Oh, it's heavenly.","Your satchel is so cute!","I heard the lanterns look amazing at night.","Busy today! So many stalls!"];
 const RUMOUR=["Psst… I heard {a} has been working extra hard lately.","Between us, {a} is thinking of a new recipe.","Someone said {a} lost something precious. Keep an eye out!","{a} told me they could really use a helping hand soon.","I saw {a} talking to {b} quietly. Hmm!"];
@@ -2119,7 +2119,7 @@ function renderPhone(){
   }else if(phTab==='feed'){
     if(!save.ph.feed.length){B.innerHTML='<div class="post">Nothing here yet. Meet people in the market and add them as friends!</div>'}
     save.ph.feed.forEach(p=>{const d=document.createElement('div');d.className='post'+(p.who==='me'?' me':'');
-      const c=p.who==='me'?{id:'me',e:'🐼',name:'You (Helping Hand)'}:contact(p.who);
+      const c=p.who==='me'?{id:'me',e:'🐼',name:'You'}:contact(p.who);
       d.innerHTML='<div class="who"><span style="display:inline-block;width:38px;margin-right:8px">'+avImg(c.id,c.e,38)+'</span>'+c.name+'</div>'+p.text.replace(/</g,'&lt;');
       if(p.job){const q=save.q,j=jobById(p.job),b=document.createElement('button');b.className='pbtn';
         if(q.done.includes(p.job)){b.textContent='✓ Done';b.disabled=true}else if(q.active===p.job){b.textContent='In progress…';b.disabled=true}else{b.textContent='Accept · 🟡 '+j.r;b.disabled=!!q.active;if(q.active)b.textContent='Finish your current job first';if(j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent='Available in the '+j.slot}b.onclick=()=>acceptJob(p.job)}
@@ -2127,8 +2127,8 @@ function renderPhone(){
       B.appendChild(d)});
     save.ph.unread=0;persist();badge();
   }else{
-    B.innerHTML='<div style="font-weight:800;margin-bottom:8px">Post to your timeline</div><textarea id="phTxt" placeholder="What\'s happening, Helping Hand?"></textarea><div class="chips"></div><button class="pbtn" id="phSend" style="width:100%">Post</button>';
-    const ch=B.querySelector('.chips');["Helping Hand is open for jobs! 🐾","Anyone need a hand today?","Lovely day at the market ☀️","Just delivered something special 📦"].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('#phTxt').value=t};ch.appendChild(b)});
+    B.innerHTML='<div style="font-weight:800;margin-bottom:8px">Post to your timeline</div><textarea id="phTxt" placeholder="What\'s happening, little panda?"></textarea><div class="chips"></div><button class="pbtn" id="phSend" style="width:100%">Post</button>';
+    const ch=B.querySelector('.chips');["The little panda is open for jobs! 🐾","Anyone need a hand today?","Lovely day at the market ☀️","Just delivered something special 📦"].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('#phTxt').value=t};ch.appendChild(b)});
     $('#phSend').onclick=()=>{const t=$('#phTxt').value.trim();if(!t)return;postFeed('me',t);phTab='feed';renderPhone();
       const fr=save.ph.friends;if(fr.length)setTimeout(()=>{const w=fr[(Math.random()*fr.length)|0];postFeed(w,REPLY[(Math.random()*REPLY.length)|0]);syncJobPosts()},3500)}
   }
@@ -2152,7 +2152,7 @@ function openTalk(n){
   else{const e=document.createElement('div');e.className='big';e.textContent=n.e;H.appendChild(e)}
   $('#tkName').textContent=c.name;$('#tkSub').textContent=c.sub+(isFriend(c.id)?' · friend ✓':'');
   const say=t=>{$('#tkSay').textContent=t};
-  say('Oh, hello there, '+(save.q.done.length?'Helping Hand':'little panda')+'! I\'m '+c.name+'.');
+  say('Oh, hello there, '+'little panda'+'! I\'m '+c.name+'.');
   const O=$('#tkOpts');O.innerHTML='';
   const add=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>f(b);O.appendChild(b);return b};
   add('💬 Chat',()=>{say(lineFor(c));if(isFriend(c.id)&&save.heartDay[c.id]!==todayStr()){save.heartDay[c.id]=todayStr();addHeart(c.id,1)}});
@@ -3250,7 +3250,7 @@ function xmSanta(say,b){const X=XM();
   if(X.ch===4){say('The fuel is baking! Now the presents: Marbles at the toy shop has the sack. Fetch it, and deliver one to three villagers.');return}
   if(X.ch===5){say('Presents left to deliver: '+X.who.filter(i=>!X.got.includes(i)).map(npcWhere).join(', ')+'.');return}
   if(X.ch===6){say('One last thing: Flick wants a photo of me and my sleigh for the Christmas front page. Take it at the lake, then show it to him!');return}
-  if(X.ch===7){say('Everything is ready! Stand back... Ho ho HO! Merry Christmas, Helping Hand! Here is a gift for you, and a Christmas tree for your home.');save.home.inv.xmastree=(save.home.inv.xmastree||0)+1;xmDone(300,'🎄 Mission complete! +300 coins and a Christmas tree!');XM().gift=todayStr();return}
+  if(X.ch===7){say('Everything is ready! Stand back... Ho ho HO! Merry Christmas, little panda! Here is a gift for you, and a Christmas tree for your home.');save.home.inv.xmastree=(save.home.inv.xmastree||0)+1;xmDone(300,'🎄 Mission complete! +300 coins and a Christmas tree!');XM().gift=todayStr();return}
   if(X.gift!==todayStr()){X.gift=todayStr();save.coins+=25;persist();updateHud();say('Merry Christmas! Here\'s a little something from the sleigh: 25 coins.');return}
   say('Merry Christmas! Come see me again tomorrow, I always have a little gift.')}
 function xmTalk(n,c,add,say){if(!xmOn())return;const X=XM();
@@ -3753,7 +3753,7 @@ function rMsg(B){pxHead(B,'💬','Messages','Job notes and requests');const L=sa
 let pxLast=null,pxSc='';setInterval(()=>{if(!save.started||menuPause())return;if(pxLast&&pxSc===scene){const d=Math.hypot(P.x-pxLast.x,P.y-pxLast.y);if(d<200)save.px.steps+=d/22}pxLast={x:P.x,y:P.y};pxSc=scene},250);
 setInterval(()=>{if(save.started)persist()},20000);
 const STEPM=[[1000,6],[5000,15],[10000,30],[25000,75],[50000,150]];
-function rSteps(B){const s=Math.floor(save.px.steps);pxHead(B,'👣','Steps','Distance walked as the Helping Hand');
+function rSteps(B){const s=Math.floor(save.px.steps);pxHead(B,'👣','Steps','Distance walked as the little panda');
   B.appendChild(pxCard('<div style="font-size:34px;font-weight:900;text-align:center">'+s.toLocaleString()+' steps</div><div style="text-align:center;font-weight:700">about '+(s*.0007).toFixed(1)+' km</div>'));
   STEPM.forEach((m,i)=>{const ok=s>=m[0],got=save.px.claim>i;const d=pxCard('<b>'+m[0].toLocaleString()+' steps</b> · 🟡 '+m[1]);d.appendChild(pxBtn(got?'✓ Claimed':ok?'Claim reward':'Keep walking…',()=>{if(save.px.claim!==i)return;save.px.claim=i+1;save.coins+=m[1];persist();updateHud();react('cheer');toast('👣 +'+m[1]+' coins!',2600);renderPhone()},got||!ok||save.px.claim!==i));B.appendChild(d)})}
 /* ---- Themes and camera frames ---- */
