@@ -982,11 +982,24 @@ function openMark(k){const o=save.open;o[k]=1;save.st[OPENST[k]]=(save.st[OPENST
   if(k==='board'&&save.st.board===1)setTimeout(()=>toast('📋 Pick a job while your crop grows!',3000),900);
   if(k==='harv'&&save.st.harv===1)setTimeout(()=>toast('🧺 Harvested! Sell it at a stall that buys farm goods, or keep it for a job.',3600),900);
   checkGoals()}
+const availJobs=()=>{const q=save.q;return JOBS.filter(j=>!(q.done.includes(j.id)||(j.req&&!q.done.includes(j.req))||(j.open&&!save.open[j.open])||(j.by&&!isFriend(j.by))))};
+const focusGoal=()=>save.focus?gActive().find(g=>g.id===save.focus):null;
+let _msTap={k:'',t:0};
 function openMissions(){
-  const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);{const jb=document.createElement('div');jb.className='job';jb.style.cursor='pointer';jb.innerHTML='<span class="e">💼</span><span style="flex:1"><b>Job list</b><br><span class="rw">See every job you can take</span></span><b>›</b>';jb.onclick=()=>{closeMissions();openBoard()};L.appendChild(jb)}const act=gActive().slice(0,4);
-  act.forEach(g=>{const v=Math.min(g.n,gVal(g.k)),d=document.createElement('div');d.className='job';
-    d.innerHTML='<span class="e">'+g.e+'</span><span style="flex:1">'+g.t+'<br><span class="rw">🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'</span><span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span></span><b>'+v+'/'+g.n+'</b>';L.appendChild(d)});
-  if(!act.length){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. More coming soon!</span>';L.appendChild(d)}
+  const L=$('#msList');L.innerHTML='';xmMissionRow(L);evPanel(L);
+  const q=save.q,goals=gActive(),jobs=availJobs(),fg=focusGoal(),n=goals.length+jobs.length;
+  {const c=document.createElement('div');c.style.cssText='background:#fff4d6;border:2px dashed #e0a43a;border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.3';const ua=save.ev&&save.ev.active,ag=fg||(!q.active&&!ua?goals[0]:null);c.innerHTML='<div style="font-size:12px;color:#c0782a;margin-bottom:2px">📍 YOUR CLUE</div>'+(ag&&!ua?ag.e+' '+ag.t+' ('+Math.min(ag.n,gVal(ag.k))+'/'+ag.n+')':mapClue().task);L.appendChild(c)}
+  if(n<3){const w=document.createElement('div');w.style.cssText='background:#ffe3d6;border-radius:14px;padding:10px 12px;font-weight:800;color:#b04a22;line-height:1.3';w.textContent='📌 Only '+n+' mission'+(n===1?'':'s')+' left! Head back to the notice board or check your Pawphone for new ones.';L.appendChild(w)}
+  const h=document.createElement('div');h.style.cssText='font-weight:700;margin:4px 2px 0;color:#8a6a48';h.textContent='Missions you can do ('+n+') · double-tap one to make it today\'s job';L.appendChild(h);
+  const row=(key,e,t,rw,right,active,fn)=>{const d=document.createElement('div');d.className='job';d.style.cursor='pointer';if(active){d.style.outline='3px solid #e8683a';d.style.background='#fff1e0'}
+    d.innerHTML='<span class="e">'+e+'</span><span style="flex:1">'+t+'<br><span class="rw">'+rw+'</span>'+(active?'<br><span style="color:#e8683a;font-weight:800;font-size:12px">⭐ Today\'s job</span>':'')+'</span>'+(right||'');
+    d.onclick=()=>{const now=Date.now();if(_msTap.k===key&&now-_msTap.t<650){_msTap={k:'',t:0};fn()}else{_msTap={k:key,t:now};toast('Tap again to make it today\'s job',1400)}};L.appendChild(d)};
+  const firstG=goals[0];
+  goals.forEach(g=>{const v=Math.min(g.n,gVal(g.k));const act=fg?fg.id===g.id:(!q.active&&firstG&&firstG.id===g.id);
+    row('g:'+g.id,g.e,g.t,'🟡 '+g.r+(g.u?' · 🎁 '+FITEMS[g.u].n:'')+'<span class="bar"><i style="width:'+(v/g.n*100)+'%"></i></span>','<b>'+v+'/'+g.n+'</b>',act,()=>{save.focus=g.id;persist();questTag();SFXP('pick');openMissions()})});
+  jobs.forEach(j=>{const act=q.active===j.id&&!fg;const wrong=j.slot&&j.slot!==slotNow();
+    row('j:'+j.id,j.e,j.t,'🟡 '+j.r+' coins · job'+(wrong?' · only in the '+j.slot:''),'',act,()=>{if(wrong){toast('That job is only in the '+j.slot+'.',2200);return}if(q.active===j.id){save.focus=null;persist();questTag();openMissions();return}q.active=j.id;q.stage=j.need?1:0;save.focus=null;persist();questTag();bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);openMissions()})});
+  if(!n){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All missions done for now. Check the notice board and your Pawphone for new ones!</span>';L.appendChild(d)}
   const lock=Object.keys(FITEMS).filter(k=>!save.unlocked.includes(k));
   if(save.unlocked.length||lock.length){const h=document.createElement('div');h.style.cssText='font-weight:700;margin:12px 2px 2px;color:#8a6a48';h.textContent='Farm unlocks';L.appendChild(h);
     Object.keys(FITEMS).forEach(k=>{const u=save.unlocked.includes(k),d=document.createElement('div');d.className='job';if(!u)d.style.opacity=.55;d.innerHTML='<span class="e">'+(u?FITEMS[k].e:'🔒')+'</span><span>'+(u?FITEMS[k].n+' (on your farm)':FITEMS[k].n+' · unlock by finishing missions')+'</span>';L.appendChild(d)})}
@@ -994,8 +1007,10 @@ function openMissions(){
   $('#missions').classList.add('open');bagOpen=true}
 function closeMissions(){$('#missions').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
 function urgText(a){const nm=(contact('n'+a.id)||{}).name||'someone';return a.t==='fishq'?'❗ Urgent: bring '+a.n+' fish to '+nm+' ('+Math.min(a.n,fishCount())+'/'+a.n+')':a.t==='note'?'❗ Urgent: take the note to '+((contact('n'+a.to)||{}).name||'someone'):a.t==='lost'?(a.found?'❗ Urgent: return the '+a.item+' to '+nm:'❗ Urgent: find the lost '+a.item+' at '+SCN[a.sc]):'❗ Urgent: bring '+a.n+' '+CROPS[a.c].n.toLowerCase()+(a.n>1?'s':'')+' to '+nm+' ('+Math.min(a.n,save.farm.produce[a.c]||0)+'/'+a.n+')'}
+let _nudge=0;function missionNudge(){try{if(!save.started||bagOpen||dialogStall||homeOpen)return;if(save.goals.length<3&&!save.q.done.length)return;const n=gActive().length+availJobs().length;if(n>=3||Date.now()-_nudge<180000)return;_nudge=Date.now();toast('📌 Only '+n+' mission'+(n===1?'':'s')+' left! Head to the notice board or check your Pawphone for new ones.',4200)}catch(e){}}
+setInterval(missionNudge,20000);
 function questTag(){
-  const q=save.q,el=$('#quest');const ua=save.ev&&save.ev.active;if(ua){el.textContent=urgText(ua);return}if(!q.active){el.textContent=openText();return}
+  const q=save.q,el=$('#quest');const ua=save.ev&&save.ev.active;if(ua){el.textContent=urgText(ua);return}{const fg=focusGoal();if(fg){el.textContent=fg.e+' '+fg.t+' ('+Math.min(fg.n,gVal(fg.k))+'/'+fg.n+')';return}}if(!q.active){el.textContent=openText();return}
   const j=jobById(q.active);if(!j||!STALLS[j.from]||!STALLS[j.to]){el.textContent=j?'':openText();return}const a=STALLS[j.from],b=STALLS[j.to];
   el.textContent=j.e+' '+(j.need?'Bring '+j.need.n+' '+CROPS[j.need.c].n.toLowerCase()+' to '+b.vn+' ('+Math.min(j.need.n,save.farm.produce[j.need.c]||0)+'/'+j.need.n+')':q.stage===0?'Pick up from '+a.vn:'Deliver to '+b.vn)
 }
@@ -1021,14 +1036,14 @@ function openBoard(){
     d.innerHTML='<span class="e">'+j.e+'</span><span>'+j.t+'<br><span class="rw">🟡 '+j.r+' coins</span></span>';
     const b=document.createElement('button');
     b.textContent=act?'Give up':'Accept';b.disabled=!act&&!!q.active;if(!act&&j.slot&&j.slot!==slotNow()){b.disabled=true;b.textContent=j.slot[0].toUpperCase()+j.slot.slice(1)}
-    b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1)}persist();questTag();closeBoard()};
+    b.onclick=()=>{if(!act&&j.slot&&j.slot!==slotNow())return;if(act){q.active=null;q.stage=0}else{q.active=j.id;save.focus=null;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1)}persist();questTag();closeBoard()};
     d.appendChild(b);L.appendChild(d)});
   if(!n){const d=document.createElement('div');d.className='job';d.innerHTML='<span class="e">🎉</span><span>All jobs done for now. New notices soon!</span>';L.appendChild(d)}
   $('#bdSub').textContent=q.done.length+' jobs done · Red Panda'+(q.active?' · one job at a time':'');
   $('#board').classList.add('open');bagOpen=true;
 }
 function closeBoard(){$('#board').classList.remove('open');if(!$('#bag').classList.contains('open'))bagOpen=false}
-$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(bagOpen||dialogStall)return;const a=gActive()[0],u=save.ev&&save.ev.active;if(!u&&a&&a.k==='jobs')openBoard();else openMissions()};
+$('#bdClose').onclick=closeBoard;$('#msClose').onclick=closeMissions;$('#quest').onclick=()=>{if(!bagOpen&&!dialogStall)openMissions()};
 const BOARD={x:ALX,y:885};
 
 
@@ -1058,22 +1073,25 @@ function lineFor(c){if(Math.random()<.25)return gossipPick();if(c.kind==='vendor
 /* ---------- map ---------- */
 const MAPN=[{id:'lake',x:30,y:50,e:'🌊',n:'Lantern Lake',sc:'lake'},{id:'market',x:50,y:50,e:'🏮',n:'Lantern Market',sc:'market'},{id:'farm',x:70,y:50,e:'🏡',n:'Home Farm',sc:'farm'},{id:'main_lake',x:30,y:29,e:'🏘️',n:'Main St West',sc:'main',via:'lake'},{id:'main_market',x:50,y:29,e:'🏘️',n:'Main St Centre',sc:'main',via:'market'},{id:'main_farm',x:70,y:29,e:'🏘️',n:'Main St East',sc:'main',via:'farm'},{id:'town_lake',x:30,y:71,e:'🏡',n:'Maple Ln West',sc:'town',via:'lake'},{id:'town_market',x:50,y:71,e:'🏡',n:'Maple Ln Centre',sc:'town',via:'market'},{id:'town_farm',x:70,y:71,e:'🏡',n:'Maple Ln East',sc:'town',via:'farm'},
  {id:'forest',x:10,y:50,e:'🌲',n:'Whisper Forest',sc:'forest'},{id:'beach',x:90,y:50,e:'🏖️',n:'Sunny Beach',sc:'beach'},{id:'city',x:50,y:8,e:'🌆',n:'Central City',sc:'city'},{id:'savannah',x:90,y:8,e:'🦒',n:'Savannah',sc:'savannah'},{id:'castle',x:10,y:8,e:'🏰',n:'Castle',sc:'castle'},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
-function renderMap(){
-  const A=$('#mpArea'),COL={lake:'#9fd6d8',market:'#f3b97a',farm:'#c5df8a',main:'#d8c9ad',town:'#f0c3b3',forest:'#7fb383',x_beach:'#f2e2a6',x_city:'#b9c3d6',savannah:'#e2c07a',castle:'#c9b8d9',x_alien:'#c6b5e6'};
-  const mc=m=>m.lock?COL[m.id]:COL[m.sc==='main'||m.sc==='town'?m.sc:m.id]||'#ddd';
-  let sv='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#8a6a3c" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g><g stroke="#f6e7c1" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g>';
-  MAPN.forEach(m=>{sv+='<rect x="'+(m.x-9.5)+'" y="'+(m.y-8.5)+'" width="19" height="17" rx="3" fill="'+mc(m)+'" stroke="#7a5532" stroke-width=".7"'+(m.lock?' stroke-dasharray="1.5 1.2" opacity=".75"':'')+'/>'});
-  sv+='</svg>';A.innerHTML=sv;
+function mapClue(){
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
   {const ua=save.ev&&save.ev.active;if(ua){const un=NPCS.find(x=>x.id===(ua.t==='note'&&true?ua.id:ua.id));tgt='-';task=urgText(ua)+(un&&un.locs?' (try '+un.locs.filter(x=>SCN[x]).map(x=>SCN[x]).join(' or ')+')':'')}}
   if(q.active){const j=jobById(q.active),st=STALLS[q.stage===0?j.from:j.to];tgt='market';task=j.e+' '+(q.stage===0?'Pick up from ':'Deliver to ')+st.vn+' at the '+st.name+', Lantern Market.'+(isNight()?' (closed at night)':'')}
   const tgts=[];for(const k in(save.gigs||{})){const g=save.gigs[k];if(!g||!g.a)continue;if(OWN_DEF[k]&&OWN_DEF[k].beach){tgts.push(OWN_DEF[k].sc||'beach');if(!tgt&&!q.active)task=(GIGD[k].e||'')+' '+OWN_DEF[k].nm+' at '+SCN[OWN_DEF[k].sc||'beach']+' has a job for you.';continue}let sc='main',d=MAIN_DEC.find(x=>x.k===k);if(!d){d=TOWN_DEC.find(x=>x.k===k);sc='town'}if(!d)continue;const id=sc+'_'+(d.x<1500?'lake':d.x<3000?'market':'farm');tgts.push(id);if(!tgt&&!q.active)task=(GIGD[k].e||'')+' A shop job is waiting at the '+(d.nm||k)+', '+(sc==='main'?'Main Street':'Maple Lane')+'.'}
   if(tgts.length&&!tgt)tgt='-';
   const fgOn=save.fo&&save.fo.done!==todayStr();if(!tgt&&fgOn){tgt='forest';task='🧺 Forage board is open in the Whisper Forest clearing.'}
+  return{tgt,task,tgts}}
+function renderMap(){
+  const A=$('#mpArea'),COL={lake:'#9fd6d8',market:'#f3b97a',farm:'#c5df8a',main:'#d8c9ad',town:'#f0c3b3',forest:'#7fb383',x_beach:'#f2e2a6',x_city:'#b9c3d6',savannah:'#e2c07a',castle:'#c9b8d9',x_alien:'#c6b5e6'};
+  const mc=m=>m.lock?COL[m.id]:COL[m.sc==='main'||m.sc==='town'?m.sc:m.id]||'#ddd';
+  let sv='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#8a6a3c" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g><g stroke="#f6e7c1" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g>';
+  MAPN.forEach(m=>{sv+='<rect x="'+(m.x-9.5)+'" y="'+(m.y-8.5)+'" width="19" height="17" rx="3" fill="'+mc(m)+'" stroke="#7a5532" stroke-width=".7"'+(m.lock?' stroke-dasharray="1.5 1.2" opacity=".75"':'')+'/>'});
+  sv+='</svg>';A.innerHTML=sv;
+  const {tgt,task,tgts}=mapClue();
   MAPN.forEach(m=>{const here=m.sc===scene&&(!m.via||m.via===(P.x<1500?'lake':P.x<3000?'market':'farm')),d=document.createElement('div');d.className='mnode'+(m.lock?' lock':'')+(here?' here':'');d.style.left=m.x+'%';d.style.top=m.y+'%';
     d.innerHTML='<div class="ic">'+m.e+'</div>'+m.n+(m.lock?'<small>Coming soon</small>':(here||!mapTravel?'':'<small>Tap to travel</small>'))+(here?'<div class="pin">📍 You are here</div>':'')+(m.id===tgt||m.sc===tgt&&!m.via||tgts.includes(m.id)?'<div class="flag">🚩 Target</div>':'');
     d.onclick=()=>{if(m.lock){toast('That part of town is coming soon!');return}if(here){closeMap();return}if(!mapTravel){toast('🚶 Walk there, or use the train station or a bus stop to travel!',3000);return}closeMap();travel(m.sc,m.via)};A.appendChild(d)});
-  $('#mpTask').textContent=task;
+  $('#mpTask').style.display='none';
 }
 
 /* ---------- Lantern Lake ---------- */
@@ -2225,7 +2243,7 @@ function feedGossip(force){const fr=save.ph.friends;if(!fr.length||(!force&&Date
   if(save.ph.feed.some(f=>f.who===w&&f.text===t))return;postFeed(w,t)}
 setInterval(()=>{if(typeof save!=='undefined'&&save.started)feedGossip()},45000);
 function addFriend(id){if(isFriend(id))return false;save.ph.friends.push(id);setTimeout(checkGoals,300);const c=contact(id);toast('📱 '+c.name+' is now your friend!',2800);postFeed(id,HELLO[(Math.random()*HELLO.length)|0]);syncJobPosts();return true}
-function acceptJob(id){const q=save.q;if(q.active)return;const jj=jobById(id);if(jj.slot&&jj.slot!==slotNow()){toast('That job is for the '+jj.slot+'.');return}const j=jobById(id);q.active=id;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);persist();questTag();if($('#phone').classList.contains('open'))renderPhone()}
+function acceptJob(id){const q=save.q;if(q.active)return;const jj=jobById(id);if(jj.slot&&jj.slot!==slotNow()){toast('That job is for the '+jj.slot+'.');return}const j=jobById(id);q.active=id;save.focus=null;q.stage=j.need?1:0;bigWin('Job accepted!',j.t,[{e:j.e,t:j.need?'Grow it on your farm':'Visit '+STALLS[j.from].vn}],1);persist();questTag();if($('#phone').classList.contains('open'))renderPhone()}
 
 /* ---------- errands, hearts, album ---------- */
 const ERR=[{k:'q',m:5,pay:10,t:'a quick lap of the market',e:'🛍️'},{k:'s',m:30,pay:50,t:'a stroll down Main Street',e:'🚶'},{k:'l',m:120,pay:150,t:'a trip along Maple Lane',e:'🌳'},{k:'d',m:480,pay:400,t:'a day trip to the lake',e:'🏞️'}];
@@ -3127,7 +3145,7 @@ function menuPause(){return !document.getElementById('intro').classList.contains
 function refreshMenu(){const has=!!save.started;$('#playBtn').textContent=has?'Continue':'New Game';$('#newBtn').style.display=has?'block':'none'}
 window.refreshMenu=refreshMenu;window.menuPause=menuPause;function hideIntro(){document.getElementById('intro').classList.add('hide')}
 function newGame(){
-  ['tr','dig','goods','hv','story','vf','stall','visited','heard','proj','fur','furs','wall','walls','fish','mail','bank','docDay','townSeen','lakeSeen','mainSeen','fcol','toll','mem','lastU','uq'].forEach(k=>delete save[k]);save.gigs={};save.weasel={on:0};save.xm={ch:0,found:0,hid:[],who:[],got:[],ask:0};save.ev={next:0,active:null,keep:[],mush:{},mv:{day:'',hunt:null,done:0}};save.fo={day:'',list:[],done:''};save.px={steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};['bc','cf','sv','ca'].forEach(k=>{save[k]={day:'',list:[],done:''}});save.toll={};
+  ['tr','dig','goods','hv','story','vf','stall','visited','heard','proj','fur','furs','wall','walls','fish','mail','bank','docDay','townSeen','lakeSeen','mainSeen','fcol','toll','mem','lastU','uq','focus'].forEach(k=>delete save[k]);save.gigs={};save.weasel={on:0};save.xm={ch:0,found:0,hid:[],who:[],got:[],ask:0};save.ev={next:0,active:null,keep:[],mush:{},mv:{day:'',hunt:null,done:0}};save.fo={day:'',list:[],done:''};save.px={steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};['bc','cf','sv','ca'].forEach(k=>{save[k]={day:'',list:[],done:''}});save.toll={};
   Object.assign(save,{ph:{friends:[],feed:[],posted:[],unread:0},q:{active:null,stage:0,done:[],rep:{}},got:[],coins:30,inv:{},farm:{plots:Array(16).fill(null),produce:{}},home:{items:[],inv:{}},garden:{items:[],inv:{}},open:{buy:0,plant:0,board:0,harv:0,sell:0,done:0},st:{bought:0,planted:0,board:0,harv:0,sold:0},err:{},heart:{},heartDay:{},fishDex:{},alb:{},goals:[],unlocked:[],started:1,tut:1});
   GT=6*60;delete save.gt;lastSlot='';persist();setScene('farm','door');updateHud();badge();hideIntro();setTimeout(openTut,350)}
 $('#playBtn').addEventListener('click',()=>{if(save.started){hideIntro();setScene('farm','door')}else newGame()});
