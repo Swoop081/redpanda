@@ -946,8 +946,12 @@ function checkGoals(){
   GOALS.forEach(g=>{
     if(save.goals.includes(g.id)||(g.after&&!save.goals.includes(g.after))||gVal(g.k)<g.n)return;
     save.goals.push(g.id);save.coins+=g.r;
-    setTimeout(()=>toast('🎯 Mission done: '+g.t+'  +'+g.r+' 🟡',3200),delay);delay+=3300;
-    if(g.u&&!save.unlocked.includes(g.u)){save.unlocked.push(g.u);const it=FITEMS[g.u];setTimeout(()=>{toast('🎁 Unlocked: '+it.n+'! It\'s now on your farm.',3600);react('cheer')},delay);delay+=3700}
+    const rw=[{coin:g.r}];
+    if(g.u&&!save.unlocked.includes(g.u)){
+      /* pace the freebies: one unlocked item per day, the rest wait in a queue */
+      save.uq=save.uq||[];if(save.lastU===gDay()){if(!save.uq.includes(g.u))save.uq.push(g.u)}
+      else{save.lastU=gDay();save.unlocked.push(g.u);const it=FITEMS[g.u];rw.push({img:g.u,e:it.e,t:it.n+' unlocked'});setTimeout(react,delay,'cheer')}}
+    bigWin('Mission complete!',g.t,rw);
   });
   persist();updateHud();checkGoalsAgain()}
 function checkGoalsAgain(){if(GOALS.some(g=>!save.goals.includes(g.id)&&(!g.after||save.goals.includes(g.after))&&gVal(g.k)>=g.n))setTimeout(checkGoals,50)}
@@ -1018,7 +1022,7 @@ const TINT=[[0,15,25,70,.55],[4,30,40,90,.45],[5.3,255,170,110,.2],[7.5,255,220,
 function tintNow(){const h=(GT/60)%24;for(let i=1;i<TINT.length;i++){if(h<=TINT[i][0]){const a=TINT[i-1],b=TINT[i],k=(h-a[0])/(b[0]-a[0]);return[1,2,3,4].map(j=>a[j]+(b[j]-a[j])*k)}}return[15,25,70,.55]}
 function onSlot(sl){
   const msg={morning:'🌅 Good morning! The market is opening.',day:'☀️ Midday: the market is bustling.',evening:'🌇 Evening falls. Lanterns are being lit.',night:'🌙 Night time. The market has closed. Back to the farm, or sleep until morning!'}[sl];
-  if(sl==='morning')save.gd=(save.gd||0)+1;toast(msg,3400);if(sl==='night'&&dialogStall)closeDialog();syncJobPosts();
+  if(sl==='morning'){save.gd=(save.gd||0)+1;const q=save.uq||[];while(q.length&&save.unlocked.includes(q[0]))q.shift();if(q.length){const u=q.shift();save.unlocked.push(u);save.lastU=save.gd;const it=FITEMS[u];setTimeout(()=>bigWin('New for your farm!','Waiting for you this morning.',[{img:u,e:it.e,t:it.n+' unlocked'}]),1800)}}toast(msg,3400);if(sl==='night'&&dialogStall)closeDialog();syncJobPosts();
 }
 /* ---------- shopper jobs ---------- */
 JOBS.push(
@@ -3353,7 +3357,7 @@ const MV={x:950,y:1330};
 const dayHash=()=>[...todayStr()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
 const mvHere=()=>{const m=EV().mv;return !!m.hunt||(m.doneDay!==todayStr()&&dayHash()%10<7)};
 function evKeep(sav){const E=EV(),left=KEEP.filter(k=>!E.keep.includes(k[1])&&(!!sav===KEEPX.has(k[1])));if(!left.length){save.coins+=12;return'+12 coins'}const k=left[(Math.random()*left.length)|0];E.keep.push(k[1]);return k[0]+' '+k[1]}
-function evReward(id,hearts){const c=5+((Math.random()*4)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);const rw=[{coin:c}];if(Math.random()<.4)rw.push(kRew(evKeep()));persist();updateHud();bigWin('Helped out!','Everyone is grateful.',rw)}
+function evReward(id,hearts){const c=16+((Math.random()*10)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);const rw=[{coin:c}];if(Math.random()<.12)rw.push(kRew(evKeep()));persist();updateHud();bigWin('Helped out!','Everyone is grateful.',rw)}
 function evSpawn(){const E=EV();if(E.active||E.offer||Date.now()<E.next)return;
   if(!['farm','lake','main','town','forest','beach','city','savannah','castle'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
   const pool=NPCS.filter(n=>n.loc===scene&&contact('n'+n.id));if(!pool.length)return;const n=pool[(Math.random()*pool.length)|0];
@@ -3429,7 +3433,7 @@ Object.keys(GD).forEach(k=>GD[k][1]=Math.round(GD[k][1]*1.5));
 PROJ.forEach(p=>(p.designs||[]).forEach(d=>d.c=Math.round(d.c*1.5/5)*5));
 Object.keys(CROPS).forEach(k=>CROPS[k].price=Math.max(3,Math.round(CROPS[k].price*.7)));
 FISH.forEach(f=>f.v=Math.max(2,Math.round(f.v*.7)));
-[JOBS,GOALS].forEach(A=>A.forEach(o=>{if(o.r)o.r=Math.max(2,Math.round(o.r*ECON))}));ERR.forEach(e=>e.pay=Math.max(3,Math.round(e.pay*ECON)));
+[JOBS,GOALS].forEach(A=>A.forEach(o=>{if(o.r)o.r=Math.max(6,Math.round(o.r*1.0))}));ERR.forEach(e=>e.pay=Math.max(5,Math.round(e.pay*.6)));
 /* ---------- The Forest: a new area west of the lake ---------- */
 const FOW=2600,FOH=2300;let forestBg=null;
 const FO_TRAILS=[[[FOW,750],[2250,790],[1900,760],[1500,820],[1180,790],[960,800]],[[1500,820],[1470,640],[1380,480],[1100,400]],[[960,800],[930,1050],[1000,1350],[1180,1620],[1250,1700]],[[960,800],[700,860],[480,900],[300,900]]];
@@ -3460,7 +3464,7 @@ function drawForestBg(vx0,vy0,vx1,vy1){if(!forestBg)forestBg=makeForestBg();cons
 save.fo=save.fo||{day:'',list:[],done:''};try{const _f=JSON.parse(localStorage.getItem('rp_market')||'null');if(_f&&_f.fo)save.fo=_f.fo}catch(e){}
 const FOBOARD={x:1090,y:780},FOTREATS=['🌰','🍓','🌿','🍂','🍄','🪵'];
 function foStart(){const F=save.fo;if(F.done===todayStr()){toast('The board is empty. Come back tomorrow!',2800);return}
-  if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();const cn=opt.coins||8;save.coins+=cn;const rw=[{coin:cn}];if(Math.random()<(opt.keep||.5))rw.push(kRew(evKeep(opt.sav)));persist();updateHud();react('cheer');bigWin('All foraged!','You found everything on the list.',rw);return}toast('🧺 Foraged '+got+'/'+F.list.length+'. Look behind logs, trees and mushrooms!',3200);return}
+  if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();const cn=Math.round((opt.coins||8)*2.5);save.coins+=cn;const rw=[{coin:cn}];if(Math.random()<(opt.keep||.5)*.4)rw.push(kRew(evKeep(opt.sav)));persist();updateHud();react('cheer');bigWin('All foraged!','You found everything on the list.',rw);return}toast('🧺 Foraged '+got+'/'+F.list.length+'. Look behind logs, trees and mushrooms!',3200);return}
   const sp=shuf(wzSpots('forest')).slice(0,5);F.day=todayStr();F.list=sp.map(p=>({x:p.x,y:p.y,e:FOTREATS[(Math.random()*FOTREATS.length)|0],t:0}));persist();toast('🧺 Find 5 forest treats hidden around the forest, then come back!',3800)}
 function drawFoBoard(){const d=depth(FOBOARD.y);ctx.save();ctx.translate(FOBOARD.x,FOBOARD.y);ctx.scale(d,d);ctx.fillStyle='rgba(40,20,0,.22)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,7);ctx.fill();
   ctx.fillStyle='#7a5532';ctx.fillRect(-26,-92,8,92);ctx.fillRect(18,-92,8,92);ctx.fillStyle='#d9ad6c';rr(ctx,-48,-128,96,62,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
@@ -3508,7 +3512,7 @@ function drawBeachBg(vx0,vy0,vx1,vy1){if(!beachBg)beachBg=makeBeachBg();const x0
 /* generic daily forage board (beach uses it) */
 function makeForage(key,sc,B,emos,label,hello,opt){opt=opt||{};save[key]=save[key]||{day:'',list:[],done:''};try{const _f=JSON.parse(localStorage.getItem('rp_market')||'null');if(_f&&_f[key])save[key]=_f[key]}catch(e){}
   const start=()=>{const F=save[key];if(F.done===todayStr()){toast('The board is empty. Come back tomorrow!',2800);return}
-    if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();save.coins+=8;const rw=[{coin:8}];if(Math.random()<.5)rw.push(kRew(evKeep()));persist();updateHud();react('cheer');bigWin('All found!','Every last one. Well done!',rw);return}toast(B.e+' Found '+got+'/'+F.list.length+'. Keep looking!',3000);return}
+    if(F.day===todayStr()&&F.list.length){const got=F.list.filter(x=>x.t).length;if(got>=F.list.length){F.done=todayStr();save.coins+=20;const rw=[{coin:20}];if(Math.random()<.2)rw.push(kRew(evKeep()));persist();updateHud();react('cheer');bigWin('All found!','Every last one. Well done!',rw);return}toast(B.e+' Found '+got+'/'+F.list.length+'. Keep looking!',3000);return}
     const sp=shuf(wzSpots(sc)).slice(0,5);F.day=todayStr();F.list=sp.map(p=>({x:p.x,y:p.y,e:emos[(Math.random()*emos.length)|0],t:0}));persist();toast(hello,3800)};
   const draw=()=>{const d=depth(B.y);ctx.save();ctx.translate(B.x,B.y);ctx.scale(d,d);ctx.fillStyle='rgba(40,20,0,.22)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,7);ctx.fill();
     ctx.fillStyle='#7a5532';ctx.fillRect(-26,-92,8,92);ctx.fillRect(18,-92,8,92);ctx.fillStyle='#d9ad6c';rr(ctx,-48,-128,96,62,8);ctx.fill();ctx.strokeStyle='#7a5532';ctx.lineWidth=3;ctx.stroke();
@@ -3729,7 +3733,7 @@ const vfDone=id=>vfAmt(id)>=VFP.find(p=>p.id===id).goal;
 function vfAdd(p){const arr=subjLists()[p.sc];if(!arr)return;for(const it of p.items)if(!arr.some(d=>d.vf===p.id&&d.k===it.k&&d.x===it.x))arr.push({k:it.k,x:it.x,y:it.y,s:1,vf:p.id})}
 function vfRestore(){VFP.forEach(p=>{if(vfDone(p.id))vfAdd(p)})}
 function vfGive(p,n){n=Math.min(n,p.goal-vfAmt(p.id),save.coins);if(n<=0)return;save.coins-=n;vfSt().p[p.id]=vfAmt(p.id)+n;updateHud();
-  if(vfDone(p.id)){vfAdd(p);react('cheer');bigWin('Project finished!',p.done,p.items.slice(0,2).map(it=>({img:it.k,e:'🏗️',t:p.n+' unlocked'})).slice(0,1).concat([kRew(evKeep(p.sc==='savannah'))]));
+  if(vfDone(p.id)){vfAdd(p);save.coins+=60;persist();updateHud();react('cheer');bigWin('Project finished!',p.done,p.items.slice(0,2).map(it=>({img:it.k,e:'🏗️',t:p.n+' unlocked'})).slice(0,1).concat([{coin:60}],Math.random()<.4?[kRew(evKeep(p.sc==='savannah'))]:[]));
     CONTACTS.forEach(c=>{if(c.id&&typeof addHeart==='function')try{addHeart(c.id,1)}catch(e){}})}
   persist()}
 let vfSel=null;
@@ -3784,7 +3788,7 @@ function stoAsk(n,c,a){const st=a.steps[a.i];
   return'Now, the surprise! Could you bring me '+st.n+' '+stItemName(st.k).toLowerCase()+'?'}
 function stoDone(n,c,a,say){const S=stoSt(n.id),big=a.k===2,pay=big?80:40;save.coins+=pay;S.d=a.k;S.a=null;save.st.stories=(save.st.stories||0)+1;persist();updateHud();react('cheer');
   say(big?'You are a wonderful friend. This means the world to me. Please take this.':'You found it! Thank you so much. Here is something for your trouble.');
-  bigWin('Favour complete!','A good friend you are.',[{coin:pay},kRew(evKeep(false))])}
+  bigWin('Favour complete!','A good friend you are.',[{coin:pay}].concat(Math.random()<.3?[kRew(evKeep(false))]:[]))}
 function storyTalk(n,c,add,say){
   const S=stoSt(n.id);
   for(const id in(save.story||{})){const o=save.story[id];if(!o.a||+id===n.id)continue;const st=o.a.steps[o.a.i];if(st.t==='talk'&&st.npc===n.id){const g=NPCS.find(x=>x.id===+id),gc=g&&contact('n'+g.id);
