@@ -2122,6 +2122,7 @@ const RUMOUR=["Psst… I heard {a} has been working extra hard lately.","Between
 
 /* ---------- Living-world gossip: news reacts to what is happening in the game ---------- */
 const GP=()=>pEnsure().done,GTIER=()=>hEnsure().tier,HEARD=()=>save.heard||(save.heard={recent:[],n:{}});
+const SEEN=k=>!!(save.visited&&save.visited[k])||scene===k;
 const NEWS=[
  {id:'fish1',c:()=>fishCount()>0||(save.st.fish||0)>0,s:'Someone is fishing at the lake all day!',t:['I heard someone has been pulling fish out of Lantern Lake all week. I wonder who!','Finn says a certain panda keeps showing up at the dock. Good catches, he says.']},
  {id:'bigfish',c:()=>!(save.fishDex&&save.fishDex['Golden Koi']),s:'A huge fish was spotted at the lake!',t:['Did you hear? A really big fish was spotted at the lake. Finn says it glittered like gold!','Some say a golden fish lives in Lantern Lake. Nobody has caught it yet.']},
@@ -2134,11 +2135,12 @@ const NEWS=[
  {id:'farm2',c:()=>GTIER()>=2,s:'That farm house is a proper manor!',t:['That huge house on the farm is like a manor. Do they have a butler?']},
  {id:'rooms',c:()=>hEnsure().rooms.length>=2,s:'Chip has been busy building rooms.',t:['Chip has been very busy at the workshop. Building rooms, I heard!']},
  {id:'circus',c:()=>true,s:'Did you hear? The circus is coming!',t:['Did you hear the circus is coming? Someone saw a huge striped tent on the hill!','They say a travelling circus is coming to town. Clowns, acrobats, the lot!']},
- {id:'forest',c:()=>true,s:'Try the mushrooms from the forest!',t:['Have you tried the mushrooms from the forest? They are delicious, if you can find them.','I heard there is a forest past the farm. Nobody has been brave enough to look.']},
+ {id:'forest',c:()=>!SEEN('forest'),s:'Try the mushrooms from the forest!',t:['Have you tried the mushrooms from the forest? They are delicious, if you can find them.','I heard there is a forest past the farm. Nobody has been brave enough to look.']},
  {id:'stadium',c:()=>true,s:'A ball field is going up past the school!',t:['They say a baseball field is being built past the school. I love a good game!']},
  {id:'alien',c:()=>true,s:'Strange lights in the sky last night...',t:['Strange lights in the sky last night. A shooting star? Or something else...','I heard something fell from the sky near the hills. Everyone is whispering about it.']},
- {id:'city',c:()=>true,s:'There is a big city beyond the hills!',t:['I heard there is a big city beyond the hills, with towers made of glass!']},
- {id:'beach',c:()=>true,s:'The beach has the softest sand!',t:['They say the beach in the south has the softest sand. Someone is already selling shells!']},
+ {id:'city',c:()=>!SEEN('city'),s:'There is a big city beyond the hills!',t:['I heard there is a big city beyond the hills, with towers made of glass!']},
+ {id:'cityv',c:()=>SEEN('city'),s:'The city is so busy!',t:['The city is so busy! All those glass towers catch the sunset.','I love how lively the city is. There is always something going on.']},
+ {id:'beach',c:()=>!SEEN('beach'),s:'The beach has the softest sand!',t:['They say the beach in the south has the softest sand. Someone is already selling shells!']},
  {id:'night',c:()=>isNight(),s:'So peaceful tonight.',t:['It is so quiet tonight. Look at those stars!']},
  {id:'morning',c:()=>slotNow()==='morning',s:'Something smells wonderful this morning!',t:['I got up early for the fresh bread. Worth it!']},
  {id:'evening',c:()=>slotNow()==='evening',s:'The lanterns are lovely at dusk.',t:['The lanterns look so pretty this time of day.']},
