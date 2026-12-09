@@ -2902,8 +2902,14 @@ function renderPanel(){
     mk('✓ Done','',()=>{hSel=-1;renderHome()})}
   else{const nin=Object.values(h.inv).reduce((a,b)=>a+b,0);
     S.textContent=h.items.length?'Tap a piece to move or rotate it':'Your house is empty. Buy furniture to make it a home!';
-    mk('🛍️ Furniture shop','go',openShop);if(nin)mk('📦 Storage ('+nin+')','',openShop)}
+    mk('🛍️ Furniture shop','go',openShop);if(nin)mk('📦 Storage ('+nin+')','',openShop);
+    mk('🛏️ Sleep','go',sleepNow)}
 }
+function sleepNow(){const h=save.home;if(!h.items.some(i=>i.k==='bed')){toast('🛏️ Put a bed in your house first.',2600);return}
+  const sl=slotNow();if(sl!=='evening'&&sl!=='night'){toast('😴 Not sleepy yet. Come back in the evening.',2800);return}
+  let z=document.getElementById('zz');if(!z){z=document.createElement('div');z.id='zz';z.style.cssText='position:fixed;inset:0;z-index:130;background:#0d0a1f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:84px;opacity:0;transition:opacity .7s;pointer-events:none';z.textContent='💤';document.body.appendChild(z)}
+  z.style.pointerEvents='auto';z.style.opacity='1';
+  setTimeout(()=>{GT=6*60;save.gt=GT;persist();z.style.opacity='0';z.style.pointerEvents='none';updateHud();toast('🌅 You slept well. Good morning!',3000)},1500)}
 function placeNew(k){const h=save.home,F=FURN[k],it={k,x:HW*F.dx,y:HH*F.dy,d:0};
   if(F.t==='f'){it.y=Math.max(H_FLOOR[0]+20,Math.min(H_FLOOR[1]-6,it.y))}
   if(F.t==='r'){it.y=772}
