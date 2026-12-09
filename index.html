@@ -503,7 +503,7 @@ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
 /* ---------- state ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),game=$('#game');
 let VW=390,VH=800,DPR=1,Z=1;
-const IMG={};const IMGB={};['hut','dock','cafe','post','hall','fountain','boat','bank','grocer','workshop','paint','boutique','clinic','tree','lamp','cart','picnic','fence','lily','swing','bandstand','treehouse','icecream','planter','postbox','busstop','stones','rack','rowboat','bridge','well','sunflower','stand','windmill','barn','flowerbed','gnome','umbrella','pier','log','mushroom','berry','haybale','trough','tent','campfire','henhouse','police','firest','library','minibus','clocktower','fountain2','phonebox','foodtruck','school','newsagent','florist','bakery','toyshop','station','lighthouse','greenhouse','beehives','watertower','piano','lemonade','barrel','crate','signpost','hedge','wall','carp','bluefish','butterfly','pumpkins','picnicblanket','stonelantern','windchimes','firewood','sandcastle','birdbath','rainbarrel','flowerbarrel','sandbox','bicycle','topiary','seesaw','deckchairs','sundial','snowman','snowypine','arbor','mushhouse','hammock','porchswing','popcorn','palm','maple','cherry','balloon','birdfeeder','wheelbarrow','trampoline','floralclock','hedgemaze','statuegarden','sunlounger','noticeboard','slide','reeds','fishshack','silo','toolshed','tractor'].forEach(k=>{const im=new Image();im.src='assets/b_'+k+'.webp';IMGB[k]=im});const bOK=k=>IMGB[k]&&IMGB[k].complete&&IMGB[k].naturalWidth>0;
+const IMG={};const IMGB={};['hut','dock','cafe','post','hall','fountain','boat','bank','grocer','workshop','paint','boutique','clinic','tree','lamp','cart','picnic','fence','lily','swing','bandstand','treehouse','icecream','planter','postbox','busstop','stones','rack','rowboat','bridge','well','sunflower','stand','windmill','barn','flowerbed','gnome','umbrella','pier','log','mushroom','berry','haybale','trough','tent','campfire','henhouse','police','firest','library','minibus','clocktower','fountain2','phonebox','foodtruck','school','newsagent','florist','bakery','toyshop','station','lighthouse','greenhouse','beehives','watertower','piano','lemonade','barrel','crate','signpost','hedge','wall','carp','bluefish','butterfly','pumpkins','picnicblanket','stonelantern','windchimes','firewood','sandcastle','birdbath','rainbarrel','flowerbarrel','sandbox','bicycle','topiary','seesaw','deckchairs','sundial','snowman','snowypine','arbor','mushhouse','hammock','porchswing','popcorn','palm','maple','cherry','balloon','birdfeeder','wheelbarrow','trampoline','floralclock','hedgemaze','statuegarden','sunlounger','noticeboard','slide','reeds','fishshack','silo','toolshed','tractor','acacia','baobab','termite','savgrass','jeep'].forEach(k=>{const im=new Image();im.src='assets/b_'+k+'.webp';IMGB[k]=im});const bOK=k=>IMGB[k]&&IMGB[k].complete&&IMGB[k].naturalWidth>0;
 const save={ph:{friends:[],feed:[],posted:[],unread:0},q:{active:null,stage:0,done:[],rep:{}},got:[],coins:30,inv:{},farm:{plots:Array(16).fill(null),produce:{}},home:{items:[],inv:{}},garden:{items:[],inv:{}},open:{buy:0,plant:0,board:0,harv:0,sell:0,done:0},st:{bought:0,planted:0,board:0,harv:0,sold:0},goals:[],unlocked:[],started:0,err:{},heart:{},heartDay:{},fishDex:{},alb:{}};
 try{const s=JSON.parse(localStorage.getItem('rp_market')||'null');if(s){save.got=s.got||[];save.coins=s.coins??30;save.inv=s.inv||{};if(s.q)save.q=Object.assign(save.q,s.q);if(s.ph)save.ph=Object.assign(save.ph,s.ph);if(s.gt!=null)save.gt=s.gt;if(s.farm)save.farm=s.farm;if(s.home&&s.home.items)save.home=s.home;if(s.open)save.open=s.open;if(s.st)save.st=Object.assign(save.st,s.st);if(s.goals)save.goals=s.goals;if(s.mail)save.mail=s.mail;if(s.bank)save.bank=s.bank;if(s.docDay)save.docDay=s.docDay;if(s.fur)save.fur=s.fur;if(s.townSeen)save.townSeen=s.townSeen;if(s.furs)save.furs=s.furs;if(s.wall)save.wall=s.wall;if(s.walls)save.walls=s.walls;if(s.lakeSeen)save.lakeSeen=s.lakeSeen;if(s.mainSeen)save.mainSeen=s.mainSeen;if(s.fish)save.fish=s.fish;for(const k of['err','heart','heartDay','fishDex','alb'])if(s[k])save[k]=s[k];if(s.unlocked)save.unlocked=s.unlocked;if(s.proj)save.proj=s.proj;if(s.heard)save.heard=s.heard;if(s.fcol)save.fcol=s.fcol;if(s.toll)save.toll=s.toll;else{save.toll={};if(s.mainSeen)save.toll.main=1;if(s.townSeen)save.toll.town=1;if(s.lakeSeen)save.toll.lake=1};if(s.garden&&s.garden.items)save.garden=s.garden;save.started=s.started??1}}catch(e){}
 try{const _s=JSON.parse(localStorage.getItem('rp_market')||'null');save.gigs=(_s&&_s.gigs)||{};save.weasel=(_s&&_s.weasel)||{on:0}}catch(e){save.gigs={};save.weasel={on:0}}
@@ -798,6 +798,7 @@ function handleTap(sx,sy){
   if(scene==='forest'){forestTap(w);return}
   if(scene==='beach'){beachTap(w);return}
   if(scene==='city'){cityTap(w);return}
+  if(scene==='savannah'){savTap(w);return}
   if(scene==='main'){mainTap(w);return}
   if(scene==='town'){townTap(w);return}
   for(const n of NPCS){if(n.loc!=='market')continue;const d=depth(n.y);if(Math.abs(w.x-n.x)<34*d&&w.y<n.y+8&&w.y>n.y-(n.spr?n.H:52)*d){
@@ -988,11 +989,11 @@ const PERSONAL={Poppy:["I just adore flowers. Clover has the best tulips.","Hop 
 function lineFor(c){if(Math.random()<.25)return gossipPick();if(c.kind==='vendor'){const d=STALL_DATA[c.stall];return d[7][(Math.random()*d[7].length)|0]}const a=PERSONAL[c.name]||CHAT;return a[(Math.random()*a.length)|0]}
 /* ---------- map ---------- */
 const MAPN=[{id:'lake',x:30,y:50,e:'🌊',n:'Lantern Lake',sc:'lake'},{id:'market',x:50,y:50,e:'🏮',n:'Lantern Market',sc:'market'},{id:'farm',x:70,y:50,e:'🏡',n:'Home Farm',sc:'farm'},{id:'main_lake',x:30,y:29,e:'🏘️',n:'Main St West',sc:'main',via:'lake'},{id:'main_market',x:50,y:29,e:'🏘️',n:'Main St Centre',sc:'main',via:'market'},{id:'main_farm',x:70,y:29,e:'🏘️',n:'Main St East',sc:'main',via:'farm'},{id:'town_lake',x:30,y:71,e:'🏡',n:'Maple Ln West',sc:'town',via:'lake'},{id:'town_market',x:50,y:71,e:'🏡',n:'Maple Ln Centre',sc:'town',via:'market'},{id:'town_farm',x:70,y:71,e:'🏡',n:'Maple Ln East',sc:'town',via:'farm'},
- {id:'forest',x:10,y:50,e:'🌲',n:'Whisper Forest',sc:'forest'},{id:'beach',x:90,y:50,e:'🏖️',n:'Sunny Beach',sc:'beach'},{id:'city',x:50,y:8,e:'🌆',n:'Central City',sc:'city'},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
+ {id:'forest',x:10,y:50,e:'🌲',n:'Whisper Forest',sc:'forest'},{id:'beach',x:90,y:50,e:'🏖️',n:'Sunny Beach',sc:'beach'},{id:'city',x:50,y:8,e:'🌆',n:'Central City',sc:'city'},{id:'savannah',x:90,y:8,e:'🦒',n:'Savannah',sc:'savannah'},{id:'x_alien',x:50,y:92,e:'🛸',n:'Alien Ship',lock:1}];
 function renderMap(){
-  const A=$('#mpArea'),COL={lake:'#9fd6d8',market:'#f3b97a',farm:'#c5df8a',main:'#d8c9ad',town:'#f0c3b3',forest:'#7fb383',x_beach:'#f2e2a6',x_city:'#b9c3d6',x_alien:'#c6b5e6'};
+  const A=$('#mpArea'),COL={lake:'#9fd6d8',market:'#f3b97a',farm:'#c5df8a',main:'#d8c9ad',town:'#f0c3b3',forest:'#7fb383',x_beach:'#f2e2a6',x_city:'#b9c3d6',savannah:'#e2c07a',x_alien:'#c6b5e6'};
   const mc=m=>m.lock?COL[m.id]:COL[m.sc==='main'||m.sc==='town'?m.sc:m.id]||'#ddd';
-  let sv='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#8a6a3c" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g><g stroke="#f6e7c1" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g>';
+  let sv='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#8a6a3c" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g><g stroke="#f6e7c1" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M10 50H90"/><path d="M50 8H90"/><path d="M90 8V50"/><path d="M30 29V71"/><path d="M50 8V92"/><path d="M70 29V71"/></g>';
   MAPN.forEach(m=>{sv+='<rect x="'+(m.x-9.5)+'" y="'+(m.y-8.5)+'" width="19" height="17" rx="3" fill="'+mc(m)+'" stroke="#7a5532" stroke-width=".7"'+(m.lock?' stroke-dasharray="1.5 1.2" opacity=".75"':'')+'/>'});
   sv+='</svg>';A.innerHTML=sv;
   const q=save.q;let tgt=null,task='No active task. Check the notice board or your Pawphone for jobs.';
@@ -1533,7 +1534,7 @@ function roamPoint(sc,n){
   if(sc==='town'){if(n&&n.id===18)return {x:rnd(100,TWW-100),y:Math.random()<.5?rnd(TBY3+70,TBY3+270):rnd(1470,1540)};const q=Math.random();return {x:rnd(100,TWW-100),y:q<.35?rnd(TBY+70,TBY+270):q<.7?rnd(TBY2+70,TBY2+270):rnd(TBY3+70,TBY3+270)}}
   if(sc==='lake'){for(let i=0;i<40;i++){const x=rnd(120,LW-120),y=rnd(300,LH-120);if((x-LK.x)**2/((LK.rx+60)**2)+(y-LK.y)**2/((LK.ry+50)**2)>1)return{x,y}}return{x:LW-200,y:900}}
   if(sc==='farm'){for(let i=0;i<40;i++){const x=rnd(100,FW-100),y=rnd(300,FH-120);if(x>340&&x<1170&&y>700&&y<1340)continue;if(x>840&&y<560)continue;return{x,y}}return{x:150,y:900}}
-  if(sc==='forest'||sc==='beach'||sc==='city'){const col=sc==='forest'?collideForest:sc==='beach'?collideBeach:collideCity;
+  if(sc==='forest'||sc==='beach'||sc==='city'||sc==='savannah'){const col=sc==='forest'?collideForest:sc==='beach'?collideBeach:sc==='savannah'?collideSav:collideCity;
     for(let i=0;i<40;i++){const x=rnd(120,WW-120),y=rnd(MINY+80,WH-120),o={x,y};col(o,16);if(Math.hypot(o.x-x,o.y-y)<2)return{x,y}}return{x:WW/2,y:MINY+200}}
   const r=n.row||0;return{x:rnd(190,MW-190),y:laneY(r,1,n.sub||0)}
 }
@@ -1541,15 +1542,15 @@ function placeRoamer(n){
   const p=roamPoint(n.loc,n);n.x=p.x;n.y=p.y;n.tx=0;n.path=[];n.rt=null;n.wait=rnd(.2,2.5);n.moving=false;n.held=0;n.say=0;n.blk=0;
   if(n.loc==='market'&&Math.abs(n.x-ALX)<170)n.x+=n.x<ALX?-200:200;
 }
-const ALLSC=['market','main','town','lake','farm','forest','beach','city'];
-const ADJ={market:['main','town','farm','lake'],farm:['market','main','town','beach'],lake:['market','main','town','forest'],main:['market','farm','lake','city'],town:['market','farm','lake'],forest:['lake'],beach:['farm'],city:['main']};
+const ALLSC=['market','main','town','lake','farm','forest','beach','city','savannah'];
+const ADJ={market:['main','town','farm','lake'],farm:['market','main','town','beach'],lake:['market','main','town','forest'],main:['market','farm','lake','city'],town:['market','farm','lake'],forest:['lake'],beach:['farm','savannah'],city:['main','savannah'],savannah:['city','beach']};
 /* each villager lives in several areas at once, never in two areas that touch */
 function rollLocs(n,avoid){
   const block=new Set(avoid||[]);if(n.own){block.add(n.homeSc);(ADJ[n.homeSc]||[]).forEach(x=>block.add(x));block.add('market')}
   const load={};ALLSC.forEach(x=>load[x]=0);for(const o of NPCS)if(o!==n&&o.locs)o.locs.forEach(x=>{if(x in load)load[x]++});
   const r=Math.random(),k=r<.15?2:r<.75?3:4,pool=ALLSC.filter(x=>!block.has(x)),out=[];
   while(out.length<k&&pool.length){
-    const hub=!out.length&&Math.random()<.85,w=pool.map(x=>(hub&&!['forest','beach','city'].includes(x)?(x==='market'?9:4):1)*(x===n.fav?2:1)*9/((1+load[x])*(1+load[x]))),tot=w.reduce((p,c)=>p+c,0);let q=Math.random()*tot,i=0;for(;i<pool.length-1;i++){q-=w[i];if(q<=0)break}
+    const hub=!out.length&&Math.random()<.85,w=pool.map(x=>(hub&&!['forest','beach','city','savannah'].includes(x)?(x==='market'?9:4):1)*(x===n.fav?2:1)*9/((1+load[x])*(1+load[x]))),tot=w.reduce((p,c)=>p+c,0);let q=Math.random()*tot,i=0;for(;i<pool.length-1;i++){q-=w[i];if(q<=0)break}
     const sc=pool.splice(i,1)[0];if(out.some(o=>(ADJ[o]||[]).includes(sc)))continue;out.push(sc)}
   if(!out.length)out.push(n.fav&&!block.has(n.fav)?n.fav:'market');
   if(!n.own&&HOUSES.some(h=>h.id===n.id)&&Math.random()<.4)out.push('home');
@@ -1575,7 +1576,7 @@ function roamTick(dt){
   const away=NPCS.filter(n=>n.loc!==scene);if(!away.length)return;
   const n=away[(Math.random()*away.length)|0];rollLocs(n,[scene]);applyLoc(n,scene)}
 function roamUpdate(dt){
-  const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='forest'?collideForest:scene==='beach'?collideBeach:scene==='city'?collideCity:scene==='main'?collideMain:scene==='town'?collideTown:null;
+  const col=scene==='farm'?collideFarm:scene==='lake'?collideLake:scene==='forest'?collideForest:scene==='beach'?collideBeach:scene==='city'?collideCity:scene==='savannah'?collideSav:scene==='main'?collideMain:scene==='town'?collideTown:null;
   for(const n of NPCS){
     if(n.loc!==scene)continue;
     if(n.say>0)n.say-=dt;if(n.held>0)n.held-=dt;
@@ -1601,9 +1602,9 @@ function tapRoamer(w){
   return false
 }
 /* ---------- decorations from existing artwork ---------- */
-const DSZ={sunlounger:[200,138,60,14],noticeboard:[150,185,40,12],slide:[190,165,60,16],reeds:[170,168,50,14],fishshack:[320,233,110,22],silo:[150,223,45,16],toolshed:[190,211,70,18],tractor:[230,189,80,18],floralclock:[380,253,0,0],hedgemaze:[380,251,0,0],statuegarden:[300,299,0,0],pumpkins:[200, 65, 0, 0],picnicblanket:[220, 78, 0, 0],stonelantern:[90, 130, 25, 10],windchimes:[100, 174, 20, 10],firewood:[170, 108, 55, 14],sandcastle:[170, 112, 55, 14],birdbath:[120, 133, 35, 12],rainbarrel:[120, 166, 35, 12],flowerbarrel:[160,125,55,14],sandbox:[190, 86, 60, 14],bicycle:[150, 133, 45, 12],topiary:[130, 172, 35, 12],seesaw:[200, 104, 60, 14],deckchairs:[200, 92, 70, 14],sundial:[170, 178, 55, 16],snowman:[120, 155, 35, 12],snowypine:[150, 196, 35, 12],arbor:[190, 194, 0, 0],mushhouse:[190, 182, 60, 18],hammock:[220, 142, 70, 16],porchswing:[200, 183, 65, 14],popcorn:[170, 208, 60, 16],palm:[170, 238, 25, 10],birdfeeder:[100, 184, 18, 8],wheelbarrow:[150, 122, 50, 12],trampoline:[190, 192, 72, 16],maple:[190, 208, 30, 12],cherry:[190, 201, 30, 12],balloon:[150, 305, 30, 12],barrel:[120,150,38,13],crate:[130,116,45,14],signpost:[130,167,18,8],wall:[260,146,105,16],florist:[330,260,115,24],bakery:[345,380,125,24],toyshop:[310,294,110,24],station:[430,292,150,24],lighthouse:[200,364,60,18],greenhouse:[300,276,110,22],beehives:[240,145,90,16],watertower:[190,301,60,18],piano:[230,266,85,18],lemonade:[210,252,75,16],newsagent:[280,255,100,22],police:[340,353,120,26],firest:[430,362,150,26],library:[330,333,115,26],school:[260,287,95,24],minibus:[300,193,110,22],clocktower:[150,305,45,16],fountain2:[260,221,105,30],phonebox:[90,175,28,12],foodtruck:[290,171,105,20],bandstand:[300,374,110,30],treehouse:[260,269,34,14],icecream:[170,230,60,16],planter:[220,132,95,18],postbox:[200,142,80,16],busstop:[240,189,100,20],stones:[210,76,0,0],rack:[120,150,40,14],rowboat:[240,124,95,22],bridge:[260,144,0,0],well:[130,185,45,16],sunflower:[230,184,90,22],stand:[190,228,70,18],windmill:[230,332,70,22],barn:[310,256,125,26],beehive:[156,154,50,16],cart:[190,200,70,20],picnic:[210,204,80,22],fence:[260,118,120,12],swing:[300,210,120,30],bench:[170,100,70,20],flowerpots:[156,130,45,14],haybales:[175,120,70,22],wheelbarrow:[145,100,55,18],scarecrow:[134,230,24,10],coop:[190,214,80,22],flowerbed:[230,138,100,22],gnome:[150,216,45,14],umbrella:[220,238,50,16],pier:[260,164,100,24],log:[260,136,100,22],mushroom:[110,95,28,10],berry:[150,105,55,16],haybale:[150,113,60,18],trough:[160,117,65,18],tent:[210,131,80,20],campfire:[190,84,70,18],henhouse:[200,211,75,22],pond:[220,129,100,42]};
+const DSZ={acacia:[420,249,40,14],baobab:[330,342,95,22],termite:[200,215,50,16],savgrass:[190,168,50,12],jeep:[300,218,115,20],sunlounger:[200,138,60,14],noticeboard:[150,185,40,12],slide:[190,165,60,16],reeds:[170,168,50,14],fishshack:[320,233,110,22],silo:[150,223,45,16],toolshed:[190,211,70,18],tractor:[230,189,80,18],floralclock:[380,253,0,0],hedgemaze:[380,251,0,0],statuegarden:[300,299,0,0],pumpkins:[200, 65, 0, 0],picnicblanket:[220, 78, 0, 0],stonelantern:[90, 130, 25, 10],windchimes:[100, 174, 20, 10],firewood:[170, 108, 55, 14],sandcastle:[170, 112, 55, 14],birdbath:[120, 133, 35, 12],rainbarrel:[120, 166, 35, 12],flowerbarrel:[160,125,55,14],sandbox:[190, 86, 60, 14],bicycle:[150, 133, 45, 12],topiary:[130, 172, 35, 12],seesaw:[200, 104, 60, 14],deckchairs:[200, 92, 70, 14],sundial:[170, 178, 55, 16],snowman:[120, 155, 35, 12],snowypine:[150, 196, 35, 12],arbor:[190, 194, 0, 0],mushhouse:[190, 182, 60, 18],hammock:[220, 142, 70, 16],porchswing:[200, 183, 65, 14],popcorn:[170, 208, 60, 16],palm:[170, 238, 25, 10],birdfeeder:[100, 184, 18, 8],wheelbarrow:[150, 122, 50, 12],trampoline:[190, 192, 72, 16],maple:[190, 208, 30, 12],cherry:[190, 201, 30, 12],balloon:[150, 305, 30, 12],barrel:[120,150,38,13],crate:[130,116,45,14],signpost:[130,167,18,8],wall:[260,146,105,16],florist:[330,260,115,24],bakery:[345,380,125,24],toyshop:[310,294,110,24],station:[430,292,150,24],lighthouse:[200,364,60,18],greenhouse:[300,276,110,22],beehives:[240,145,90,16],watertower:[190,301,60,18],piano:[230,266,85,18],lemonade:[210,252,75,16],newsagent:[280,255,100,22],police:[340,353,120,26],firest:[430,362,150,26],library:[330,333,115,26],school:[260,287,95,24],minibus:[300,193,110,22],clocktower:[150,305,45,16],fountain2:[260,221,105,30],phonebox:[90,175,28,12],foodtruck:[290,171,105,20],bandstand:[300,374,110,30],treehouse:[260,269,34,14],icecream:[170,230,60,16],planter:[220,132,95,18],postbox:[200,142,80,16],busstop:[240,189,100,20],stones:[210,76,0,0],rack:[120,150,40,14],rowboat:[240,124,95,22],bridge:[260,144,0,0],well:[130,185,45,16],sunflower:[230,184,90,22],stand:[190,228,70,18],windmill:[230,332,70,22],barn:[310,256,125,26],beehive:[156,154,50,16],cart:[190,200,70,20],picnic:[210,204,80,22],fence:[260,118,120,12],swing:[300,210,120,30],bench:[170,100,70,20],flowerpots:[156,130,45,14],haybales:[175,120,70,22],wheelbarrow:[145,100,55,18],scarecrow:[134,230,24,10],coop:[190,214,80,22],flowerbed:[230,138,100,22],gnome:[150,216,45,14],umbrella:[220,238,50,16],pier:[260,164,100,24],log:[260,136,100,22],mushroom:[110,95,28,10],berry:[150,105,55,16],haybale:[150,113,60,18],trough:[160,117,65,18],tent:[210,131,80,20],campfire:[190,84,70,18],henhouse:[200,211,75,22],pond:[220,129,100,42]};
 const DEC={};['h_table_0','h_chair_0'].forEach(k=>{const im=new Image();im.src='assets/'+k+'.webp';DEC[k]=im});
-const BIGD=new Set(['sunlounger','noticeboard','slide','reeds','fishshack','silo','toolshed','tractor','pumpkins','picnicblanket','stonelantern','windchimes','firewood','sandcastle','birdbath','rainbarrel','flowerbarrel','sandbox','bicycle','topiary','seesaw','deckchairs','sundial','snowman','snowypine','arbor','mushhouse','hammock','porchswing','popcorn','palm','maple','cherry','balloon','barrel','crate','signpost','wall','cart','picnic','fence','swing','bandstand','treehouse','icecream','planter','postbox','busstop','stones','rack','rowboat','bridge','well','sunflower','stand','windmill','barn','flowerbed','gnome','umbrella','pier','log','mushroom','berry','haybale','trough','tent','campfire','henhouse','police','firest','library','minibus','clocktower','fountain2','phonebox','foodtruck','school','newsagent','florist','bakery','toyshop','station','lighthouse','greenhouse','beehives','watertower','piano','lemonade','birdfeeder','wheelbarrow','trampoline','floralclock','hedgemaze','statuegarden']);const FLATD=new Set(['stones','bridge','picnicblanket','pumpkins','floralclock','hedgemaze']);
+const BIGD=new Set(['acacia','baobab','termite','savgrass','jeep','sunlounger','noticeboard','slide','reeds','fishshack','silo','toolshed','tractor','pumpkins','picnicblanket','stonelantern','windchimes','firewood','sandcastle','birdbath','rainbarrel','flowerbarrel','sandbox','bicycle','topiary','seesaw','deckchairs','sundial','snowman','snowypine','arbor','mushhouse','hammock','porchswing','popcorn','palm','maple','cherry','balloon','barrel','crate','signpost','wall','cart','picnic','fence','swing','bandstand','treehouse','icecream','planter','postbox','busstop','stones','rack','rowboat','bridge','well','sunflower','stand','windmill','barn','flowerbed','gnome','umbrella','pier','log','mushroom','berry','haybale','trough','tent','campfire','henhouse','police','firest','library','minibus','clocktower','fountain2','phonebox','foodtruck','school','newsagent','florist','bakery','toyshop','station','lighthouse','greenhouse','beehives','watertower','piano','lemonade','birdfeeder','wheelbarrow','trampoline','floralclock','hedgemaze','statuegarden']);const FLATD=new Set(['stones','bridge','picnicblanket','pumpkins','floralclock','hedgemaze']);
 const CWM={};
 function cwLoad(path){let e=CWM[path];if(!e){e=CWM[path]={sl:null,url:[]};const im=new Image();im.onload=()=>{const w=im.naturalWidth/4,h=im.naturalHeight;e.sl=[];for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,i*w,0,w,h,0,0,w,h);c.naturalWidth=w;c.naturalHeight=h;c.complete=true;e.sl.push(c)}if(typeof homeOpen!=='undefined'&&homeOpen)renderHome()};im.src=path}return e}
 function cwGet(p,k,c){const e=cwLoad('assets/'+p+k+'_cw.webp');return e.sl?e.sl[c-1]:null}
@@ -2216,7 +2217,7 @@ function update(dt,t){
   if(!inMove&&Math.hypot(P.vx,P.vy)<4){P.vx=P.vy=0}
   const ox=P.x,oy=P.y;
   P.x=clamp(P.x+P.vx*dt,50,WW-50);P.y=clamp(P.y+P.vy*dt,MINY,WH-70);
-  if(scene==='farm')collideFarm(P,20);else if(scene==='lake')collideLake(P,20);else if(scene==='main')collideMain(P,20);else if(scene==='town')collideTown(P,20);else if(scene==='forest')collideForest(P,20);else if(scene==='beach')collideBeach(P,20);else if(scene==='city')collideCity(P,20);else collideStalls(P,20);
+  if(scene==='farm')collideFarm(P,20);else if(scene==='lake')collideLake(P,20);else if(scene==='main')collideMain(P,20);else if(scene==='town')collideTown(P,20);else if(scene==='forest')collideForest(P,20);else if(scene==='beach')collideBeach(P,20);else if(scene==='city')collideCity(P,20);else if(scene==='savannah')collideSav(P,20);else collideStalls(P,20);
   if(gateCD>0)gateCD-=dt;
   else{const ex=worldExit();if(ex)setScene(ex.to,scene)}
   P.speed=Math.hypot(P.x-ox,(P.y-oy)/0.8)/dt;
@@ -2507,8 +2508,9 @@ function tollAsk(sc){
 const tollOK=sc=>true; /* every area is open: no tolls */
 /* ---------- world graph: every scene edge and where its openings sit (a=position along the edge, r=half width) ---------- */
 const WORLD={
- city:[{d:'S',a:2500,r:110,to:'main'}],
- beach:[{d:'W',a:750,r:100,to:'farm'}],
+ city:[{d:'S',a:2500,r:110,to:'main'},{d:'E',a:1350,r:110,to:'savannah'}],
+ savannah:[{d:'W',a:1350,r:110,to:'city'},{d:'S',a:900,r:110,to:'beach'}],
+ beach:[{d:'W',a:750,r:100,to:'farm'},{d:'N',a:900,r:110,to:'savannah'}],
  forest:[{d:'E',a:750,r:100,to:'lake'}],
  market:[{d:'N',a:950,r:150,to:'main'},{d:'S',a:950,r:150,to:'town'},{d:'E',a:800,r:70,to:'farm'},{d:'W',a:800,r:70,to:'lake'}],
  farm:[{d:'E',a:750,r:100,to:'beach'},{d:'W',a:750,r:100,to:'market'},{d:'N',a:650,r:90,to:'main'},{d:'S',a:650,r:90,to:'town'}],
@@ -2523,9 +2525,10 @@ function worldExit(){for(const e of WORLD[scene]||[]){
 function worldArrive(sc,from){const r=(WORLD[sc]||[]).find(e=>e.to===from);if(!r)return null;
   return r.d==='N'?{x:r.a,y:MINY+60}:r.d==='S'?{x:r.a,y:WH-130}:r.d==='E'?{x:WW-110,y:r.a}:{x:110,y:r.a}}
 function setScene(sc,fromEdge){if(!tollOK(sc)&&fromEdge!=='force'){tollAsk(sc);return false}setTimeout(()=>{Z=baseZ()},0);
-  scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;if(sc!=='forest')forestBg=null;if(sc!=='beach')beachBg=null;if(sc!=='city')cityBg=null;
+  scene=sc;closeBag();if(sc!=='farm')farmBg=null;if(sc!=='lake')lakeBg=null;if(sc!=='forest')forestBg=null;if(sc!=='beach')beachBg=null;if(sc!=='city')cityBg=null;if(sc!=='savannah')savBg=null;
   if(sc==='farm'){WW=FW;WH=FH;MINY=250;if(fromEdge==='door'){P.x=HOUSE.x;P.y=HOUSE.y+90}else if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=FH-130}else if(fromEdge==='beach'){P.x=FW-110;P.y=750}else{P.x=110;P.y=750}$('#title').textContent='🏡 Home Farm';if(fromEdge!=='door')toast('🏡 Home Farm: plant seeds, water them, sell the harvest!')}
   else if(sc==='lake'){WW=LW;WH=LH;MINY=250;if(fromEdge==='main'){P.x=650;P.y=MINY+60}else if(fromEdge==='town'){P.x=650;P.y=LH-130}else if(fromEdge==='forest'){P.x=110;P.y=750}else{P.x=LW-110;P.y=750}$('#title').textContent='🎣 Lantern Lake';if(!save.lakeSeen){save.lakeSeen=1;persist();toast('🎣 Walk out on the dock and tap the water to fish!',3800)}}
+  else if(sc==='savannah'){WW=SVW;WH=SVH;MINY=250;P.x=110;P.y=1350;$('#title').textContent='🦒 Savannah';if(!save.savSeen){save.savSeen=1;persist();toast('🦒 The Savannah! Check the scout board by the big trail.',3800)}}
   else if(sc==='city'){WW=CTW;WH=CTH;MINY=250;P.x=2500;P.y=CTH-130;$('#title').textContent='🌆 Central City';if(!save.citySeen){save.citySeen=1;persist();toast('🌆 Central City! Check the Lost & Found desk in the plaza.',3800)}}
   else if(sc==='beach'){WW=BEW;WH=BEH;MINY=250;P.x=110;P.y=750;$('#title').textContent='🏖️ Sunny Beach';if(!save.beachSeen){save.beachSeen=1;persist();toast('🏖️ Sunny Beach! Check the beachcomb board, or fish in the sea.',3800)}}
   else if(sc==='forest'){WW=FOW;WH=FOH;MINY=250;P.x=FOW-110;P.y=750;$('#title').textContent='🌲 Whisper Forest';if(!save.forestSeen){save.forestSeen=1;persist();toast('🌲 Whisper Forest! Check the forage board in the clearing.',3800)}}
@@ -2722,6 +2725,7 @@ function render(t){
   if(scene==='farm'){drawFarmBg(vx0,vy0,vx1,vy1);farmList(list,t,vx0,vx1,vy0,vy1)}
   else if(scene==='lake'){drawLakeBg(t,vx0,vy0,vx1,vy1);lakeList(list,t)}
   else if(scene==='city'){drawCityBg(vx0,vy0,vx1,vy1);cityList(list,t)}
+  else if(scene==='savannah'){drawSavBg(vx0,vy0,vx1,vy1);savList(list,t)}
   else if(scene==='beach'){drawBeachBg(vx0,vy0,vx1,vy1);beachList(list,t)}
   else if(scene==='forest'){drawForestBg(vx0,vy0,vx1,vy1);forestList(list,t)}
   else if(scene==='main'){drawMainBg(t);mainList(list,t)}
@@ -2922,9 +2926,9 @@ $('#camFx').onclick=()=>{camFx=(camFx+1)%3;camApply();toast('Filter: '+FXN[camFx
 $('#camAlb').onclick=()=>{closeCamera();phTab='album';renderPhone();$('#phone').classList.add('open');bagOpen=true};
 document.querySelectorAll('#camZ button').forEach(b=>b.onclick=()=>{camZ=+b.dataset.z;camApply()});
 /* ---------- gigs: shop jobs, photo assignments, escaped weasel ---------- */
-const SCN={city:'Central City',beach:'Sunny Beach',forest:'Whisper Forest',farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
+const SCN={savannah:'the Savannah',city:'Central City',beach:'Sunny Beach',forest:'Whisper Forest',farm:'Home Farm',lake:'Lantern Lake',main:'Main Street',town:'Maple Lane',market:'the Market'};
 const SUBJ={windmill:'the windmill',barn:'the red barn',bridge:'a pond bridge',treehouse:'a treehouse',scarecrow:'a scarecrow',beehive:'the beehives',beehives:'the beehives',campfire:'a campfire',tent:'the camping tent',swing:'a playground',henhouse:'the henhouse',coop:'the chicken coop',fountain2:'the town fountain',clocktower:'the clock tower',lighthouse:'the lighthouse',watertower:'the water tower',bandstand:'the bandstand',piano:'the street piano',greenhouse:'the greenhouse',rowboat:'a rowboat',pier:'the pier',police:'the police station',firest:'the fire station',library:'the library',school:'the school',station:'the train station',florist:'the florist',bakery:'the bakery',toyshop:'the toy shop',foodtruck:'the food truck',icecream:'the ice cream cart',lemonade:'the lemonade stand',sunflower:'some sunflowers',pond:'a pond',tree:'an apple tree',gnome:'a garden gnome',mushroom:'some mushrooms',minibus:'the little bus',villager:'a villager',weasel:'Wiley the weasel',santa:'Santa and his sleigh',stand:'the farm stand',berry:'a berry bush',windchimes:'wind chimes'};
-function subjLists(){return{city:CITY_X,beach:BEACH_X,forest:FOREST_X,farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
+function subjLists(){return{city:CITY_X,savannah:SAV_X,beach:BEACH_X,forest:FOREST_X,farm:FARM_X.concat(FARM_DECOR.map(d=>({k:d.id,x:d.x,y:d.y,s:1,h:d.h}))),lake:LAKE_X,main:MAIN_DEC,town:TOWN_DEC}}
 function subjScene(tag){if(tag==='tree')return'farm';const L=subjLists();for(const sc in L)if(L[sc].some(d=>d.k===tag))return sc;return null}
 const subjName=t=>SUBJ[t]||t,capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function camFind(){
@@ -3122,7 +3126,7 @@ const mvHere=()=>{const m=EV().mv;return !!m.hunt||(m.doneDay!==todayStr()&&dayH
 function evKeep(){const E=EV(),left=KEEP.filter(k=>!E.keep.includes(k[1]));if(!left.length){save.coins+=12;return'+12 coins'}const k=left[(Math.random()*left.length)|0];E.keep.push(k[1]);return k[0]+' '+k[1]}
 function evReward(id,hearts){const c=5+((Math.random()*4)|0);save.coins+=c;if(id!=null&&typeof addHeart==='function')addHeart('n'+id,hearts||2);let t='+'+c+' coins';if(Math.random()<.4)t+=', keepsake: '+evKeep();persist();updateHud();toast('✅ '+t,3600)}
 function evSpawn(){const E=EV();if(E.active||E.offer||Date.now()<E.next)return;
-  if(!['farm','lake','main','town','forest','beach','city'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
+  if(!['farm','lake','main','town','forest','beach','city','savannah'].includes(scene)||dialogStall||bagOpen||camOpenFlag||isNight()||$('#talk').classList.contains('open'))return;
   const pool=NPCS.filter(n=>n.loc===scene&&contact('n'+n.id));if(!pool.length)return;const n=pool[(Math.random()*pool.length)|0];
   let k=Math.random();E.next=Date.now()+(3+Math.random()*3)*60000;
   if(k<.5){const L=LOST[(Math.random()*LOST.length)|0],sp=wzSpots(scene),p=sp[(Math.random()*sp.length)|0];if(!p)return;
@@ -3294,7 +3298,7 @@ function drawBeachNpc(o){const t=performance.now(),dx=P.x-o.beach.x,close=Math.a
 function beachNpcTap(w,SC='beach'){for(const k of NPK(SC)){const d=OWN_DEF[k],o=d.o,H=NPCH[d.spr],b=d.beach;if(Math.abs(w.x-b.x)<H*.6&&w.y>b.y-H-20&&w.y<b.y+30){const tgt={x:b.x,y:b.y+70},go=()=>{if(isNight()){toast(d.nm+' has gone home for the night.',2600);return}openTalk(o)};if(Math.hypot(P.x-tgt.x,P.y-tgt.y)<130)go();else{autoTarget=tgt;pendingFn=go;stuck=0;hideHint()}return true}}return false}
 function npcList(list,SC){for(const k of NPK(SC)){const d=OWN_DEF[k];list.push({y:d.beach.y,f:()=>drawBeachNpc(d)})}}
 function npcCollide(o,r,SC){for(const k of NPK(SC)){const b=OWN_DEF[k].beach,dx=o.x-b.x,dy=(o.y-b.y)/.8,dd=Math.hypot(dx,dy),R=34+r;if(dd<R&&dd>.01){const q=R/dd;o.x=b.x+dx*q;o.y=b.y+dy*q*.8}}}
-function beachList(list,t){npcList(list,'beach');for(const d of BEACH_X)list.push({y:d.y,f:()=>drawDec(d)});BEACHF.push(list);list.push({y:750,f:()=>drawGateSign(150,750,'← Farm')})}
+function beachList(list,t){npcList(list,'beach');list.push({y:330,f:()=>drawGateSign(900,330,'↑ Savannah')});for(const d of BEACH_X)list.push({y:d.y,f:()=>drawDec(d)});BEACHF.push(list);list.push({y:750,f:()=>drawGateSign(150,750,'← Farm')})}
 function collideBeach(o,r){collidePonds(o,r,BSEA);decCollide(o,r,BEACH_X);npcCollide(o,r,'beach')}
 function beachTap(w){if(beachNpcTap(w))return;if(BEACHF.tap(w))return;if(pondTap(w,BSEA))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
 
@@ -3322,15 +3326,49 @@ function makeCityBg(){const c=document.createElement('canvas');c.width=Math.roun
   /* plaza centre medallion */
   g.fillStyle='#e6dcc4';g.beginPath();g.ellipse(1500,1120,420,160,0,0,7);g.fill();g.fillStyle='#d9ccac';g.beginPath();g.ellipse(1500,1120,340,120,0,0,7);g.fill();
   /* south pavement + hedge sides */
-  g.fillStyle='#4f8a40';for(let y=260;y<CTH;y+=48){g.beginPath();g.arc(14,y,22,0,7);g.fill();g.beginPath();g.arc(CTW-14,y,22,0,7);g.fill()}
+  g.fillStyle='#4f8a40';for(let y=260;y<CTH;y+=48){g.beginPath();g.arc(14,y,22,0,7);g.fill();if(Math.abs(y-1350)>130){g.beginPath();g.arc(CTW-14,y,22,0,7);g.fill()}}
   for(let x=10;x<CTW;x+=46){if(Math.abs(x-2500)<150)continue;g.beginPath();g.arc(x,CTH-30,24,0,7);g.fill()}
   return c}
 function drawCityBg(vx0,vy0,vx1,vy1){if(!cityBg)cityBg=makeCityBg();const x0=Math.max(0,Math.floor(vx0)),y0=Math.max(0,Math.floor(vy0)),x1=Math.min(CTW,Math.ceil(vx1)),y1=Math.min(CTH,Math.ceil(vy1));
   if(x1>x0&&y1>y0)ctx.drawImage(cityBg,x0*BGL,y0*BGL,(x1-x0)*BGL,(y1-y0)*BGL,x0,y0,x1-x0,y1-y0)}
 const CITYF=makeForage('cf','city',{x:900,y:1130,e:'🧳'},['🧤','🧣','🔑','🎒','👓'],'Lost & Found','🧳 Five things were lost around the city. Find them all, then come back!');
-function cityList(list,t){npcList(list,'city');for(const d of CITY_X)list.push({y:d.y,f:()=>drawDec(d)});for(const l of CITY_LAMPS)list.push({y:l[1],f:()=>drawPropK({k:'lamp',x:l[0],y:l[1]})});CITYF.push(list);list.push({y:CTH-110,f:()=>drawGateSign(2630,CTH-110,'Main St ↓')})}
+function cityList(list,t){npcList(list,'city');list.push({y:1350,f:()=>drawGateSign(CTW-170,1350,'Savannah →')});for(const d of CITY_X)list.push({y:d.y,f:()=>drawDec(d)});for(const l of CITY_LAMPS)list.push({y:l[1],f:()=>drawPropK({k:'lamp',x:l[0],y:l[1]})});CITYF.push(list);list.push({y:CTH-110,f:()=>drawGateSign(2630,CTH-110,'Main St ↓')})}
 function collideCity(o,r){npcCollide(o,r,'city');decCollide(o,r,CITY_X)}
 function cityTap(w){if(beachNpcTap(w,'city'))return;if(CITYF.tap(w))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
+
+/* ---------- Savannah: top-right, east of Central City and north of Sunny Beach ---------- */
+const SVW=3000,SVH=2200;let savBg=null;
+const SVPOND=[{x:1900,y:1250,rx:300,ry:110}];
+const SAV_X=[{k:'baobab',x:2550,y:820},{k:'acacia',x:450,y:700},{k:'acacia',x:1500,y:640,s:1.1},{k:'acacia',x:2250,y:1750},{k:'acacia',x:750,y:1750,s:.9},{k:'acacia',x:2750,y:1500,s:.8},{k:'acacia',x:1950,y:720,s:.85},
+ {k:'termite',x:1750,y:950,s:.9},{k:'termite',x:2600,y:1350,s:.8},{k:'termite',x:480,y:1000,s:.7},{k:'jeep',x:620,y:1190},
+ {k:'savgrass',x:1500,y:1100,s:.7},{k:'savgrass',x:2300,y:1130,s:.65},{k:'savgrass',x:1620,y:1450,s:.7},{k:'savgrass',x:2000,y:1470,s:.6},{k:'savgrass',x:300,y:1700,s:.7},{k:'savgrass',x:2700,y:2000,s:.7},{k:'savgrass',x:1300,y:1900,s:.65},{k:'savgrass',x:800,y:2050,s:.6},{k:'savgrass',x:2400,y:2050,s:.6},{k:'savgrass',x:1800,y:1900,s:.7},{k:'savgrass',x:380,y:820,s:.6},{k:'savgrass',x:2880,y:1000,s:.6}];
+function makeSavBg(){const c=document.createElement('canvas');c.width=Math.round(SVW*BGL);c.height=Math.round(SVH*BGL);const g=c.getContext('2d');g.scale(BGL,BGL);const R=rng(77);
+  g.fillStyle='#d9b873';g.fillRect(0,0,SVW,SVH);
+  for(let i=0;i<420;i++){g.fillStyle=R()<.5?'rgba(255,235,170,.18)':'rgba(150,105,50,.14)';g.beginPath();g.ellipse(R()*SVW,250+R()*(SVH-250),40+R()*110,14+R()*40,0,0,7);g.fill()}
+  for(let i=0;i<260;i++){g.fillStyle='rgba(130,150,60,.16)';g.beginPath();g.ellipse(R()*SVW,300+R()*(SVH-300),30+R()*70,10+R()*24,0,0,7);g.fill()}
+  /* sky and distant hills */
+  const sk=g.createLinearGradient(0,0,0,250);sk.addColorStop(0,'#f7d9a6');sk.addColorStop(1,'#f3b678');g.fillStyle=sk;g.fillRect(0,0,SVW,250);
+  g.fillStyle='rgba(255,244,200,.85)';g.beginPath();g.arc(2300,150,62,0,7);g.fill();
+  g.fillStyle='#c98f5a';g.beginPath();g.moveTo(0,250);for(let x=0;x<=SVW;x+=60)g.lineTo(x,200-Math.sin(x/260)*28-R()*14);g.lineTo(SVW,250);g.fill();
+  g.fillStyle='#8f6a3c';for(let x=90;x<SVW;x+=230+R()*160){const y=232;g.fillRect(x-2,y-26,4,28);g.beginPath();g.ellipse(x,y-30,34,9,0,0,7);g.fill()}
+  g.fillStyle='#b98a52';g.fillRect(0,240,SVW,12);
+  /* waterhole */
+  const P0=SVPOND[0];g.fillStyle='#a98255';g.beginPath();g.ellipse(P0.x,P0.y+6,P0.rx+46,P0.ry+34,0,0,7);g.fill();
+  g.fillStyle='#8c6a42';g.beginPath();g.ellipse(P0.x,P0.y+4,P0.rx+22,P0.ry+16,0,0,7);g.fill();
+  const wg=g.createRadialGradient(P0.x-60,P0.y-30,20,P0.x,P0.y,P0.rx);wg.addColorStop(0,'#8fd0d0');wg.addColorStop(1,'#4f9aa6');g.fillStyle=wg;g.beginPath();g.ellipse(P0.x,P0.y,P0.rx,P0.ry,0,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;for(let i=0;i<9;i++){const x=P0.x-P0.rx*.7+R()*P0.rx*1.4,y=P0.y-P0.ry*.5+R()*P0.ry;g.beginPath();g.ellipse(x,y,26+R()*20,6,0,0,4);g.stroke()}
+  /* trails */
+  dirtPath(g,[[0,1350],[700,1350],[1100,1350],[1560,1260]],70,'savanna');dirtPath(g,[[1100,1350],[1100,900]],56,'savanna');dirtPath(g,[[900,SVH],[900,1700],[1100,1350]],64,'savanna');
+  /* dry bushes along the edges */
+  g.fillStyle='#a79a52';for(let y=270;y<SVH;y+=52){g.beginPath();g.arc(SVW-14,y,20,0,7);g.fill();if(Math.abs(y-1350)>130){g.beginPath();g.arc(14,y,20,0,7);g.fill()}}
+  for(let x=10;x<SVW;x+=50){if(Math.abs(x-900)<150)continue;g.beginPath();g.arc(x,SVH-28,22,0,7);g.fill()}
+  return c}
+function drawSavBg(vx0,vy0,vx1,vy1){if(!savBg)savBg=makeSavBg();const x0=Math.max(0,Math.floor(vx0)),y0=Math.max(0,Math.floor(vy0)),x1=Math.min(SVW,Math.ceil(vx1)),y1=Math.min(SVH,Math.ceil(vy1));
+  if(x1>x0&&y1>y0)ctx.drawImage(savBg,x0*BGL,y0*BGL,(x1-x0)*BGL,(y1-y0)*BGL,x0,y0,x1-x0,y1-y0)}
+const SAVF=makeForage('sv','savannah',{x:1100,y:880,e:'🪶'},['🪶','🥭','🪨','🌾','🦴'],'Safari scout','🪶 Five things are scattered across the savannah. Find them all, then come back!');
+function savList(list,t){npcList(list,'savannah');for(const d of SAV_X)list.push({y:d.y,f:()=>drawDec(d)});SAVF.push(list);list.push({y:1350,f:()=>drawGateSign(170,1350,'← City')});list.push({y:SVH-110,f:()=>drawGateSign(900,SVH-110,'Beach ↓')})}
+function collideSav(o,r){collidePonds(o,r,SVPOND);decCollide(o,r,SAV_X);npcCollide(o,r,'savannah')}
+function savTap(w){if(beachNpcTap(w,'savannah'))return;if(SAVF.tap(w))return;autoTarget={x:clamp(w.x,56,WW-56),y:clamp(w.y,MINY,WH-30)};stuck=0;hideHint()}
 
 /* ---------- Pawphone extras: Calendar, Pawdex, Weather, Radar, Wallet, Pawshop, Messages, Steps, Themes ---------- */
 save.px=save.px||{steps:0,seen:{},led:{},theme:'sunset',frame:'none',bd:{},claim:0};
