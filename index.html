@@ -841,7 +841,7 @@ function mailDeliver(s){
   m.done=1;save.coins+=MAIL_PAY;persist();updateHud();setTimeout(()=>toast('📬 Letter delivered! +'+MAIL_PAY+' coins from Ollie',3200),500);
 }
 function openDialog(s){
-  if(isNight()){toast('🌙 '+s.vn+' has closed for the night. Opens at 6am!',2600);return}
+  if(isNight()){toast('🌙 '+s.vn+' has closed for the night. Opens at 5am!',2600);return}
   mailDeliver(s);
   if(questStep(s))return;
   if(!isFriend('s'+s.id))setTimeout(()=>addFriend('s'+s.id),600);
@@ -966,11 +966,11 @@ const BOARD={x:ALX,y:885};
 
 /* ---------- time of day ---------- */
 let GT=save.gt!=null?save.gt:7*60,lastSlot='';
-const slotOf=h=>h>=6&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<20?'evening':'night';
+const slotOf=h=>h>=5&&h<11?'morning':h>=11&&h<19?'day':h>=19&&h<22?'evening':'night';
 const slotNow=()=>slotOf((GT/60)%24),isNight=()=>slotNow()==='night';
 const SLOT_ICON={morning:'🌅',day:'☀️',evening:'🌇',night:'🌙'};
 function clockStr(){const h=Math.floor(GT/60)%24,m=Math.floor(GT%60/10)*10,ap=h>=12?'pm':'am',h12=h%12||12;return SLOT_ICON[slotNow()]+' '+h12+':'+String(m).padStart(2,'0')+ap}
-const TINT=[[0,15,25,70,.55],[5,30,40,90,.45],[6.5,255,170,110,.2],[9,255,220,170,.06],[12,0,0,0,0],[16,255,230,180,.06],[18,255,140,60,.22],[20,40,40,110,.42],[21.5,15,25,70,.55],[24,15,25,70,.55]];
+const TINT=[[0,15,25,70,.55],[4,30,40,90,.45],[5.3,255,170,110,.2],[7.5,255,220,170,.06],[12,0,0,0,0],[18,255,230,180,.06],[20,255,140,60,.22],[22,40,40,110,.42],[23,15,25,70,.55],[24,15,25,70,.55]];
 function tintNow(){const h=(GT/60)%24;for(let i=1;i<TINT.length;i++){if(h<=TINT[i][0]){const a=TINT[i-1],b=TINT[i],k=(h-a[0])/(b[0]-a[0]);return[1,2,3,4].map(j=>a[j]+(b[j]-a[j])*k)}}return[15,25,70,.55]}
 function onSlot(sl){
   const msg={morning:'🌅 Good morning! The market is opening.',day:'☀️ Midday: the market is bustling.',evening:'🌇 Evening falls. Lanterns are being lit.',night:'🌙 Night time. The market has closed. Back to the farm, or sleep until morning!'}[sl];
@@ -1210,6 +1210,33 @@ function drawBirds(t){
   for(let i=0;i<n;i++){const bx=dir>0?-60+u*(VW+160)-i*34:VW+60-u*(VW+160)+i*34,by=y0+Math.sin(u*9+i)*8+i*9,fl=Math.sin(t*9+i*1.7)*5;
     ctx.beginPath();ctx.moveTo(bx-9,by-fl);ctx.quadraticCurveTo(bx-4,by-4-fl*.4,bx,by);ctx.quadraticCurveTo(bx+4,by-4-fl*.4,bx+9,by-fl);ctx.stroke()}
   ctx.restore()}
+
+/* ---------- phone torch at night ---------- */
+let dkC=null,dkX=null,TA=Math.PI/2;
+const FAMANG={T:Math.PI/2,A:-Math.PI/2,L:Math.PI,R:0};
+function drawTint(T,vx0,vy0){
+  const col=(T[0]|0)+','+(T[1]|0)+','+(T[2]|0),k=Math.max(0,Math.min(1,(T[3]-.2)/.22));
+  if(k<=0||camOpenFlag){ctx.fillStyle='rgba('+col+','+T[3].toFixed(3)+')';ctx.fillRect(0,0,VW,VH);return}
+  const W=Math.round(VW*DPR),H=Math.round(VH*DPR);
+  if(!dkC){dkC=document.createElement('canvas');dkX=dkC.getContext('2d')}
+  if(dkC.width!==W||dkC.height!==H){dkC.width=W;dkC.height=H}
+  const g=dkX;g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,VW,VH);
+  g.fillStyle='rgba('+col+','+Math.min(.84,T[3]+.2*k).toFixed(3)+')';g.fillRect(0,0,VW,VH);
+  /* torch direction follows movement, or the way the panda faces when standing still */
+  const sp=Math.hypot(P.vx||0,P.vy||0),target=sp>25?Math.atan2(P.vy,P.vx):(FAMANG[P.fam]!=null?FAMANG[P.fam]:TA);
+  let d=((target-TA+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TA+=d*Math.min(1,(DT||.016)*9);
+  const dp=depth(P.y),ox=(P.x-vx0)*Z,oy=(P.y-vy0)*Z-40*Z*dp,L=Math.min(VW,VH)*.62*Math.min(1,.7+k*.3);
+  g.globalCompositeOperation='destination-out';
+  g.save();g.translate(ox,oy);g.rotate(TA);
+  const gr=g.createRadialGradient(0,0,0,0,0,L);gr.addColorStop(0,'rgba(0,0,0,'+(.95*k).toFixed(2)+')');gr.addColorStop(.55,'rgba(0,0,0,'+(.6*k).toFixed(2)+')');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;
+  [.62,.46,.32,.2].forEach(a=>{g.beginPath();g.moveTo(0,0);g.arc(0,0,L,-a,a);g.closePath();g.globalAlpha=.42;g.fill()});
+  g.globalAlpha=1;g.restore();
+  const r=70*Z,ag=g.createRadialGradient(ox,oy+20*Z,0,ox,oy+20*Z,r);ag.addColorStop(0,'rgba(0,0,0,'+(.55*k).toFixed(2)+')');ag.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=ag;g.fillRect(ox-r,oy+20*Z-r,r*2,r*2);
+  g.globalCompositeOperation='source-over';
+  ctx.drawImage(dkC,0,0,VW,VH);
+  /* warm glow inside the beam */
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(ox,oy);ctx.rotate(TA);const wg=ctx.createRadialGradient(0,0,0,0,0,L*.8);wg.addColorStop(0,'rgba(255,235,170,'+(.2*k).toFixed(2)+')');wg.addColorStop(1,'rgba(255,235,170,0)');ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,L*.8,-.4,.4);ctx.closePath();ctx.fill();ctx.restore()}
 function pondTap(w,L){
   for(const p of L){const dx=(w.x-p.x)/(p.rx+30),dy=(w.y-p.y)/(p.ry+30);if(dx*dx+dy*dy<1){
     const a=Math.atan2((P.y-p.y)/p.ry,(P.x-p.x)/p.rx),tx=p.x+Math.cos(a)*(p.rx+34),ty=p.y+Math.sin(a)*(p.ry+26);
@@ -2764,7 +2791,7 @@ function render(t){
   const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.75);
   vg.addColorStop(0,'rgba(60,30,0,0)');vg.addColorStop(1,'rgba(60,30,0,.28)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
-  {const T=tintNow();if(T[3]>.01){ctx.fillStyle='rgba('+(T[0]|0)+','+(T[1]|0)+','+(T[2]|0)+','+T[3].toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}wxDraw(t)
+  {const T=tintNow();if(T[3]>.01)drawTint(T,vx0,vy0);wxDraw(t)
    if(scene==='market'&&T[3]>.18){ctx.globalCompositeOperation='lighter';for(const p of PROPS){if(p.k!=='lamp')continue;const lx=(p.x-vx0)*Z,ly=(p.y-vy0-92*depth(p.y))*Z;if(lx<-120||lx>VW+120||ly<-120||ly>VH+120)continue;const r=110*Z*depth(p.y),g=ctx.createRadialGradient(lx,ly,0,lx,ly,r);g.addColorStop(0,'rgba(255,200,100,'+Math.min(.55,T[3]).toFixed(2)+')');g.addColorStop(1,'rgba(255,200,100,0)');ctx.fillStyle=g;ctx.fillRect(lx-r,ly-r,r*2,r*2)}ctx.globalCompositeOperation='source-over'}}
   drawFireflies(t,vx0,vy0);drawBirds(t);
   if(autoTarget&&!pendingStall){
@@ -3158,9 +3185,9 @@ function evSpawn(){const E=EV();if(E.active||E.offer||Date.now()<E.next)return;
     E.offer={t:'lost',id:n.id,e:L[0],item:L[1],sc:scene,x:p.x,y:p.y,found:0,exp:Date.now()+8*60000}}
   else if(k<.68){const fn=2+((Math.random()*3)|0);E.offer={t:'fishq',id:n.id,n:fn,exp:Date.now()+8*60000}}
   else if(k<.84){const o=shuf(NPCS.filter(x=>x.id!==n.id&&contact('n'+x.id)))[0];if(!o)return;E.offer={t:'note',id:n.id,to:o.id,exp:Date.now()+8*60000}}
-  else{const cs=Object.keys(CROPS),c=cs[(Math.random()*cs.length)|0];E.offer={t:'crop',id:n.id,c,n:2+((Math.random()*3)|0),exp:Date.now()+8*60000}}
+  else{const cs=Object.keys(CROPS),c=cs[(Math.random()*cs.length)|0];E.offer={t:'crop',id:n.id,c,n:2+((Math.random()*3)|0),exp:Date.now()+(8*60+CROPS[c].t)*1000}}
   persist();toast('❗ '+contact('n'+n.id).name+' is waving you down!',3200)}
-setInterval(()=>{if(save.started)evSpawn();const E=EV();for(const k of['active','offer']){const a=E[k];if(a&&Date.now()>a.exp){E[k]=null;persist();if(k==='active')toast('⏰ The urgent request ran out of time.',2600)}}questTag()},4000);
+setInterval(()=>{if(save.started)evSpawn();const E=EV();for(const k of['active','offer']){const a=E[k];if(a&&isNight())a.exp+=4000;if(a&&Date.now()>a.exp){E[k]=null;persist();if(k==='active')toast('⏰ The urgent request ran out of time.',2600)}}questTag()},4000);
 setInterval(()=>{if(save.started&&EV().active)questTag()},1000);
 setTimeout(()=>{const E=EV();if(!E.next)E.next=Date.now()+90000},500);
 function drawMushroom(m){const t=performance.now(),col=MCOL.find(c=>c[0]===m.col)[1];ctx.save();ctx.translate(m.x,m.y);
@@ -3204,7 +3231,7 @@ function evTalk(n,c,add,say){const E=EV(),a=E.active;
   if(of&&n.id===of.id&&!a){const nm=contact('n'+of.id).name;
     const pitch=of.t==='fishq'?'Quick! The cat is about to riot. Could you bring me '+of.n+' fish right away?':of.t==='note'?'Could you take an important note to '+npcWhere(of.to)+'? I am stuck here!':of.t==='lost'?'Help! I have lost my '+of.item+' somewhere around '+SCN[of.sc]+'. Could you find it?':'Quick! I need '+of.n+' '+CROPS[of.c].n.toLowerCase()+(of.n>1?'s':'')+' right away. Can you help?';
     add('❗ Urgent request!',b=>{say(pitch);b.remove();
-      const yes=add('✅ Accept',()=>{E.active=of;E.offer=null;of.exp=Date.now()+8*60000;persist();say('Thank you so much! I will be waiting.');toast('❗ Urgent job accepted. It comes first now.',3000);yes.remove();no.remove();questTag()},'ok');
+      const yes=add('✅ Accept',()=>{E.active=of;E.offer=null;of.exp=Date.now()+(8*60+(of.t==='crop'?CROPS[of.c].t:0))*1000;persist();say('Thank you so much! I will be waiting.');toast('❗ Urgent job accepted. It comes first now.',3000);yes.remove();no.remove();questTag()},'ok');
       const no=add('✖ Decline',()=>{E.offer=null;E.next=Date.now()+2*60000;persist();say('No worries, I will manage. Maybe next time!');yes.remove();no.remove()})})}
   if(a&&n.id===a.id){
     if(a.t==='fishq')add('❗ Urgent!',()=>{const have=fishCount();if(have>=a.n){let r=a.n;for(const k in save.fish){const t=Math.min(r,save.fish[k]);save.fish[k]-=t;r-=t}E.active=null;say('Fresh fish! You\'re a lifesaver!');evReward(n.id,2);return}say('Quick! The cat\'s about to riot. I need '+a.n+' fish right away. You have '+have+'.')});
@@ -3268,7 +3295,7 @@ function forestList(list,t){npcList(list,'forest');for(const tr of FOREST_TREES)
   const F=save.fo;if(F.day===todayStr()&&F.done!==todayStr())for(const it of F.list)if(!it.t)list.push({y:it.y,f:()=>drawItem(it)})}
 function collideForest(o,r){npcCollide(o,r,'forest');collidePonds(o,r,FOPONDS);decCollide(o,r,FOREST_X);
   for(const t of FOREST_TREES){const dx=o.x-t[0],dy=(o.y-t[1])/.8,dd=Math.hypot(dx,dy);if(dd<22+r&&dd>.01){const k=(22+r)/dd;o.x=t[0]+dx*k;o.y=t[1]+dy*k*.8}}}
-function foCampfire(){const F=save.fo;if(!isNight()&&!(typeof dusk==='function'&&dusk())){toast('🔥 The campfire is just embers. Come back in the evening to sit by it.',3200);return}
+function foCampfire(){const F=save.fo;if(!isNight()&&slotNow()!=='evening'){toast('🔥 The campfire is just embers. Come back in the evening to sit by it.',3200);return}
   if(F.fire===todayStr()){toast('🔥 Warm and cosy. You already shared a story tonight.',2800);return}
   F.fire=todayStr();const S=['A badger tells you the forest hums a tune when nobody is listening.','Someone swears the mushrooms glow a little on rainy nights.','An old fox whispers where the best berries are hidden.','The fireflies are said to carry wishes up to the stars.'];save.coins+=3;persist();updateHud();react('cheer');toast('🔥 '+S[(Math.random()*S.length)|0]+' +3 coins',4200)}
 function forestTap(w){if(beachNpcTap(w,'forest'))return;const F=save.fo;
