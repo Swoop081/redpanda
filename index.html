@@ -2308,7 +2308,7 @@ function addHeart(id,n){const b=hearts(id);save.heart[id]=hPts(id)+n;const a=hea
   if(a>b){const c=contact(id);let bonus=0;if(b<3&&a>=3)bonus+=30;if(b<5&&a>=5)bonus+=100;if(bonus)save.coins+=bonus;
     toast('💖 '+(c?c.name:'Friend')+' is now '+a+' heart'+(a>1?'s':'')+(bonus?'! +'+bonus+' 🟡':'!'));updateHud()}
   persist()}
-const errActive=()=>Object.keys(save.err||{});
+const errActive=()=>[];
 const errLeft=e=>Math.max(0,Math.ceil((e.t0+e.m*60000-Date.now())/1000));
 const errReady=id=>{const e=save.err&&save.err[id];return !!e&&errLeft(e)===0};
 const errReadyN=()=>errActive().filter(errReady).length;
@@ -2326,13 +2326,6 @@ function renderFriend(B){
   const hd=document.createElement('div');hd.className='fdet';const hn=hearts(c.id);
   hd.innerHTML='<div class="av">'+avImg(c.id,c.e,96)+'</div><b>'+c.name+'</b><small>'+c.sub+'</small><div class="hts">'+'❤️'.repeat(hn)+'🤍'.repeat(5-hn)+'</div>'+(hn<5?'<small>Next heart at '+HT[hn]+' points · you have '+hPts(c.id)+'</small>':'<small>Best friends! Errands pay +50%</small>');
   B.appendChild(hd);
-  const bx=document.createElement('div');bx.className='ebox';B.appendChild(bx);
-  const e=save.err[c.id];
-  if(e){const l=errLeft(e);
-    if(l===0){bx.innerHTML='<p>✅ '+c.name+' is back from the errand!</p>';const b=document.createElement('button');b.className='go';b.textContent='🎁 Collect '+Math.round(e.pay*(1+.1*hn))+' coins';b.onclick=()=>{errCollect(c.id);renderPhone()};bx.appendChild(b)}
-    else{const E=errsFor(c).find(x=>x.k===e.k);bx.innerHTML='<p>'+(E?E.e:'🚶')+' Out on '+(E?E.t:'an errand')+'…</p><p class="cd">Back in '+fmtE(l)+'</p>'}}
-  else{bx.innerHTML='<p>Send '+c.name+' on an errand to earn coins while you play (or while you\'re away!).</p>';
-    errsFor(c).forEach((E0,ei)=>{const E=Object.assign({},ERR[ei],{t:E0.t,e:E0.e});const b=document.createElement('button');const pay=Math.round(E.pay*(1+.1*hn));b.innerHTML=E.e+' '+(E.m>=60?E.m/60+' hr':E.m+' min')+' · '+E.t+'<span>+'+pay+' 🟡</span>';b.onclick=()=>{if(errStart(c.id,E.k))renderPhone()};bx.appendChild(b)})}
   const dm=document.createElement('button');dm.className='alt';const done=save.heartDay[c.id]===todayStr();dm.textContent=done?'💌 Messaged today ✓':'💌 Send a message (+1 point)';dm.disabled=done;
   dm.onclick=()=>{save.heartDay[c.id]=todayStr();addHeart(c.id,1);renderPhone()};B.appendChild(dm)}
 function renderAlbum(B){
@@ -2349,7 +2342,7 @@ function renderAlbum(B){
   const best=CONTACTS.filter(c=>hearts(c.id)>=5).length;
   const bh=document.createElement('div');bh.className='alb';bh.textContent='💖 Best friends (5 hearts): '+best+' of 3 needed';B.appendChild(bh);
   if(!save.alb.best&&best>=3){const b=document.createElement('button');b.className='go';b.textContent='🎁 Claim 45 coins: 3 best friends';b.onclick=()=>{save.alb.best=1;save.coins+=45;persist();updateHud();toast('📖 Album reward! +150 🟡');renderPhone()};B.appendChild(b)}else if(save.alb.best)bh.textContent='✅ 3 best friends reward claimed';
-  const eh=document.createElement('div');eh.className='alb';eh.textContent='🚶 Errands finished: '+(save.st.errands||0);B.appendChild(eh)}
+  }
 setInterval(()=>{if(phTab==='friends'&&phSel&&$('#phone').classList.contains('open'))renderPhone();
   errActive().forEach(id=>{const e=save.err[id];if(errReady(id)&&!e.n){e.n=1;persist();const c=contact(id);toast('🚶 '+(c?c.name:'A friend')+' is back from an errand!');badge()}})},1000);
 let phTab='home';
@@ -2416,7 +2409,7 @@ function openTalk(n){
   const O=$('#tkOpts');O.innerHTML='';
   const add=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>f(b);O.appendChild(b);return b};
   add('💬 Chat',()=>{say(lineFor(c));if(isFriend(c.id)&&save.heartDay[c.id]!==todayStr()){save.heartDay[c.id]=todayStr();addHeart(c.id,1)}});
-  if(isFriend(c.id))add(errReady(c.id)?'🎁 Collect errand coins':(save.err[c.id]?'🚶 Out on an errand':'🚶 Send on an errand'),b=>{if(errReady(c.id)){errCollect(c.id);say('All done! Here you go.');b.textContent='🚶 Send on an errand';return}if(save.err[c.id]){say('I\'m still out on my errand!');return}closeTalk();openPhone();phSel=c.id;phTab='friends';renderPhone()});
+
   add('🤫 Any gossip?',()=>say(gossipFor(c.name)||(Math.random()<.2?rumour():gossipPick())));
   gigTalk(n,c,add,say);gigNpcTalk(n,c,add,say);storyTalk(n,c,add,say);xmTalk(n,c,add,say);evTalk(n,c,add,say);
   const fb=add(isFriend(c.id)?'📱 Friends ✓':'📱 Add as friend',b=>{if(addFriend(c.id)){say('Done! You\'re in my Pawphone now. I might message you with jobs!');b.textContent='📱 Friends ✓';b.disabled=true;$('#tkSub').textContent=c.sub+' · friend ✓'}});
@@ -3632,8 +3625,8 @@ function evTalk(n,c,add,say){const E=EV(),a=E.active;
 function evPanel(L){const E=EV();const d=document.createElement('div');d.className='job';
   d.innerHTML='<span class="e">🍄</span><span><b>Mushroom dex '+Object.keys(E.mush).length+'/5</b><br>'+MCOL.map(c=>E.mush[c[0]]?c[0]:'?').join(' · ')+'</span>';L.appendChild(d);
   const k=document.createElement('div');k.className='job';k.innerHTML='<span class="e">🎁</span><span><b>Keepsakes '+E.keep.length+'/'+KEEP.length+'</b><br>'+KEEP.map(x=>E.keep.includes(x[1])?x[0]:'▫️').join(' ')+'</span>';L.appendChild(k);
-  const st=save.st||{},wz=(save.weasel&&save.weasel.n)||0,fr=CONTACTS.filter(c=>isFriend(c.id)).length,tot=(st.gigs||0)+(st.errands||0)+wz;
-  const h=document.createElement('div');h.className='job';h.innerHTML='<span class="e">🐾</span><span><b>Helping hand: '+tot+' favours</b><br>'+(st.gigs||0)+' shop jobs · '+(st.errands||0)+' errands · '+wz+' weasel catches · '+fr+' friends</span>';L.appendChild(h)}
+  const st=save.st||{},wz=(save.weasel&&save.weasel.n)||0,fr=CONTACTS.filter(c=>isFriend(c.id)).length,tot=(st.gigs||0)+wz;
+  const h=document.createElement('div');h.className='job';h.innerHTML='<span class="e">🐾</span><span><b>Helping hand: '+tot+' favours</b><br>'+(st.gigs||0)+' shop jobs · '+wz+' weasel catches · '+fr+' friends</span>';L.appendChild(h)}
 
 const ECON=.3; /* favours pay a little; things cost real coins */
 /* economy v2: everything pays less, everything costs more */
