@@ -2625,7 +2625,7 @@ function farmList(list,t,vx0,vx1,vy0,vy1){
     if(Math.hypot(P.x-HOUSE.x,P.y-(HOUSE.y+70))<120){ctx.save();ctx.translate(HOUSE.x,HOUSE.y-(HOUSE.h+16)*d);ctx.scale(d,d);ctx.fillStyle='rgba(255,248,232,.95)';rr(ctx,-70,-20,140,40,20);ctx.fill();ctx.fillStyle='#3b2314';ctx.font='900 20px '+UIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Tap to enter',0,0);ctx.restore()}}});
   for(const tr of TREES)list.push({y:tr[1],f:()=>drawTree(tr[0],tr[1])});
   list.push({y:612,f:()=>{if(bOK('well'))drawDec({k:'well',x:170,y:612,s:1.15});else drawWell(170,612)}});list.push({y:620,f:()=>drawProp(IMG.coop,1850,1250,190,214)});
-  list.push({y:1060,f:()=>drawGateSign(110,1190)});
+  list.push({y:830,f:()=>drawGateSign(110,830)});
   list.push({y:300,f:()=>drawGateSign(745,300,'Main St ↑')});
   list.push({y:760,f:()=>drawGateSign(FW-120,760,'Beach →')});
   list.push({y:FH-100,f:()=>drawGateSign(740,FH-100,'Maple Lane ↓')});
