@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='40';
+window.GAME_V='41';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -2470,6 +2470,7 @@ function openTalk(n){
   const key=n.spr+'_toward',m=NPCM[key],img=IMG['npc_'+key];
   const pm=n.spr&&PORT_M[n.spr];
   if(pm&&PORT_IMG.complete&&PORT_IMG.naturalWidth){const cv=document.createElement('canvas');cv.width=pm[2];cv.height=pm[3];cv.getContext('2d').drawImage(PORT_IMG,pm[0],pm[1],pm[2],pm[3],0,0,pm[2],pm[3]);const im=document.createElement('img');im.src=cv.toDataURL();H.appendChild(im)}
+  else if(n===SANTA&&SANTAI.complete&&SANTAI.naturalWidth){const sm=SANTAM,k=SANTAI.naturalWidth/(sm.w*sm.cols);const cv=document.createElement('canvas');cv.width=sm.w;cv.height=sm.h;cv.getContext('2d').drawImage(SANTAI,0,0,sm.w*k,sm.h*k,0,0,sm.w,sm.h);const im=document.createElement('img');im.src=cv.toDataURL();H.appendChild(im)}
   else if(n.spr&&m&&img&&img.complete&&img.naturalWidth){const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;cv.getContext('2d').drawImage(img,0,0,m.w*(img._k||1),m.h*(img._k||1),0,0,m.w,m.h);despill(cv);const im=document.createElement('img');im.src=cv.toDataURL();H.appendChild(im)}
   else{const e=document.createElement('div');e.className='big';e.textContent=n.e;H.appendChild(e)}
   $('#tkName').textContent=c.name;$('#tkSub').textContent=c.sub+(isFriend(c.id)?' · friend ✓':'');
