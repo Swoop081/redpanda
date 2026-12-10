@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='53';
+window.GAME_V='54';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -1232,7 +1232,7 @@ function makeLakeBg(){
   LPONDS.forEach(p=>pondBg(g,p,R));
   // hedges around the edges (gap for the east gate)
   if(bOK('hedgeh')&&bOK('hedgev')){for(let x=70;x<LW+60;x+=250){if(x>480&&x<820)continue;hedgeAt(g,x,LH+6,.4)}
-    for(let y=300;y<LH;y+=64){if(y<650||y>900)hedgeAt(g,40,y,.42,1);if(y<650||y>900)hedgeAt(g,LW-40,y,.42,1)}}else{
+    for(let y=300;y<LH;y+=40){if(y<650||y>900)hedgeAt(g,40,y,.5,1);if(y<650||y>900)hedgeAt(g,LW-40,y,.5,1)}}else{
   g.fillStyle='#4a7a3a';for(let x=10;x<LW;x+=46){if(x>540&&x<760)continue;g.beginPath();g.arc(x,LH-30,22,0,7);g.fill()}
   for(let y=240;y<LH;y+=50){if(y<650||y>880){g.beginPath();g.arc(14,y,20,0,7);g.fill()}if(y<650||y>850){g.beginPath();g.arc(LW-14,y,20,0,7);g.fill()}}}
   return c;
@@ -1746,7 +1746,7 @@ function makeMainBg(){
   MGATES.forEach(G=>{g.fillStyle='#c9ae78';if(texRect(g,G.x-90,MBY2+324,180,MSH-MBY2-324,'cobble',.4))return;g.fillRect(G.x-100,MBY2+324,200,MSH-MBY2-324);g.fillStyle='#ddbd88';g.fillRect(G.x-88,MBY2+324,176,MSH-MBY2-324)});
   // hedges
   if(bOK('hedgeh')&&bOK('hedgev')){for(let x=70;x<MSW+60;x+=250){if(MGATES.some(G=>Math.abs(x-G.x)<170))continue;hedgeAt(g,x,MSH+6,.4)}
-    for(let y=260;y<MSH;y+=64){hedgeAt(g,40,y,.42,1);hedgeAt(g,MSW-40,y,.42,1)}}else{
+    for(let y=260;y<MSH;y+=40){hedgeAt(g,40,y,.5,1);hedgeAt(g,MSW-40,y,.5,1)}}else{
   g.fillStyle='#4a7a3a';for(let x=10;x<MSW;x+=46){if(MGATES.some(G=>Math.abs(x-G.x)<130))continue;g.beginPath();g.arc(x,MSH-30,22,0,7);g.fill()}
   for(let y=200;y<MSH;y+=50){g.beginPath();g.arc(14,y,20,0,7);g.fill();g.beginPath();g.arc(MSW-14,y,20,0,7);g.fill()}}
   for(let i=0;i<300;i++){const x=R()*MSW,y=MBY+440+R()*(MSH-MBY-480);if(y>MBY+424&&y<MBY2-10&&false)continue;if(y>MBY2+80&&y<MBY2+330)continue;if(MGATES.some(G=>Math.abs(x-G.x)<110&&y>MBY2+320))continue;g.fillStyle=['#fff','#ffe36a','#f7a3c0','#c9b6f0'][(R()*4)|0];g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}
