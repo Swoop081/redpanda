@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='49';
+window.GAME_V='50';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -1719,7 +1719,7 @@ const BPOS={bank:[320,1],grocer:[860,1],cafe:[1530,1],hall:[2250,1,1],post:[2970
 BIZ.forEach(b=>{const p=BPOS[b.k];b.x=p[0];b.row=p[1];b.by=p[1]===1?MBY:MBY2;b.sc=p[2]?1.05:.85});
 BIZ.forEach(b=>{b.o={e:'',id:b.id,x:b.x,y:b.by+10,spr:b.spr,H:100,dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false,biz:b.k}});
 const FOUNT={x:2250,y:810,r:88};
-const MAIN_TREES=[[90,650],[4410,650],[90,1560],[4410,1560],[640,1030],[1300,1030],[1900,1030],[2640,1030],[3260,1030],[3880,1030],[600,1480],[2000,1480],[2900,1480],[3700,1480]];
+const MAIN_TREES=[[90,650],[4410,650],[90,1560],[4410,1560]];[650,1750,2250,2750,3850].forEach(x=>{[1020,1090].forEach(y=>{MAIN_TREES.push([x-150,y],[x+150,y])})});[[1470,1100],[1530,1130],[3000,1100],[3060,1130]].forEach(p=>MAIN_TREES.push(p));
 const MAIN_LAMPS=[];for(let x=330;x<4400;x+=420){[[x,MBY+66,1],[x+210,MBY2+66,2]].forEach(l=>{if(!Object.values(BPOS).some(b=>b[1]===l[2]&&Math.abs(b[0]-l[0])<220)&&!MGATES.some(g=>Math.abs(g.x-l[0])<110))MAIN_LAMPS.push([l[0],l[1]])})}
 let mainBg=null;
 const todayStr=()=>new Date().toDateString();
@@ -1739,6 +1739,9 @@ function makeMainBg(){
   street(MBY,330);street(MBY2,230);
   // crossing paths between the two streets
   [650,2250,3850,1750,2750].forEach(x=>{g.fillStyle='#c9ae78';if(texRect(g,x-62,MBY+424,124,MBY2-MBY-420,'cobble',.4))return;g.fillRect(x-70,MBY+424,140,MBY2-MBY-420);g.fillStyle='#ddbd88';g.fillRect(x-58,MBY+424,116,MBY2-MBY-420)});
+  // north gate road from the city, and a cobbled plaza where every crossing path ends
+  {const cb=(x0,y0,w,h)=>{g.fillStyle='#c9ae78';if(!texRect(g,x0,y0,w,h,'cobble',.4)){g.fillRect(x0,y0,w,h)}};cb(2500-80,0,160,MBY+10)}
+  [[650,1150,100],[1750,1150,110],[2250,1150,100],[2750,1150,110],[3850,1150,100]].forEach(q=>{g.save();g.beginPath();g.ellipse(q[0],q[1],q[2]*1.15,q[2]*.78,0,0,7);g.clip();g.fillStyle='#c9ae78';if(!texRect(g,q[0]-q[2]*1.2,q[1]-q[2],q[2]*2.4,q[2]*2,'cobble',.4))g.fillRect(q[0]-q[2]*1.2,q[1]-q[2],q[2]*2.4,q[2]*2);g.restore();g.strokeStyle='rgba(120,90,50,.55)';g.lineWidth=6;g.beginPath();g.ellipse(q[0],q[1],q[2]*1.15,q[2]*.78,0,0,7);g.stroke()});
   // paths down to the three south gates
   MGATES.forEach(G=>{g.fillStyle='#c9ae78';if(texRect(g,G.x-90,MBY2+324,180,MSH-MBY2-324,'cobble',.4))return;g.fillRect(G.x-100,MBY2+324,200,MSH-MBY2-324);g.fillStyle='#ddbd88';g.fillRect(G.x-88,MBY2+324,176,MSH-MBY2-324)});
   // hedges
@@ -2100,7 +2103,7 @@ function decCollide(o,r,list){
     const dx=(o.x-d.x)/(rx+r),dy=(o.y-cy)/(ry+r*.5),v=dx*dx+dy*dy;
     if(v<1&&v>1e-6){const k=1/Math.sqrt(v);o.x=d.x+dx*k*(rx+r);o.y=cy+dy*k*(ry+r*.5)}}
 }
-const MAIN_DEC=[{k:'noticeboard',x:1400,y:MBY2+90},{k:'shoparch',x:2650,y:MBY2+96,s:.9}];
+const MAIN_DEC=[{k:'clocktower',x:1750,y:1170},{k:'phonebox',x:650,y:1175},{k:'flowerbed',x:2250,y:1190,s:.8},{k:'busstop',x:3850,y:1190},{k:'signpost',x:1830,y:1215},{k:'signpost',x:2690,y:1215},{k:'noticeboard',x:1400,y:MBY2+90},{k:'shoparch',x:2650,y:MBY2+96,s:.9}];
 [500,1650,2050,3650,4020].forEach(x=>MAIN_DEC.push({k:'bench',x,y:MBY2+86,s:.8}));
 MAIN_DEC.push({k:'table',x:1850,y:MBY2+80,s:.42},{k:'chair',x:1780,y:MBY2+86,s:.3},{k:'chair',x:1920,y:MBY2+86,s:.3},
  {k:'pond',x:1900,y:1190,s:1},{k:'bench',x:1740,y:1235,s:.8},{k:'bench',x:2060,y:1235,s:.8},{k:'pond',x:2750,y:1190,s:1},{k:'bench',x:2750,y:1262,s:.8});
