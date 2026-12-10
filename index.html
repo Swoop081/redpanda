@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='48';
+window.GAME_V='49';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -2170,7 +2170,7 @@ FARM_X.push(
  // camp west of the south exit path
  {k:'tent',x:360,y:1590,s:1},{k:'campfire',x:480,y:1700,s:.9},{k:'log',x:300,y:1740,s:.7},{k:'mushroom',x:520,y:1990,s:1},
  // south rest spot and bridge pond
- {k:'signpost',x:705,y:690,s:.9},{k:'toolshed',x:330,y:1670,s:1},{k:'tractor',x:480,y:1790,s:.95},{k:'silo',x:170,y:1640,s:1},{k:'flowerpots',x:1250,y:1960,s:.6},{k:'gnome',x:1170,y:1960,s:1},{k:'bench',x:1330,y:1960,s:.8},{k:'mushroom',x:1000,y:2070,s:1},{k:'bridge',x:1720,y:2100,s:.9});
+ {k:'signpost',x:705,y:690,s:.9},{k:'toolshed',x:330,y:1670,s:1},{k:'tractor',x:480,y:1790,s:.95},{k:'silo',x:170,y:1640,s:1},{k:'flowerpots',x:1250,y:1960,s:.6},{k:'gnome',x:1170,y:1960,s:1},{k:'bench',x:1330,y:1960,s:.8},{k:'mushroom',x:1000,y:2070,s:1},{k:'bridge',x:1720,y:2095,s:1.5});
 FPONDS[0].x=1830;FPONDS[0].y=1250;FPONDS[0].rx=140;FPONDS[0].ry=85;
 FPONDS[1].x=330;FPONDS[1].y=2030;FPONDS[1].rx=170;FPONDS[1].ry=78;
 FPONDS[2].x=1720;FPONDS[2].y=2030;FPONDS[2].rx=230;FPONDS[2].ry=105;
@@ -2838,9 +2838,14 @@ function plotInfo(i){
 }
 function drawBed(pl){
   const d=depth(pl.y),info=plotInfo(pl.i),bi=IMG.bed;ctx.save();ctx.translate(pl.x,pl.y);ctx.scale(d,d);
-  if(bi&&bi.naturalWidth)ctx.drawImage(bi,-75,-62,150,114);
-  else{ctx.fillStyle='#a8744a';rr(ctx,-62,-38,124,76,16);ctx.fill();ctx.fillStyle='#7c5232';rr(ctx,-54,-30,108,60,12);ctx.fill()}
-  if(info.p&&info.p.w){ctx.fillStyle='rgba(30,40,70,.18)';rr(ctx,-52,-26,104,50,14);ctx.fill()}
+  /* tilled soil patch drawn straight onto the grass (no box) */
+  {const g1=ctx.createRadialGradient(0,0,20,0,0,78);g1.addColorStop(0,'rgba(110,70,40,.95)');g1.addColorStop(.78,'rgba(120,78,44,.9)');g1.addColorStop(1,'rgba(120,78,44,0)');
+   ctx.fillStyle=g1;ctx.beginPath();ctx.ellipse(0,2,80,52,0,0,7);ctx.fill();
+   ctx.fillStyle='#7a4c2b';rr(ctx,-64,-34,128,68,22);ctx.fill();
+   for(let r=0;r<4;r++){const y=-24+r*16;ctx.strokeStyle='rgba(60,36,20,.55)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-52,y+4);ctx.lineTo(52,y+4);ctx.stroke();
+     ctx.strokeStyle='rgba(176,124,80,.55)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-50,y-3);ctx.lineTo(50,y-3);ctx.stroke()}
+   ctx.fillStyle='rgba(60,36,20,.35)';[[-40,-12],[22,10],[44,-20],[-18,22]].forEach(p=>{ctx.beginPath();ctx.ellipse(p[0],p[1],3,2,0,0,7);ctx.fill()})}
+  if(info.p&&info.p.w){ctx.fillStyle='rgba(20,28,50,.28)';rr(ctx,-64,-34,128,68,22);ctx.fill()}
   ctx.restore();
 }
 const CROW={cabbage:0,pumpkin:1,sunflower:2,carrot:3},CC=207;
@@ -2898,7 +2903,10 @@ function farmList(list,t,vx0,vx1,vy0,vy1){
   for(const pl of PLOTS)list.push({y:pl.y+1,f:()=>drawPlotCrop(pl,t)});
 }
 function collideFarm(o,r){
-  collidePonds(o,r,FPONDS);decCollide(o,r,FARM_X);decCollide(o,r,save.garden.items);
+  {const br=FARM_X.find(d=>d.k==='bridge'),pn=FPONDS[0];let on=false;
+   if(br&&pn){const hw=DSZ.bridge[0]*br.s/2-10,dy=pn.y+8;if(Math.abs(o.x-br.x)<hw&&Math.abs(o.y-dy)<70){const u=(o.x-pn.x)/(pn.rx+8),v=(o.y-pn.y)/(pn.ry+8);if(u*u+v*v<1.3){o.y=Math.max(dy-20,Math.min(dy+20,o.y));on=true}}}
+   if(!on)collidePonds(o,r,FPONDS)}
+  decCollide(o,r,FARM_X);decCollide(o,r,save.garden.items);
   for(const t of TREES){const dx=o.x-t[0],dy=(o.y-t[1])/.8,dd=Math.hypot(dx,dy);if(t[2]||t[0]>1250||t[1]>1460){if(dd<22+r&&dd>.01){const k=(22+r)/dd;o.x=t[0]+dx*k;o.y=t[1]+dy*k*.8}}}
   for(const s of FARM_COLL){
     if(s.u&&!save.unlocked.includes(s.u))continue;
