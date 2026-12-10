@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='47';
+window.GAME_V='48';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -2753,7 +2753,7 @@ const BUYS={0:['carrot','pumpkin'],1:['pumpkin','sunflower'],3:['sunflower'],4:[
 const PLOTS=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)PLOTS.push({i:r*4+c,x:445+c*190,y:820+r*135});
 const FARM_COLL=[{x0:HOUSE.x-180,x1:HOUSE.x+180,y0:HOUSE.y-150,y1:HOUSE.y+4},{x0:125,x1:215,y0:560,y1:612},{x0:1765,x1:1935,y0:1128,y1:1252},{x0:1105,x1:1195,y0:1040,y1:1064,u:'scarecrow'},{x0:195,x1:345,y0:738,y1:766,u:'beehive'},{x0:310,x1:370,y0:1218,y1:1238,u:'sprinkler'},{x0:430,x1:510,y0:560,y1:576,u:'flowerpots'},{x0:830,x1:930,y0:560,y1:576,u:'bench'},{x0:960,x1:1040,y0:675,y1:691,u:'haybales'},{x0:150,x1:250,y0:1004,y1:1020,u:'wheelbarrow'},{x0:762,x1:798,y0:684,y1:700,u:'lanternpost'}];
 const FARM_DECOR=[{id:'scarecrow',x:1150,y:1064,w:134,h:230},{id:'beehive',x:270,y:764,w:156,h:154},{id:'sprinkler',x:340,y:1236,w:72,h:132},{id:'flowerpots',x:470,y:575,w:156,h:130},{id:'bench',x:880,y:575,w:170,h:100},{id:'haybales',x:1000,y:690,w:175,h:120},{id:'wheelbarrow',x:200,y:1020,w:145,h:100},{id:'lanternpost',x:780,y:700,w:92,h:190},{id:'pond',x:360,y:1450,w:220,h:129,flat:1}];
-const TREES=[[110,330],[90,1380],[1210,1400],[1200,900],[130,820],[1975,360],[1395,560],[1859,560],[1946,820],[1975,1430],[200,1500],[150,1767],[900,2103],[90,2120],[500,2151],[1453,2151],[1100,2140],[1700,1450]];[300,385,470,555,745,830,915,1000].forEach(x=>TREES.push([x,525,1]));
+const TREES=[[110,330],[90,1380],[1210,1400],[1200,900],[130,820],[1975,360],[1395,560],[1859,560],[1946,820],[1975,1430],[200,1500],[150,1767],[900,2103],[90,2120],[500,2151],[1453,2151],[1100,2140],[1700,1450]];[300,385,470,555,745].forEach(x=>TREES.push([x,525,1]));
 pruneTrees(TREES,FPONDS,FARM_X,[[780,FH-100],[650,300],[650,FH-60]]);
 let houseCv=null,farmBg=null;
 const BGS=1.5,BGL=1.15;
