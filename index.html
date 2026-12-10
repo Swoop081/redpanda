@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* ---------- auto-update: version.json is checked fresh on every launch; a newer build reloads itself before the menu opens ---------- */
-window.GAME_V='50';
+window.GAME_V='52';
 (function(){
   var V=window.GAME_V,de=document.documentElement;de.className+=' chk';
   try{var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(u){try{if(typeof u==='string'&&u.indexOf('assets/')===0&&u.indexOf('?')<0)u+='?v='+V}catch(e){}d.set.call(this,u)},configurable:true})}}catch(e){}
@@ -1715,7 +1715,7 @@ const BIZ=[
  {k:'paint',n:"Rusty's Paints",e:'🎨',col:'#f0b3c6',roof:'#a24a78',id:2,spr:'fox'},
  {k:'boutique',n:"Misty's Boutique",e:'👒',col:'#d9c6f0',roof:'#7a58b0',id:3,spr:'cat'},
  {k:'doctor',n:"Doc Burr's Clinic",e:'🩺',col:'#efe9d9',roof:'#c4574a',id:15,spr:'vet'}];
-const BPOS={bank:[320,1],grocer:[860,1],cafe:[1530,1],hall:[2250,1,1],post:[2970,1],workshop:[3380,1],doctor:[4170,1],paint:[1149,2],boutique:[3300,2]};
+const BPOS={bank:[964,1],grocer:[1404,1],cafe:[1843,1],hall:[2147,1,1],post:[2790,1],workshop:[3234,1],doctor:[3561,1],paint:[1196,2],boutique:[3142,2]}; /* shops side by side, nearly touching */
 BIZ.forEach(b=>{const p=BPOS[b.k];b.x=p[0];b.row=p[1];b.by=p[1]===1?MBY:MBY2;b.sc=p[2]?1.05:.85});
 BIZ.forEach(b=>{b.o={e:'',id:b.id,x:b.x,y:b.by+10,spr:b.spr,H:100,dir:'toward',dx:0,dy:1,moving:false,dirSet:1,say:0,line:'',wait:0,held:0,at:0,flip:false,biz:b.k}});
 const FOUNT={x:2250,y:810,r:88};
@@ -2104,7 +2104,7 @@ function decCollide(o,r,list){
     if(v<1&&v>1e-6){const k=1/Math.sqrt(v);o.x=d.x+dx*k*(rx+r);o.y=cy+dy*k*(ry+r*.5)}}
 }
 const MAIN_DEC=[{k:'clocktower',x:1750,y:1170},{k:'phonebox',x:650,y:1175},{k:'flowerbed',x:2250,y:1190,s:.8},{k:'busstop',x:3850,y:1190},{k:'signpost',x:1830,y:1215},{k:'signpost',x:2690,y:1215},{k:'noticeboard',x:1400,y:MBY2+90},{k:'shoparch',x:2650,y:MBY2+96,s:.9}];
-[500,1650,2050,3650,4020].forEach(x=>MAIN_DEC.push({k:'bench',x,y:MBY2+86,s:.8}));
+[180,1650,2050,3980,4120].forEach(x=>MAIN_DEC.push({k:'bench',x,y:MBY2+86,s:.8}));
 MAIN_DEC.push({k:'table',x:1850,y:MBY2+80,s:.42},{k:'chair',x:1780,y:MBY2+86,s:.3},{k:'chair',x:1920,y:MBY2+86,s:.3},
  {k:'pond',x:1900,y:1190,s:1},{k:'bench',x:1740,y:1235,s:.8},{k:'bench',x:2060,y:1235,s:.8},{k:'pond',x:2750,y:1190,s:1},{k:'bench',x:2750,y:1262,s:.8});
 const TOWN_DEC=[{k:'slide',x:2600,y:1420}];
@@ -2112,8 +2112,8 @@ HOUSES.forEach(h=>TOWN_DEC.push({k:'flowerpots',x:h.x-100,y:h.by+46,s:.5},{k:'fl
 TOWN_DEC.push({k:'barrel',x:3500,y:TBY3+64},{k:'barrel',x:3550,y:TBY3+74},{k:'crate',x:3650,y:TBY3+68,s:.8},{k:'crate',x:2300,y:TBY3+250,s:.8},{k:'signpost',x:1150,y:1535,nm:'Park Path'},{k:'signpost',x:3350,y:1535,nm:'Park Path'},{k:'pond',x:1750,y:880,s:1},{k:'bench',x:1750,y:945,s:.8},{k:'pond',x:2800,y:890,s:1},{k:'bench',x:2800,y:955,s:.8},
  {k:'haybales',x:900,y:940,s:.65},{k:'wheelbarrow',x:1250,y:910,s:.65},{k:'coop',x:3650,y:950,s:.75},{k:'scarecrow',x:3300,y:900,s:.75},{k:'bench',x:420,y:640,s:.8},{k:'bench',x:4000,y:640,s:.8});
 
-MAIN_DEC.push({k:'florist',x:430,y:MBY2+56,nm:'Florist',info:'💐 Florist — fresh blooms daily.'},{k:'bakery',x:787,y:MBY2+56,nm:'Bakery',info:'🥖 Bakery — smells amazing!'},{k:'toyshop',x:3723,y:MBY2+56,nm:'Toy Shop',info:'🧸 Toy Shop — so many toys!'});
-MAIN_DEC.push({k:'cart',x:2700,y:MBY2+96,s:.75},{k:'cart',x:2900,y:MBY2+96,s:.75},{k:'picnic',x:2450,y:MBY2+104,s:.7});
+MAIN_DEC.push({k:'florist',x:418,y:MBY2+56,nm:'Florist',info:'💐 Florist — fresh blooms daily.'},{k:'bakery',x:874,y:MBY2+56,nm:'Bakery',info:'🥖 Bakery — smells amazing!'},{k:'toyshop',x:3470,y:MBY2+56,nm:'Toy Shop',info:'🧸 Toy Shop — so many toys!'});
+MAIN_DEC.push({k:'cart',x:2400,y:MBY2+96,s:.75},{k:'cart',x:2570,y:MBY2+96,s:.75},{k:'picnic',x:2450,y:MBY2+104,s:.7});
 CIVIC.forEach(c=>TOWN_DEC.push({k:c.k,x:c.x,y:TBY3+52,s:c.s||1,nm:c.nm,info:c.info}));
 TOWN_DEC.push({k:'fountain2',x:2250,y:1670},{k:'clocktower',x:2520,y:1610,nm:'Clock Tower',info:'🕰️ Clock Tower — it always chimes on time.'},{k:'phonebox',x:1990,y:1620},{k:'minibus',x:3300,y:2150},{k:'foodtruck',x:2750,y:2150,nm:'Food Truck',info:'🚚 Food Truck — snacks coming soon!'},
  {k:'piano',x:1520,y:1440},{k:'lemonade',x:3000,y:1440,nm:'Lemonade',info:'🍋 Lemonade stand — sweet and sour!'},{k:'watertower',x:4350,y:1450},{k:'bench',x:900,y:1450,s:.8},{k:'bench',x:3600,y:1450,s:.8},{k:'greenhouse',x:4250,y:810,nm:'Greenhouse',info:'🍅 Greenhouse — tomatoes galore.'},{k:'beehives',x:300,y:820,nm:'Beehives',info:'🐝 Beehives — bzzz, careful!'});
@@ -2121,7 +2121,7 @@ const TSIGN=[[780,1400,'Police · Fire ↓'],[2380,1400,'Town Square ↓'],[3980
 TOWN_DEC.push({k:'swing',x:2750,y:1340,s:.9},{k:'picnic',x:1800,y:1340,s:.7},{k:'fence',x:470,y:960,s:.8},{k:'fence',x:830,y:960,s:.8});
 FARM_X.push({k:'barn',x:1000,y:2060,s:1},{k:'windmill',x:2350,y:2130,s:1},{k:'treehouse',x:2300,y:1010,s:1},{k:'sunflower',x:2150,y:1620,s:1},{k:'stand',x:1800,y:720,s:1},{k:'bridge',x:2050,y:2800,s:.9});
 LAKE_X.push({k:'rack',x:790,y:905,s:1},{k:'rowboat',x:1250,y:850,s:.9},{k:'bridge',x:2000,y:1330,s:.9},{k:'stones',x:1400,y:1250,s:.9},{k:'sunflower',x:1250,y:2010,s:1},{k:'treehouse',x:2350,y:2260,s:1});
-MAIN_DEC.push({k:'icecream',x:1815,y:MBY+100,s:.85},{k:'postbox',x:2640,y:MBY+100,s:.8},{k:'busstop',x:1450,y:MBY2+104,s:.9,nm:'Bus Stop',info:'🚌 Bus Stop'});
+MAIN_DEC.push({k:'icecream',x:4080,y:MBY+100,s:.85},{k:'postbox',x:4020,y:MBY+100,s:.8},{k:'busstop',x:1560,y:MBY2+104,s:.9,nm:'Bus Stop',info:'🚌 Bus Stop'});
 TOWN_DEC.push({k:'bandstand',x:2480,y:990,s:1},{k:'postbox',x:3250,y:980,s:.8},{k:'busstop',x:3600,y:1010,s:.9,nm:'Bus Stop',info:'🚌 Bus Stop'},{k:'planter',x:700,y:980,s:.8},{k:'planter',x:2000,y:990,s:.8},{k:'icecream',x:1650,y:1000,s:.85});
 
 FARM_X.push({k:'henhouse',x:1700,y:2000,s:1},{k:'haybale',x:800,y:2250,s:1},{k:'haybale',x:2400,y:2450,s:.9},{k:'trough',x:1650,y:1760,s:1},
@@ -2130,8 +2130,8 @@ FARM_X.push({k:'henhouse',x:1700,y:2000,s:1},{k:'haybale',x:800,y:2250,s:1},{k:'
  {k:'mushroom',x:1000,y:2600,s:1},{k:'mushroom',x:2300,y:1800,s:.8},{k:'flowerbed',x:1500,y:900,s:1},{k:'gnome',x:1350,y:2500,s:1});
 LAKE_X.push({k:'umbrella',x:1700,y:1500,s:1},{k:'pier',x:880,y:985,s:.9},{k:'log',x:700,y:1750,s:1},{k:'mushroom',x:500,y:1900,s:1},{k:'mushroom',x:1500,y:2300,s:.8},
  {k:'berry',x:900,y:2200,s:1},{k:'berry',x:2300,y:1600,s:.9},{k:'flowerbed',x:1500,y:1100,s:1},{k:'gnome',x:1000,y:1450,s:1});
-MAIN_DEC.push({k:'crate',x:1235,y:MBY+86,s:.75},{k:'barrel',x:1285,y:MBY+92,s:.8},{k:'barrel',x:3690,y:MBY+90,s:.8},{k:'crate',x:3745,y:MBY+86,s:.75},{k:'crate',x:2380,y:MBY2+100,s:.7},{k:'wall',x:1440,y:1050,s:.9},{k:'wall',x:2900,y:1050,s:.9});
-MAIN_DEC.push({k:'umbrella',x:4200,y:MBY2+104,s:.9},{k:'gnome',x:700,y:MBY2+104,s:.8});
+MAIN_DEC.push({k:'crate',x:540,y:MBY+86,s:.75},{k:'barrel',x:480,y:MBY+92,s:.8},{k:'barrel',x:3930,y:MBY+90,s:.8},{k:'crate',x:3990,y:MBY+86,s:.75},{k:'crate',x:2380,y:MBY2+100,s:.7},{k:'wall',x:1440,y:1050,s:.9},{k:'wall',x:2900,y:1050,s:.9});
+MAIN_DEC.push({k:'umbrella',x:4200,y:MBY2+104,s:.9},{k:'gnome',x:100,y:MBY2+104,s:.8});
 const PROJ=[{id:'sq',n:'Main Street Square',x:3150,y:MBY2+100,ask:'Main Street needs a proper square! I\'ve fenced off a plot near the post office. Tap it and choose a centrepiece for the town.',
  designs:[{k:'fountain2',n:'Grand Fountain',c:150,s:.95},{k:'bandstand',n:'Bandstand',c:220,s:.85},{k:'well',n:'Wishing Well',c:100,s:1.2}],reward:90,hp:3},
  {id:'gd',n:'Town Garden',x:3920,y:MBY+100,ask:'Now that the square is done, the town needs a garden! I\'ve fenced off another plot. Tap it and pick what goes in.',
